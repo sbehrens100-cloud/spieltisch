@@ -123,7 +123,7 @@ function lobby(scrollRooms){
    <button class="btn" id="newRoom" style="width:100%;margin-top:14px">Raum erstellen</button></aside>
  </div>
  <section class="sec"><h2>Bald auf dem Tisch</h2><div class="tiles">${SOON.map(([id,n])=>`<div class="tile soon"><div class="art">${ART[id]}</div><h3>${n}</h3><span class="tag">Kommt bald</span></div>`).join('')}
-  <a class="tile" href="#rallye" style="text-decoration:none"><div class="art">${ART.rallye}</div><h3>Spieltisch Rallye</h3><p>Konzept: Spielzeugautos rasen über den Tisch.</p><span class="tag">Konzept ansehen</span></a></div></section>
+  <a class="tile" href="#rallye" style="text-decoration:none"><div class="art">${ART.rallye}</div><h3>Spieltisch Rallye</h3><p>3D-Kart-Rennen gegen 4 Bots: Attacken, Kisten, Abkürzungen, Ulti.</p><span class="tag">Neu · Spielen</span></a></div></section>
  </div>`;
  $$('.tile[data-g]').forEach(b=>b.onclick=()=>setup(b.dataset.g));
  $$('[data-r]').forEach(b=>b.onclick=()=>{const r=ROOMS.find(x=>x.id===b.dataset.r);waitRoom(r,false)});

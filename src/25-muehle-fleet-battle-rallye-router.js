@@ -113,37 +113,6 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
  render();
 };
 
-/* ===== Rallye-Konzept ===== */
-function rallye(){gameToken++;clearScenes();setChatPlayers([]);
- const car=(x,y,r,c,n)=>`<g transform="translate(${x} ${y}) rotate(${r})"><ellipse cx="0" cy="4" rx="30" ry="18" fill="rgba(0,0,0,.3)"/><rect x="-28" y="-16" width="56" height="32" rx="12" fill="${c}"/><rect x="-6" y="-12" width="20" height="24" rx="5" fill="#cfe6f5" opacity=".9"/><circle cx="-4" cy="0" r="7" fill="#f3d2b0"/><rect x="-24" y="-22" width="12" height="8" rx="3" fill="#222"/><rect x="12" y="-22" width="12" height="8" rx="3" fill="#222"/><rect x="-24" y="14" width="12" height="8" rx="3" fill="#222"/><rect x="12" y="14" width="12" height="8" rx="3" fill="#222"/><text x="-18" y="5" font-size="12" font-weight="800" fill="#fff">${n}</text></g>`;
- const box=(x,y)=>`<g transform="translate(${x} ${y}) rotate(12)"><rect x="-16" y="-16" width="32" height="32" rx="7" fill="#fff6d8" stroke="#d9b46a" stroke-width="3"/><text x="0" y="8" text-anchor="middle" font-size="22" font-weight="800" fill="#b8352b">?</text></g>`;
- app.innerHTML=`<div class="wrap"><div class="gbar"><button class="btn ghost sm" id="back">← Lobby</button><h2>Spieltisch Rallye</h2><span class="tag">Konzept</span></div>
- <div class="ral"><div class="ralart"><svg viewBox="0 0 1200 620" role="img" aria-label="Konzeptbild: Spielzeugautos fahren ein Rennen über einen Holztisch mit Spielbrett, Würfeln und Spielkarten">
- <defs><pattern id="wd" width="240" height="40" patternUnits="userSpaceOnUse"><rect width="240" height="40" fill="#6b4526"/><path d="M0 12q60-6 120 0t120 0M0 30q80 5 160-2t80 4" stroke="#5a3a1f" stroke-width="3" fill="none"/></pattern></defs>
- <rect width="1200" height="620" fill="url(#wd)"/><rect width="1200" height="620" fill="url(#vig)" /><radialGradient id="vig"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
- <g transform="translate(470 170) rotate(-6)"><rect width="300" height="300" rx="16" fill="#e9d9b4" stroke="#5a3a22" stroke-width="10"/>${[[20,20,'#b8352b'],[200,20,'#2d5f9e'],[200,200,'#3f8a52'],[20,200,'#d9a520']].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="80" height="80" rx="12" fill="${c}" opacity=".85"/>`).join('')}<rect x="120" y="20" width="60" height="260" fill="#fffaf0"/><rect x="20" y="120" width="260" height="60" fill="#fffaf0"/></g>
- <path id="trk" d="M140 470C120 250 260 120 420 130S560 90 820 110 1080 170 1060 330 900 560 700 540 470 600 330 560 160 600 140 470z" fill="none" stroke="#efe3c8" stroke-width="96" stroke-linejoin="round" opacity=".95"/>
- <path d="M140 470C120 250 260 120 420 130S560 90 820 110 1080 170 1060 330 900 560 700 540 470 600 330 560 160 600 140 470z" fill="none" stroke="#b8352b" stroke-width="6" stroke-dasharray="26 26" opacity=".5"/>
- <g transform="translate(118 420)">${Array.from({length:6},(_,i)=>`<rect x="${(i%2)*14}" y="${i*12}" width="14" height="12" fill="${i%2?'#222':'#fff'}"/><rect x="${((i+1)%2)*14}" y="${i*12}" width="14" height="12" fill="${(i+1)%2?'#222':'#fff'}"/>`).join('')}</g>
- <g transform="translate(270 250) rotate(-10)"><rect width="120" height="170" rx="12" fill="#fffaf0" stroke="#0003"/><text x="60" y="110" text-anchor="middle" font-size="80" fill="#b8352b">♥&#xFE0E;</text></g>
- ${dieSVG(890,330,20,6).replace('translate(890 330)','translate(890 330) scale(2.2)')}
- ${box(300,140)}${box(720,100)}${box(1050,250)}
- <circle cx="860" cy="545" r="30" fill="#e0a640" opacity=".8"/><text x="860" y="553" text-anchor="middle" font-size="18" font-weight="800" fill="#5a3a1f">Honig</text>
- ${car(560,118,0,'#2d5f9e',2)}${car(470,128,-4,'#b8352b',1)}${car(950,170,30,'#3f8a52',3)}${car(180,300,-80,'#d9a520',4)}
- <g transform="translate(640 112)"><circle r="12" fill="#fbf6ea"/><path d="M-30 0h-40" stroke="#fff" stroke-width="5" stroke-dasharray="6 8"/></g>
- <g font-family="Nunito Sans,sans-serif" font-weight="800"><rect x="20" y="20" width="190" height="70" rx="14" fill="rgba(20,12,6,.75)"/><text x="40" y="66" font-size="38" fill="#f6eedb">2.</text><text x="90" y="52" font-size="16" fill="#cdbb9a">Platz</text><text x="90" y="74" font-size="16" fill="#cdbb9a">von 6</text>
- <rect x="990" y="20" width="190" height="70" rx="14" fill="rgba(20,12,6,.75)"/><text x="1010" y="52" font-size="16" fill="#cdbb9a">Runde</text><text x="1010" y="78" font-size="26" fill="#f6eedb">2 / 3</text>
- <rect x="530" y="520" width="140" height="80" rx="16" fill="rgba(20,12,6,.75)"/><g transform="translate(570 560) scale(.9)">${dieSVG(0,0,-10,5)}</g><text x="600" y="555" font-size="14" fill="#cdbb9a">Item</text><text x="600" y="576" font-size="15" fill="#f6eedb">Würfelbombe</text></g>
- </svg></div>
- <p class="banner">Konzeptbild – noch nicht spielbar. Die Idee: Ein Kart-Rennen im Mario-Kart-Stil, aber mit eigener Welt. Spielzeugautos rasen über den Spieltisch, zwischen Brettspielen, Würfeln und Karten.</p>
- <div class="cards3">
-  <div class="info"><h3>Strecken</h3><ul><li>Küchentisch: rund um das Race-&amp;-Roll-Brett</li><li>Kinderzimmer-Teppich mit Bauklotz-Rampen</li><li>Picknickdecke im Garten</li><li>Schachbrett-Labyrinth</li></ul></div>
-  <div class="info"><h3>Items aus der Spielkiste</h3><ul><li>Würfelbombe: rollt nach vorne</li><li>Spielfigur-Rakete: sucht den Ersten</li><li>Karten-Schild: blockt einen Treffer</li><li>Brezel-Boost: kurzer Turbo</li><li>Honig-Fleck: macht hinten langsam</li></ul></div>
-  <div class="info"><h3>Modi</h3><ul><li>Rennen über 3 Runden, bis zu 6 Fahrer</li><li>Kampf-Arena auf dem Spielbrett</li><li>Zeitfahren mit Bestenliste</li><li>Bots leicht / mittel / schwer für leere Plätze</li></ul></div>
-  <div class="info"><h3>Ehrliche Einschätzung</h3><ul><li>Viel aufwendiger als die Brettspiele: Fahrphysik, 3D-Grafik, Echtzeit-Server</li><li>Technik: Three.js im Browser und ein WebSocket-Server</li><li>Sinnvoll als Phase 2, wenn die Klassiker laufen und Spieler da sind</li></ul></div>
- </div></div></div>`;
- $('#back').onclick=()=>{location.hash='lobby';lobby()};scrollTo(0,0)}
-
 /* ===== Router ===== */
 function route(){const h=location.hash.slice(1);if(h==='rallye')rallye();else lobby(h==='raeume')}
 addEventListener('hashchange',route);route();

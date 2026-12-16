@@ -17,7 +17,10 @@
 9. Echte Konten (Login) und Online-Räume mit Server (WebSocket), serverseitige Würfel
 10. Sprachchat / Webcam über WebRTC
 11. Monetarisierung: dezente Werbung, Premium ohne Werbung, Kosmetik (Würfel- und Tisch-Designs)
-12. Phase 2: Spieltisch Rallye (Kart-Rennen)
+12. Rallye: Touch-Steuerung (Lenk-/Gas-Buttons, Attacke per Tipp)
+13. Rallye: Sound (Motor, Münzen, Treffer, Ulti)
+14. Rallye: Grafik näher an die Konzeptbilder (Wasserfall, Brücke, Zuschauerränge, detailliertere Karts/Fahrer, Fahrer-Portraits im HUD)
+15. Rallye: zweite Strecke, Zeitfahren, Online-Rennen (braucht Server)
 
 ## Bekannte Fehler
 - keine offenen bekannten Fehler (Stand 2026-12-16)

@@ -1,0 +1,99 @@
+<style>
+/* ===== Rallye: 3D-Kart-Rennen – Fahrerwahl + HUD ===== */
+.rsel{position:relative;min-height:calc(100vh - 90px);padding:10px 16px 30px;pointer-events:auto;
+ background:radial-gradient(ellipse at 50% 0%,rgba(255,200,120,.22),transparent 55%),linear-gradient(#2b2320,#15100e 60%,#0d0a08);border-radius:18px;overflow:hidden}
+.rsel::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(255,255,255,.025) 118px 120px),repeating-linear-gradient(0deg,transparent 0 118px,rgba(255,255,255,.025) 118px 120px);pointer-events:none}
+.rsel .rtop{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.rsel .rtitle{flex:1;text-align:center;font:italic 900 clamp(26px,4.2vw,44px)/1 "Nunito Sans";letter-spacing:.02em;color:#fff;text-shadow:0 3px 0 #000,0 0 24px rgba(255,210,80,.35)}
+.rsel .rtitle::before,.rsel .rtitle::after{content:"";display:inline-block;width:42px;height:14px;margin:0 14px;vertical-align:middle;background:repeating-conic-gradient(#f6d23a 0 25%,#1a1a1a 0 50%) 0 0/14px 14px}
+.rcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:10px}
+@media(max-width:860px){.rcards{grid-template-columns:1fr}}
+.rcard{--c:#f2c020;position:relative;border-radius:18px;background:linear-gradient(#1b1715,#0f0c0a);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 70%,#000),0 14px 30px rgba(0,0,0,.6);padding:0 0 14px;cursor:pointer;transition:transform .15s,box-shadow .15s;text-align:left}
+.rcard:hover{transform:translateY(-3px)}
+.rcard.on{box-shadow:0 0 0 3px var(--c),0 0 40px color-mix(in srgb,var(--c) 55%,transparent),0 14px 30px rgba(0,0,0,.6);transform:translateY(-4px)}
+.rcard .podium{height:170px;display:grid;place-items:end center;position:relative;overflow:hidden;border-radius:18px 18px 0 0;background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--c) 45%,transparent),transparent 65%)}
+.rcard .podium canvas{width:100%;height:100%;display:block}
+.rcard .podium::after{content:"";position:absolute;left:12%;right:12%;bottom:8px;height:14px;border-radius:50%;background:var(--c);filter:blur(6px);opacity:.7}
+.rcard h3{font:italic 900 30px/1 "Nunito Sans";color:#fff;padding:12px 16px 4px;text-transform:uppercase;letter-spacing:.02em;text-shadow:0 2px 0 #000}
+.rcard h3 i{display:inline-block;width:26px;height:26px;vertical-align:-4px;margin-right:6px;color:var(--c)}
+.rcard h3 i svg{width:26px;height:26px;fill:currentColor}
+.rcard .abs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 14px}
+.rcard .ab{text-align:center;font:800 11.5px/1.2 "Nunito Sans";color:#eee}
+.rcard .ab .ic{width:100%;aspect-ratio:1;border-radius:11px;background:#23201d;box-shadow:inset 0 0 0 2px rgba(255,255,255,.1);display:grid;place-items:center;margin-bottom:4px;position:relative}
+.rcard .ab .ic svg{width:60%;height:60%}
+.rcard .ab .k{position:absolute;top:-7px;left:-5px;background:#111;color:#fff;font:900 11px/1 "Nunito Sans";padding:3px 6px;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.rcard .ab.ult .k{background:var(--c);color:#111}
+.rcard .ab.ult .ic{box-shadow:inset 0 0 0 2px var(--c),0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.rcard .stats{padding:6px 14px 0;display:grid;gap:5px}
+.rcard .st{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:8px;font:800 12px "Nunito Sans";color:#ddd}
+.rcard .st b{background:#111;border-radius:99px;padding:2px 8px;font-weight:800}
+.rcard .bar{display:flex;gap:3px}.rcard .bar i{flex:1;height:8px;border-radius:3px;background:#2a2622}.rcard .bar i.f{background:var(--c);box-shadow:0 0 6px var(--c)}
+.rcard .desc{padding:8px 14px 0;font-size:13px;color:#bbb;min-height:38px}
+.rstart{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:22px}
+.rstart .big{font:italic 900 clamp(22px,3.6vw,34px)/1 "Nunito Sans";text-transform:uppercase;letter-spacing:.03em;color:#fff;background:linear-gradient(#6fe04a,#2c9a2b);border:0;border-radius:16px;padding:16px 42px;box-shadow:0 0 0 3px #1c5a1a,0 0 36px rgba(100,230,70,.45),0 8px 0 #1c5a1a;cursor:pointer;text-shadow:0 2px 0 #1c5a1a}
+.rstart .big:active{transform:translateY(4px);box-shadow:0 0 0 3px #1c5a1a,0 0 36px rgba(100,230,70,.45),0 4px 0 #1c5a1a}
+.rstart .hint{font:800 13px "Nunito Sans";color:#ddd;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.rstart .hint kbd{display:inline-block;background:#f4f4f4;color:#111;border-radius:5px;padding:2px 6px;font:900 12px "Nunito Sans";box-shadow:0 2px 0 #999;margin:0 1px}
+.rstart .diffs{display:flex;gap:6px}.rstart .diffs button{font:800 13px "Nunito Sans"}
+/* HUD */
+.rhud{position:fixed;inset:0;pointer-events:none;z-index:5;font-family:"Nunito Sans";user-select:none}
+.rhud>*{pointer-events:none}
+.rhud .pos{position:absolute;left:18px;top:150px;background:rgba(10,10,10,.82);border-radius:14px;padding:6px 16px 6px 12px;box-shadow:0 4px 14px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.12);display:flex;align-items:baseline;gap:4px}
+.rhud .pos b{font:italic 900 54px/1 "Nunito Sans";color:#ffd23a;text-shadow:0 3px 0 #7a5a00}
+.rhud .pos span{font:italic 900 22px/1 "Nunito Sans";color:#fff}
+.rhud .pos::before{content:"";width:34px;height:26px;margin-right:8px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/13px 13px;border-radius:4px;align-self:center}
+.rhud .time{position:absolute;right:18px;top:100px;background:rgba(10,10,10,.82);border-radius:14px;padding:8px 16px;text-align:right;box-shadow:0 4px 14px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.12)}
+.rhud .time b{display:block;font:900 26px/1.1 "Nunito Sans";color:#fff;font-variant-numeric:tabular-nums}
+.rhud .time small{display:block;font:800 13px "Nunito Sans";color:#ffd23a;text-transform:uppercase;letter-spacing:.06em}
+.rhud .pts{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(10,10,10,.85);border-radius:99px;padding:8px 22px 8px 16px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.12);white-space:nowrap}
+.rhud .pts b{font:italic 900 30px/1 "Nunito Sans";color:#ffd23a;text-shadow:0 2px 0 #7a5a00;font-variant-numeric:tabular-nums}
+.rhud .pts span{font:italic 900 16px "Nunito Sans";color:#fff}
+.rhud .pts::before{content:"★";color:#ffd23a;font-size:26px;line-height:1;text-shadow:0 0 10px #ffb400}
+.rhud .slots{position:absolute;left:18px;bottom:20px;display:flex;align-items:flex-end;gap:10px;pointer-events:auto}
+.rhud .slot{--c:#4fc3ff;position:relative;width:64px;height:64px;border-radius:14px;background:rgba(10,10,10,.85);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.5);display:grid;place-items:center;cursor:pointer;transition:transform .12s}
+.rhud .slot svg{width:38px;height:38px;filter:drop-shadow(0 0 6px var(--c))}
+.rhud .slot .k{position:absolute;top:-9px;left:-6px;background:#f4f4f4;color:#111;font:900 12px/1 "Nunito Sans";padding:4px 7px;border-radius:6px;box-shadow:0 2px 0 #888}
+.rhud .slot .n{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font:800 11px "Nunito Sans";color:#eee;white-space:nowrap;text-shadow:0 1px 2px #000}
+.rhud .slot.sel{box-shadow:inset 0 0 0 3px #ffd23a,0 0 18px rgba(255,210,58,.6);transform:translateY(-4px)}
+.rhud .slot.lock{opacity:.55}.rhud .slot.lock svg{filter:grayscale(1) opacity(.5)}
+.rhud .slot .lk{position:absolute;inset:0;display:grid;place-items:center;font:900 11px "Nunito Sans";color:#ffd23a;text-align:center;line-height:1.1;background:rgba(0,0,0,.55);border-radius:14px}
+.rhud .slot .cd{position:absolute;inset:0;border-radius:14px;background:rgba(0,0,0,.6);display:grid;place-items:center;font:900 20px "Nunito Sans";color:#fff}
+.rhud .ult{--c:#ffd23a;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.12) 0);display:grid;place-items:center;position:relative;margin-left:8px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5);transition:transform .12s}
+.rhud .ult::before{content:"";position:absolute;inset:7px;border-radius:50%;background:rgba(10,10,10,.92)}
+.rhud .ult svg{position:relative;width:34px;height:34px}
+.rhud .ult .n{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font:900 11px "Nunito Sans";color:#ffd23a;white-space:nowrap;text-shadow:0 1px 2px #000;letter-spacing:.04em}
+.rhud .ult .p{position:absolute;right:-6px;bottom:-4px;background:#111;color:#fff;font:900 11px/1 "Nunito Sans";padding:3px 6px;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+.rhud .ult.ready{animation:ultp 1s infinite alternate;box-shadow:0 0 30px var(--c)}
+@keyframes ultp{from{transform:scale(1)}to{transform:scale(1.07)}}
+.rhud .map{position:absolute;right:18px;bottom:18px;width:150px;height:150px;border-radius:14px;background:rgba(10,10,10,.6);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+.rhud .map canvas{width:100%;height:100%}
+.rhud .ban{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%) scale(.6);font:italic 900 clamp(30px,6vw,64px)/1 "Nunito Sans";text-transform:uppercase;color:#fff;text-shadow:0 4px 0 #1a4a8a,0 0 30px #4fc3ff,0 0 60px #4fc3ff;opacity:0;white-space:nowrap;letter-spacing:.02em}
+.rhud .ban.gold{text-shadow:0 4px 0 #7a5a00,0 0 30px #ffd23a}
+.rhud .ban.show{animation:banIn 2.2s ease-out forwards}
+@keyframes banIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+.rhud .fx{position:absolute;left:50%;top:40%;font:italic 900 clamp(20px,3.4vw,34px)/1.1 "Nunito Sans";color:#ffd23a;text-shadow:0 3px 0 #7a5a00,0 0 18px rgba(255,210,58,.7);text-transform:uppercase;white-space:nowrap;animation:fxUp 1.6s ease-out forwards;transform:translateX(-50%)}
+@keyframes fxUp{0%{opacity:0;transform:translate(-50%,20px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.05)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50px)}}
+.rhud .cnt{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:italic 900 clamp(70px,14vw,150px)/1 "Nunito Sans";color:#ffd23a;text-shadow:0 6px 0 #7a5a00,0 0 40px rgba(255,210,58,.8)}
+.rhud .cnt.go{color:#7cff5a;text-shadow:0 6px 0 #1c5a1a,0 0 40px rgba(124,255,90,.8)}
+.rhud .cross{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:3px solid rgba(255,255,255,.9);border-radius:50%;box-shadow:0 0 8px rgba(0,0,0,.6),inset 0 0 8px rgba(0,0,0,.4);display:none}
+.rhud .cross::before,.rhud .cross::after{content:"";position:absolute;background:#fff;left:50%;top:50%}
+.rhud .cross::before{width:2px;height:14px;margin:-7px 0 0 -1px}.rhud .cross::after{width:14px;height:2px;margin:-1px 0 0 -7px}
+.rhud .cross.lock{border-color:#ff5a3a;box-shadow:0 0 14px #ff5a3a}
+.rhud .rbar{position:absolute;left:18px;top:100px;display:flex;gap:8px;pointer-events:auto}
+.rhud .rbar .btn{box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.rhud .speed{position:absolute;right:188px;bottom:26px;font:italic 900 22px/1 "Nunito Sans";color:#fff;text-shadow:0 2px 0 #000}
+.rhud .speed small{font-size:12px;color:#ffd23a;margin-left:4px}
+.rhud .list{position:absolute;left:18px;top:240px;display:grid;gap:4px}
+.rhud .list div{display:flex;align-items:center;gap:6px;background:rgba(10,10,10,.75);border-radius:9px;padding:3px 8px 3px 4px;font:800 12px "Nunito Sans";color:#fff;min-width:110px}
+.rhud .list div.me{background:rgba(255,210,58,.9);color:#111}
+.rhud .list i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
+.rhud .list span{opacity:.7;margin-left:auto}
+.rhud .ko{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(255,40,0,.45));opacity:0;transition:opacity .2s}
+.rhud .ult-flash{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(70,180,255,.5));opacity:0;transition:opacity .3s}
+@media(max-width:700px){.rhud .pos b{font-size:38px}.rhud .map{width:96px;height:96px}.rhud .speed{display:none}.rhud .pts{bottom:118px}.rhud .list{display:none}.rhud .slot{width:52px;height:52px}.rhud .ult{width:68px;height:68px}}
+body.has3d .rsel{background:transparent}
+.rend{display:grid;gap:6px;margin:10px 0}
+.rend div{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.06)}
+.rend div.me{background:#ffe38a}
+.rend b{width:28px;font:italic 900 20px "Nunito Sans"}.rend i{width:14px;height:14px;border-radius:50%;background:var(--c)}.rend span{margin-left:auto;font-weight:800}
+</style>
