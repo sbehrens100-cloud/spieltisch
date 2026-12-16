@@ -1,0 +1,57 @@
+
+<style>
+/* ===== Dice Lounge: Tisch, Klemmbrett, 3D-Würfel ===== */
+.dl{position:relative;display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:28px;align-items:start;padding-top:6px}
+@media(max-width:860px){.dl{grid-template-columns:minmax(0,1fr)}.dl .clipb{order:2}}
+.prop{position:absolute;pointer-events:none;z-index:0;filter:drop-shadow(0 10px 10px rgba(0,0,0,.45))}
+@media(max-width:1100px){.prop.out{display:none}}
+@media(max-width:860px){.prop{display:none}}
+.dl>*:not(.prop){position:relative;z-index:1}
+/* Klemmbrett */
+.clipb{background:linear-gradient(160deg,#8a5a34,#6b4226 60%,#5a3620);border-radius:12px;padding:30px 14px 16px;box-shadow:0 16px 30px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08),inset 0 2px 0 rgba(255,255,255,.12);background-image:repeating-linear-gradient(100deg,rgba(0,0,0,.08) 0 2px,transparent 2px 7px),linear-gradient(160deg,#8a5a34,#6b4226 60%,#5a3620)}
+.clipb .clip{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:120px;height:40px;border-radius:8px 8px 4px 4px;background:linear-gradient(#e9e9e9,#a8a8a8 45%,#cfcfcf 55%,#8a8a8a);box-shadow:0 4px 6px rgba(0,0,0,.5),inset 0 1px 0 #fff;z-index:2}
+.clipb .clip::after{content:"";position:absolute;left:20%;right:20%;top:8px;height:8px;border-radius:4px;background:#5d5d5d;box-shadow:inset 0 2px 2px #000}
+.dl .sheet{border:0;border-radius:2px;padding:16px 12px 12px;margin:0;box-shadow:0 2px 6px rgba(0,0,0,.35);background:#f7f1e2;background-image:linear-gradient(rgba(255,255,255,.4),transparent 30%),repeating-linear-gradient(transparent 0 23px,rgba(70,100,150,.13) 23px 24px)}
+.dl .sheet::before{display:none}
+.dl .sheet h3{display:flex;align-items:center;justify-content:center;gap:10px;font-size:46px;margin:0 0 4px}
+.dl .sheet h3 svg{width:46px;height:34px}
+.dl .sheet td:first-child{white-space:nowrap}
+.dl .sheet td:first-child::before{content:"";display:inline-block;width:10px;height:10px;border:1.5px solid #8a7a60;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.dl .sheet tr.sum td:first-child::before{display:none}
+.dl .sheet tr.done td:first-child::before{background:#3f8a52;border-color:#3f8a52;box-shadow:inset 0 0 0 2px #f7f1e2}
+.dl .sheet td.opt{background:rgba(63,138,82,.16)}
+.dl .sheet .foot{font-size:11px;color:#7a6a52;margin-top:6px;text-align:center}
+/* Kopfzeile über dem Tisch */
+.dltop{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.rtag{background:linear-gradient(#fbf5e6,#ece0c3);color:var(--ink);border-radius:4px;padding:5px 12px;text-align:center;font-size:12px;line-height:1.1;box-shadow:0 6px 12px rgba(0,0,0,.4);transform:rotate(2deg)}
+.rtag b{display:block;font:700 20px "Playfair Display"}
+/* Filzbrett */
+.tray3d{position:relative;width:100%;aspect-ratio:16/9.4;border-radius:22px;perspective:1100px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 35%,#2f7250,#1d4a33 70%,#163a28);
+ box-shadow:inset 0 0 0 12px #6b4226,inset 0 0 0 14px #3a2212,inset 0 0 0 16px rgba(0,0,0,.25),inset 0 0 50px rgba(0,0,0,.55),0 18px 36px rgba(0,0,0,.55),0 0 0 3px #4a2c17}
+.tray3d .hz{position:absolute;left:16px;top:16px;bottom:16px;width:15.5%;border-right:2px solid rgba(255,255,255,.14)}
+.tray3d .hz b{position:absolute;top:8px;left:0;right:0;text-align:center;font:800 10px "Nunito Sans";letter-spacing:.08em;color:rgba(255,255,255,.55)}
+@media(max-width:600px){.tray3d{aspect-ratio:1/1}.tray3d .hz{left:12px;top:12px;bottom:12px}}
+.tray3d .hint{position:absolute;left:14%;right:0;bottom:22px;text-align:center;font-size:13px;color:rgba(255,255,255,.7);pointer-events:none}
+.d3{position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);--d:clamp(40px,7.4vw,66px);cursor:pointer;border:0;padding:0;background:none}
+.d3 .sh{position:absolute;inset:8% -2% -10% 8%;border-radius:30%;background:rgba(0,0,0,.55);filter:blur(5px);transform:translate(10%,14%)}
+.d3 .hp{position:absolute;inset:0;transform-style:preserve-3d}
+.d3 .hp.hop{animation:hop var(--t,1.3s) cubic-bezier(.3,.6,.4,1)}
+@keyframes hop{0%{transform:scale(.62)}22%{transform:scale(1.32)}46%{transform:scale(1)}62%{transform:scale(1.1)}78%{transform:scale(1)}88%{transform:scale(1.03)}100%{transform:scale(1)}}
+.cube{position:absolute;inset:0;transform-style:preserve-3d}
+.cube .f{position:absolute;inset:0;border-radius:20%;background:radial-gradient(circle at 30% 25%,#fffef8,#f1e9d6 62%,#ddd1b6);box-shadow:inset 0 0 0 1px rgba(120,100,70,.25),inset -2px -3px 6px rgba(0,0,0,.12);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:15%;backface-visibility:hidden}
+.cube .f i{width:74%;height:74%;margin:auto;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a4a4a,#0d0d0d 70%);box-shadow:inset 0 1px 1px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.6)}
+.d3.held .sh{opacity:.5}
+.d3.held:focus-visible,.d3:focus-visible{outline:none}
+.d3.held .hp::after{content:"";position:absolute;inset:-6px;border-radius:26%;box-shadow:0 0 0 3px rgba(127,209,150,.85);transform:translateZ(40px)}
+/* Vorschauleiste unter dem Brett */
+.dlrow{display:flex;gap:12px;justify-content:center;margin:16px 0 12px}
+.pv{width:48px;height:48px;border-radius:11px;border:0;padding:6px;background:linear-gradient(145deg,#fbf6ea,#e3d9c3);box-shadow:0 4px 8px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.1);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
+.pv i{width:70%;height:70%;margin:auto;border-radius:50%;background:#1a1a1a}
+.pv.blank{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.pv.held{box-shadow:0 0 0 3px #7fd196,0 4px 8px rgba(0,0,0,.45)}
+.dlctl{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.dlctl .btn.big{min-width:240px;font-size:19px;padding:13px 26px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.dlctl .btn.big small{font-weight:600;opacity:.85;font-size:13px}
+.dlhint{text-align:center;font-size:13px;color:var(--muted);margin-top:8px}
+</style>

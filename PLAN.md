@@ -18,6 +18,8 @@
 **Zu prüfen:** „Connect Four“ ist eine eingetragene Marke von Hasbro. „Connect Four Lines“ enthält sie wörtlich. Vorschlag für einen sichereren Namen: „Four Lines“ oder „Drop Four“.
 
 ## Nächste Schritte
+- [x] Dice Lounge grafisch aufgewertet: 3D-Würfel rollen aus dem Becher, Gehalten-Zone, Holzmaserung, Klemmbrett, Kaffee/Füller/Brezeln
+- [ ] Gleichen Detail-Look auf die anderen Spiele übertragen
 - [ ] Namen final festlegen
 - [ ] Feedback zur Spielbarkeit sammeln (Design, Regeln, Bot-Stärke)
 - [ ] Property Empire (eigenes Spielbrett, eigene Straßennamen)

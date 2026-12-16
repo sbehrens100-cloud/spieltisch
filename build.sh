@@ -1,7 +1,7 @@
 #!/bin/sh
 # Baut index.html aus den Teilen in src/ (Reihenfolge ist wichtig).
 cd "$(dirname "$0")"
-{ cat src/01-kopf-und-chat.html src/02-styles.html src/03-animationen.html
+{ cat src/01-kopf-und-chat.html src/02-styles.html src/03-animationen.html src/04-dice-lounge-3d.html
   echo '<script>'
   cat src/10-basis-lobby-raeume.js src/20-dice-lounge.js src/21-race-and-roll.js src/22-color-clash.js src/23-schach.js src/24-connect-four-und-match-pairs.js src/25-muehle-fleet-battle-rallye-router.js
   echo '</script>'

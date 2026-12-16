@@ -32,6 +32,7 @@ Der Code liegt in Teilen in `src/`. Nach jeder Änderung `./build.sh` ausführen
 | `src/01-kopf-und-chat.html` | Kopf, Navigation, Chat-Fenster, Dialoge |
 | `src/02-styles.html` | Design aller Seiten und Spiele |
 | `src/03-animationen.html` | Animationen (Rauswurf, Treffer, Versenkt, Connect Four, Match Pairs) |
+| `src/04-dice-lounge-3d.html` | Dice Lounge: Klemmbrett, Filzbrett, 3D-Würfel, Requisiten |
 | `src/10-basis-lobby-raeume.js` | Hilfsfunktionen, Chat, Login, Lobby, Raum-Vorschau, Regeln |
 | `src/20-…` bis `src/25-…` | je ein oder zwei Spiele mit ihren Bots |
 
