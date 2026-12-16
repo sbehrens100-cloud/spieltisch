@@ -326,19 +326,19 @@ button{font:inherit;cursor:pointer}
 @media(max-width:1100px){.prop.out{display:none}}
 @media(max-width:860px){.prop{display:none}}
 .dl>*:not(.prop){position:relative;z-index:1}
-#lamp{position:fixed;left:-50px;top:64px;width:clamp(160px,17vw,250px);z-index:0!important;pointer-events:none}
+#lamp{position:fixed;left:-50px;top:118px;width:clamp(150px,19vw,260px);z-index:0!important;pointer-events:none}
 #lamp img{width:100%;filter:drop-shadow(0 20px 20px rgba(0,0,0,.5))}
 #lamp::after{content:"";position:absolute;left:10%;top:40%;width:260%;height:220%;border-radius:50%;background:radial-gradient(ellipse at 20% 20%,rgba(255,200,110,.35),rgba(255,180,80,.12) 35%,transparent 65%);pointer-events:none;animation:lampglow 5s ease-in-out infinite}
 @keyframes lampglow{50%{opacity:.8}}
-@media(max-width:1100px){#lamp{display:none}}
+@media(max-width:900px){#lamp{display:none}}
 /* Klemmbrett (Foto) */
 .clipb{position:relative;aspect-ratio:900/1205;background:url("assets/klemmbrett.webp") center/100% 100% no-repeat;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
 .clipb .clip{display:none}
-.dl .sheet{position:absolute;left:8%;right:11%;top:16%;bottom:6%;border:0;border-radius:0;padding:3% 2.5% 0;margin:0;box-shadow:none;background:transparent;overflow:hidden}
+.dl .sheet{position:absolute;left:8%;right:11%;top:16%;bottom:6%;border:0;border-radius:0;padding:3% 2.5% 0;display:flex;flex-direction:column;justify-content:flex-start;margin:0;box-shadow:none;background:transparent;overflow:hidden}
 .dl .sheet::before{display:none}
-.dl .sheet h3{display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(24px,2.8vw,36px);margin:0;color:#2b2b4a;line-height:1}
+.dl .sheet h3{display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(28px,3.2vw,40px);margin:0;color:#2b2b4a;line-height:1}
 .dl .sheet h3 svg{width:40px;height:30px}
-.dl .sheet table{font-size:clamp(10px,1.1vw,14px);line-height:1.35}
+.dl .sheet table{font-size:clamp(11px,1.25vw,15px);line-height:1.4}
 .dl .sheet th,.dl .sheet td{padding:1px 3px;border-bottom:1px solid rgba(60,50,30,.12)}
 .dl .sheet td:first-child{white-space:nowrap}
 .dl .sheet td:first-child::before{content:"";display:inline-block;width:9px;height:9px;border:1.5px solid #8a7a60;border-radius:2px;margin-right:5px;vertical-align:-1px}
@@ -385,9 +385,9 @@ button{font:inherit;cursor:pointer}
 #cup img{width:100%;filter:drop-shadow(0 16px 16px rgba(0,0,0,.55))}
 #cup.shake{animation:cupshake .5s ease-out}
 @keyframes cupshake{25%{transform:rotate(-9deg) translate(-8px,6px)}60%{transform:rotate(4deg)}}
-#snacks{position:fixed;left:-50px;bottom:-50px;width:clamp(160px,18vw,280px);z-index:0!important;pointer-events:none}
+#snacks{position:fixed;left:-40px;bottom:-40px;width:clamp(150px,20vw,280px);z-index:0!important;pointer-events:none}
 #snacks img{width:100%;filter:drop-shadow(0 16px 16px rgba(0,0,0,.5))}
-@media(max-width:1100px){#snacks{display:none}}
+@media(max-width:900px){#snacks{display:none}}
 @media(max-width:860px){#cup{right:-4%;top:-12%;width:30%}}
 </style><script>
 {
