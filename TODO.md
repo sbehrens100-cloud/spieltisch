@@ -1,0 +1,26 @@
+# TODO
+
+## Wer macht was
+| Aufgabe | Wer | Status |
+|---|---|---|
+| (hier eintragen, bevor man anfängt) | | |
+
+## Offen (nach Priorität)
+1. Dice Lounge: Gesamtspieldauer einstellbar, Zugzeit = Dauer / (Spieler × 13), Anzeige vor Spielstart, Mindestzugzeit 10 s, unbegrenzt optional (AGENTS.md §7)
+2. Dice Lounge: Würfelanimation partieweit abschaltbar
+3. Dice Lounge und Color Clash ebenfalls in WebGL
+4. Schach: Springer als richtiges Pferdekopf-Modell
+5. Fleet Battle 3D: Koordinaten A–J / 1–10 am Rand
+6. Name „Connect Four Lines“ markenrechtlich prüfen (Vorschlag: „Four Lines“ oder „Drop Four“)
+7. Property Empire (eigenes Brett, eigene Straßennamen)
+8. Word Masters (deutsche Wortliste nötig)
+9. Echte Konten (Login) und Online-Räume mit Server (WebSocket), serverseitige Würfel
+10. Sprachchat / Webcam über WebRTC
+11. Monetarisierung: dezente Werbung, Premium ohne Werbung, Kosmetik (Würfel- und Tisch-Designs)
+12. Phase 2: Spieltisch Rallye (Kart-Rennen)
+
+## Bekannte Fehler
+- keine offenen bekannten Fehler (Stand 2026-12-16)
+
+## Ideen-Parkplatz
+- Weitere Klassiker: Dame, Backgammon, Rommé, Skat, Doppelkopf, Sternhalma, Stadt-Land-Fluss, Solitär

@@ -47,4 +47,9 @@ Die letzte Datei (`25-…`) enthält am Ende den Router und die schließende Kla
 
 ## Zusammenarbeiten
 
-Siehe [PLAN.md](PLAN.md) für Ideen, Aufgaben und Absprachen und [CLAUDE.md](CLAUDE.md) für die Regeln, an die sich jede KI hält.
+Das Repo ist das gemeinsame Projektgedächtnis für Sebi, Alexander, ChatGPT und Claude:
+- [AGENTS.md](AGENTS.md): verbindliche Entwicklungsregeln und Standard-Prompt
+- [PROJECT_STATE.md](PROJECT_STATE.md): aktueller Stand
+- [CHANGELOG.md](CHANGELOG.md): alle Änderungen
+- [TODO.md](TODO.md): offene Aufgaben, Wer-macht-was, bekannte Fehler
+- [PLAN.md](PLAN.md): Namen der Spiele

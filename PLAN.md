@@ -1,5 +1,7 @@
 # Plan & Absprachen
 
+Offene Aufgaben und Zuständigkeiten stehen jetzt in **TODO.md**, der aktuelle Stand in **PROJECT_STATE.md**, die Regeln in **AGENTS.md**. Diese Datei hält nur noch die Namensliste und das Rallye-Konzept.
+
 ## Namen der Spiele
 
 | Original | Unser Name | Status |
@@ -17,30 +19,10 @@
 
 **Zu prüfen:** „Connect Four“ ist eine eingetragene Marke von Hasbro. „Connect Four Lines“ enthält sie wörtlich. Vorschlag für einen sichereren Namen: „Four Lines“ oder „Drop Four“.
 
-## Nächste Schritte
-- [x] Dice Lounge grafisch aufgewertet: 3D-Würfel rollen aus dem Becher, Gehalten-Zone, Holzmaserung, Klemmbrett, Kaffee/Füller/Brezeln
-- [x] Dice Lounge mit Foto-Kulisse (Tisch, Klemmbrett, Becher, Lampe, Snacks) + Parallax
-- [x] Echtes 3D (WebGL) für Schach, Race & Roll, Fleet Battle, Mühle, Connect Four Lines, Match Pairs
-- [ ] Dice Lounge und Color Clash ebenfalls in WebGL
-- [ ] Schach-Springer schöner modellieren
-- [ ] Namen final festlegen
-- [ ] Feedback zur Spielbarkeit sammeln (Design, Regeln, Bot-Stärke)
-- [ ] Property Empire (eigenes Spielbrett, eigene Straßennamen)
-- [ ] Word Masters (deutsche Wortliste nötig)
-- [ ] Echte Konten (Login) und Online-Räume mit Server (WebSocket)
-- [ ] Sprachchat / Webcam über WebRTC
-- [ ] Geld verdienen: dezente Werbung, Premium ohne Werbung, Kosmetik (Würfel- und Tisch-Designs)
-- [ ] Phase 2: Spieltisch Rallye (Kart-Rennen)
-
 ## Grafik-Assets (Higgsfield, GPT Image 2.6)
 Generiert am 16.12.2026, liegen in `assets/` (verkleinert auf WebP/JPG):
 - tisch.png (Holztisch 16:9, Hintergrund für alle Spiele)
 - klemmbrett.png, becher.png, lampe.png, snacks.png (freigestellt)
 
-## Ideen-Parkplatz
-- Weitere Klassiker: Dame, Backgammon, Rommé, Skat, Doppelkopf, Sternhalma, Stadt-Land-Fluss, Solitär
-
-## Wer macht was
-| Aufgabe | Wer |
-|---|---|
-| | |
+## Rallye-Konzept
+Siehe Lobby → „Spieltisch Rallye“ (Konzeptgrafik, Phase 2).
