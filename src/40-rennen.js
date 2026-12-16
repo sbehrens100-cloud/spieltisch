@@ -17,7 +17,17 @@ const RI={ // Icons (SVG) für Attacken
  sprung:'<svg viewBox="0 0 48 48"><path d="M6 38l24-14v14z" fill="#d9a520"/><path d="M6 38h24" stroke="#8a6a10" stroke-width="3"/><path d="M30 20c4-8 8-10 12-10" stroke="#4fc3ff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M38 6l6 4-5 5z" fill="#4fc3ff"/></svg>',
  ult_trickser:'<svg viewBox="0 0 48 48"><path d="M10 18h20l-4-6h6l8 9-8 9h-6l4-6H10z" fill="#ff5fa0"/><path d="M38 32H18l4 6h-6l-8-9 8-9h6l-4 6h20z" fill="#9b6bff" opacity=".9"/></svg>',
  ult_rosa:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#ff5fa0"/></svg>',
- ult_blau:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#3a7bd5"/></svg>'
+ ult_blau:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#3a7bd5"/></svg>',
+ // Hai (Garage-Kart 2) – neue Attacken
+ biss:'<svg viewBox="0 0 48 48"><path d="M4 24c6-10 16-16 40-14-4 6-12 8-14 14 2 6 10 8 14 14-24 2-34-4-40-14z" fill="#4fa3ff"/><path d="M14 18l3 6-3 6M20 16l3 8-3 8M26 15l3 9-3 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linejoin="round"/></svg>',
+ welle:'<svg viewBox="0 0 48 48"><path d="M4 30c6-14 12-14 18-4 6 10 12 10 18-4" stroke="#4fa3ff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M4 40c6-10 12-10 18-2 6 8 12 8 18-2" stroke="#9bd4ff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M30 8l8 8-8 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+ sog:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" stroke="#4fa3ff" stroke-width="4" fill="none" stroke-dasharray="20 9"/><circle cx="24" cy="24" r="9" stroke="#9bd4ff" stroke-width="3" fill="none" stroke-dasharray="10 6"/><circle cx="24" cy="24" r="3" fill="#fff"/></svg>',
+ ult_hai:'<svg viewBox="0 0 48 48"><path d="M6 36c4-16 14-26 36-26-6 6-6 14-2 20H12l-6 6z" fill="#ff4a4a"/><path d="M16 22l3 6-3 6M24 20l3 8-3 8" stroke="#fff" stroke-width="2.5" fill="none"/></svg>',
+ // Mondzauber (Garage-Kart 10) – neue Attacken
+ stern:'<svg viewBox="0 0 48 48"><path d="M24 4l5 13 14 1-11 9 4 14-12-8-12 8 4-14L5 18l14-1z" fill="#ffd23a"/><path d="M6 40l10-10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+ portal:'<svg viewBox="0 0 48 48"><ellipse cx="24" cy="24" rx="11" ry="18" stroke="#b07cff" stroke-width="4" fill="#4a2a8a"/><ellipse cx="24" cy="24" rx="5" ry="10" fill="#e9d8ff"/><path d="M38 10l4 2-2 4M8 36l-2 4 4 2" stroke="#ffd23a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
+ fluch:'<svg viewBox="0 0 48 48"><path d="M24 6c-9 0-14 7-14 14 0 9 7 12 7 20h14c0-8 7-11 7-20 0-7-5-14-14-14z" fill="#b07cff"/><circle cx="18" cy="20" r="3" fill="#2a1a4a"/><circle cx="30" cy="20" r="3" fill="#2a1a4a"/><path d="M17 42h14" stroke="#2a1a4a" stroke-width="3"/></svg>',
+ ult_mond:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#2a1a4a"/><path d="M30 8a17 17 0 1 0 10 28 13 13 0 0 1-10-28z" fill="#ffd23a"/><path d="M10 10l2 3 3 1-3 1-2 3-2-3-3-1 3-1z" fill="#fff"/></svg>'
 };
 const RCHARS=[
  {id:'blitz',name:'Blitz',col:0xf2c020,ui:'#f2c020',hair:0x5a3a1a,stats:[5,2,3],speed:1.08,grip:1.0,body:'flach',
@@ -29,7 +39,14 @@ const RCHARS=[
  {id:'trickser',name:'Trickser',col:0x9b3fd6,ui:'#b55cff',hair:0x7a2bb5,stats:[3,3,5],speed:1.0,grip:.95,body:'hover',
   ab:[{id:'rakete',n:'Rakete',cd:7},{id:'rauch',n:'Rauch',cd:9},{id:'sprung',n:'Sprung',cd:8}],ult:{id:'platztausch',n:'Platztausch',ic:'ult_trickser'},
   desc:'Der Gerissene. Zielsuchende Rakete, Rauchwolke, großer Sprung für Stunts. Ulti: Platztausch – du tauschst mit dem Erstplatzierten.'},
- // Nur als Bots
+ // Aus der Turbo-Tails-Garage übernommen (Modelle hai.glb / mondzauber.glb), Attacken neu für den Spieltisch
+ {id:'hai',name:'Hai',col:0x2a7fd6,ui:'#4fa3ff',hair:0x1a3a7a,stats:[4,3,4],speed:1.04,grip:1.0,body:'flach',
+  ab:[{id:'biss',n:'Biss',cd:8},{id:'welle',n:'Welle',cd:10},{id:'sog',n:'Sog',cd:9}],ult:{id:'raubzug',n:'Raubzug',ic:'ult_hai'},
+  desc:'Der Räuber. Biss klaut dem Vordermann Punkte, Welle wirbelt alle vor dir herum, Sog bremst den Gegner vor dir und zieht dich ran. Ulti: Raubzug – 5 Sekunden Raserei, jeder Rempler klaut 30 Punkte.'},
+ {id:'mondzauber',name:'Mondzauber',col:0x6b3fb5,ui:'#b07cff',hair:0x3a1a6a,stats:[3,2,5],speed:1.0,grip:1.05,body:'flach',
+  ab:[{id:'stern',n:'Sternschnuppe',cd:7},{id:'portal',n:'Portal',cd:12},{id:'fluch',n:'Fluch',cd:10}],ult:{id:'finsternis',n:'Mondfinsternis',ic:'ult_mond'},
+  desc:'Der Magier. Sternschnuppen-Fächer nach vorn, Portal springt dich 25 Meter die Strecke entlang, Fluch verdreht dem Vordermann die Lenkung. Ulti: Mondfinsternis – 4 Sekunden Dunkelheit, alle anderen werden langsam.'},
+ // Nur als Bots (Reserve; bei 5 wählbaren Fahrern fahren die vier nicht gewählten als Bots)
  {id:'rosa',name:'Rosa',col:0xff5fa0,ui:'#ff5fa0',hair:0xff8ac0,stats:[4,2,4],speed:1.02,grip:1,body:'flach',bot:true,
   ab:[{id:'boost',n:'Boost',cd:7},{id:'rakete',n:'Rakete',cd:8},{id:'schild',n:'Schild',cd:12}],ult:{id:'ueberschall',n:'Überschall',ic:'ult_rosa'}},
  {id:'blau',name:'Kobalt',col:0x3a7bd5,ui:'#5a9bf5',hair:0x1a3a7a,stats:[3,4,3],speed:1.0,grip:1,body:'buggy',bot:true,
@@ -37,7 +54,9 @@ const RCHARS=[
 ];
 const RAB_IC={boost:'boost',oel:'oel',schild:'schild',ramm:'ramm',mine:'mine',panzer:'panzer',rakete:'rakete',rauch:'rauch',sprung:'sprung'};
 const RIMG={boost:'ic_blitz_0',oel:'ic_blitz_1',schild:'ic_blitz_2',ueberschall:'ic_blitz_3',ramm:'ic_brecher_0',mine:'ic_brecher_1',panzer:'ic_brecher_2',erdbeben:'ic_brecher_3',rakete:'ic_trickser_0',rauch:'ic_trickser_1',sprung:'ic_trickser_2',platztausch:'ic_trickser_3'};
-const RPOR={blitz:'por_blitz',brecher:'por_brecher',trickser:'por_trickser',rosa:'por_rosa',blau:'por_blau'};
+const RPOR={blitz:'por_blitz',brecher:'por_brecher',trickser:'por_trickser',rosa:'por_rosa',blau:'por_blau',hai:'por_hai',mondzauber:'por_mondzauber'};
+// Attacken-Symbol: Bild aus den Konzeptgrafiken, sonst SVG
+const abIcon=id=>RIMG[id]?`<img src="assets/r/${RIMG[id]}.png" alt="">`:`<span class="svgic">${RI[id]||''}</span>`;
 const RUNLOCK=[100,250,450],RULT_COST=600,RLAPS=3;
 // Grafikprofile: Pixelverhältnis, Schattenauflösung, Nachbearbeitung, Kantenglättung, Vegetationsdichte
 const RQUAL={niedrig:{pr:.6,shadow:0,post:false,aa:false,dens:.5},mittel:{pr:1,shadow:1024,post:true,aa:true,dens:.8},hoch:{pr:1.5,shadow:2048,post:true,aa:true,dens:1},ultra:{pr:2,shadow:4096,post:true,aa:true,dens:1.25}};
@@ -51,8 +70,11 @@ function rallye(){gameToken++;clearScenes();setChatPlayers([]);
   ${Object.entries(zones).map(([id,z])=>`<button class="zone ${id===sel?'on':''}" data-c="${id}" style="left:${z[0]}%;top:${z[1]}%;width:${z[2]}%;height:${z[3]}%" aria-label="${id}"></button>`).join('')}
   <button class="zone go" id="rgo" style="left:31%;top:83.5%;width:38%;height:9.5%" aria-label="Rennen starten"></button>
   <button class="btn ghost sm rback" id="back">← Lobby</button></div>
+  <div class="rchars">${RCHARS.filter(c=>!c.bot).map(c=>`<button class="rc ${c.id===sel?'on':''}" data-c="${c.id}" style="--c:${c.ui}"><img src="assets/r/${RPOR[c.id]}.png" alt=""><span><b>${c.name}${zones[c.id]?'':'<span class="new">NEU</span>'}</b><small>${c.ab.map(a=>a.n).join(' · ')} · Ulti: ${c.ult.n}</small></span></button>`).join('')}</div>
+  <div class="rdesc" id="rdesc"></div>
   <div class="rbar2"><span>Bots:</span>${['leicht','mittel','schwer'].map(d=>`<button class="btn sm ${d===diff?'':'ghost'}" data-d="${d}">${d}</button>`).join('')}<span style="width:14px"></span><span>Grafik:</span>${['auto','niedrig','mittel','hoch','ultra'].map(q=>`<button class="btn sm ${q===qual?'':'ghost'}" data-q="${q}">${q}</button>`).join('')}<span class="sp"></span><span class="hint">Ulti: <kbd>4</kbd> · Hüpfen: <kbd>Leertaste</kbd> · in der Luft <kbd>A</kbd>/<kbd>D</kbd> = Stunt</span></div></div>`;
- $$('.zone[data-c]').forEach(el=>el.onclick=()=>{sel=el.dataset.c;store.set('r_char',sel);$$('.zone[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===sel))});
+ const pick=id=>{sel=id;store.set('r_char',sel);$$('.zone[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===sel));$$('.rc[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===sel));const c=RCHARS.find(x=>x.id===sel);$('#rdesc').textContent=c?c.desc:''};
+ $$('.zone[data-c],.rc[data-c]').forEach(el=>el.onclick=()=>pick(el.dataset.c));pick(RCHARS.some(c=>c.id===sel&&!c.bot)?sel:'blitz');
  $$('.rbar2 button[data-d]').forEach(b=>b.onclick=()=>{diff=b.dataset.d;store.set('diff',diff);$$('.rbar2 button[data-d]').forEach(x=>x.classList.toggle('ghost',x.dataset.d!==diff))});
  $$('.rbar2 button[data-q]').forEach(b=>b.onclick=()=>{qual=b.dataset.q;store.set('r_quality',qual);$$('.rbar2 button[data-q]').forEach(x=>x.classList.toggle('ghost',x.dataset.q!==qual))});
  $('#back').onclick=()=>{location.hash='lobby';lobby()};
@@ -84,7 +106,7 @@ function makePost(T,renderer,scene,cam){
   resize:size,dispose(){rtS.dispose();rtA.dispose();rtB.dispose()},comp}}
 
 /* ---------- GLB-Karts (assets/karts/*.glb, Front -Z, Y hoch; Radknoten Wheel_FL/FR/RL/RR, Sockets) ---------- */
-const KART_GLB={blitz:'blitz',brecher:'brecher',trickser:'trickser',rosa:'trickser',blau:'blitz'};
+const KART_GLB={blitz:'blitz',brecher:'brecher',trickser:'trickser',rosa:'trickser',blau:'blitz',hai:'hai',mondzauber:'mondzauber'};
 // Laden über RAssets (Cache, Ersatzquelle). Ein Kart-Asset = {scene, animations}
 function loadKartGLB(file){return RAssets.gltf('karts/'+file+'.glb')}
 const mergeByMaterial=(T,root,skip)=>RAssets.mergeByMaterial(root,skip);
@@ -177,12 +199,12 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   <div class="pos"><b id="hpos">5</b><span>/5</span></div>
   <div class="time"><small>Runde <span id="hlap">1</span>/${RLAPS}</small><b id="htime">0:00.0</b><em id="hfps"></em></div>
   <div class="list" id="hlist"></div>
-  <div class="slots" id="hslots">${me.ab.map((a,i)=>`<div class="slot lock" data-i="${i}" style="--c:${me.ui}"><img src="assets/r/${RIMG[a.id]}.png" alt=""><span class="k">${i+1}</span><span class="n">${a.n}</span><span class="lk">ab ${RUNLOCK[i]}<br>Punkte</span></div>`).join('')}
-   <div class="ult" id="hult" style="--p:0;--c:${me.ui}"><img src="assets/r/${RIMG[me.ult.id]}.png" alt=""><span class="n">ULTI</span><span class="p" id="hultp">0%</span></div></div>
+  <div class="slots" id="hslots">${me.ab.map((a,i)=>`<div class="slot lock" data-i="${i}" style="--c:${me.ui}">${abIcon(a.id)}<span class="k">${i+1}</span><span class="n">${a.n}</span><span class="lk">ab ${RUNLOCK[i]}<br>Punkte</span></div>`).join('')}
+   <div class="ult" id="hult" style="--p:0;--c:${me.ui}">${abIcon(me.ult.id)||abIcon(me.ult.ic)}<span class="n">ULTI</span><span class="p" id="hultp">0%</span></div></div>
   <div class="pts"><b id="hpts">0</b><span>PUNKTE</span></div>
   <div class="gauge"><svg viewBox="0 0 120 72"><path class="bg" d="M12 64 A48 48 0 0 1 108 64"/><path class="fg" id="hgf" d="M12 64 A48 48 0 0 1 108 64"/></svg><b id="hspd">0</b><small>km/h</small></div><div class="speedfx" id="hsfx"></div>
   <div class="map"><canvas id="hmap" width="300" height="300"></canvas></div>
-  <div class="ban" id="hban"></div><div class="cnt" id="hcnt"></div><div class="cross" id="hcross"></div><div class="ko" id="hko"></div><div class="ult-flash" id="hflash"></div></div>`;
+  <div class="ban" id="hban"></div><div class="cnt" id="hcnt"></div><div class="cross" id="hcross"></div><div class="ko" id="hko"></div><div class="ult-flash" id="hflash"></div><div class="dark" id="hdark"></div></div>`;
  const H=id=>$('#'+id);
  $('#rback').onclick=()=>{location.hash='lobby';lobby()};$('#rsel').onclick=()=>rallye();
  $('#rrules').onclick=()=>modal(`<h2>Steuerung</h2><p><b>W/A/S/D</b> fahren · <b>Leertaste</b> hüpfen (in der Luft A/D = Stunt-Drehung)<br><b>1 / 2 / 3</b> Attacke wählen · <b>Maus-Klick</b> abfeuern (Maus zielt bei Raketen) · <b>4</b> oder Klick auf den Ring = Ulti</p><p>Grafikprofil: ${qSel} (aktuell ${qLevel}) – Auswahl auf der Fahrerwahl-Seite. Bei „auto“ wird bei unter 45 fps automatisch heruntergeschaltet.</p><p>Punkte: Münze 10 · Kiste 40 · Stunt 20 · Abkürzung 50 · Treffer 25. Attacken schalten sich ab ${RUNLOCK.join(' / ')} Punkten frei, die Ulti kostet ${RULT_COST} Punkte.</p><div class="row"><button class="btn" id="rk">Los!</button></div>`,b=>$('#rk',b).onclick=closeModal);
@@ -199,8 +221,8 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform vec3 t,m,h,g,sd;varying vec3 p;void main(){vec3 d=normalize(p);float y=d.y;vec3 c=y<0.2?mix(h,m,smoothstep(-0.04,0.2,y)):mix(m,t,smoothstep(0.2,0.8,y));float s=max(dot(d,sd),0.);c+=g*(pow(s,6.)*.45+pow(s,180.)*1.6);c=mix(c,h*1.05,smoothstep(0.08,-0.02,y)*.6);gl_FragColor=vec4(c,1.);}'}));scene.add(sky);
  scene.fog=new T.Fog(0xf2c9a6,90,380);
- scene.add(new T.HemisphereLight(0xffe4cc,0x5a7a3a,1.0));
- const sun=new T.DirectionalLight(0xffdcb0,3.4);sun.castShadow=true;sun.shadow.mapSize.set(Q0.shadow||1024,Q0.shadow||1024);Object.assign(sun.shadow.camera,{left:-48,right:48,top:48,bottom:-48,near:5,far:260});sun.shadow.bias=-.0004;sun.shadow.normalBias=.05;sun.shadow.radius=7;sun.shadow.camera.updateProjectionMatrix();scene.add(sun,sun.target);
+ const hemi=new T.HemisphereLight(0xffe4cc,0x5a7a3a,1.0);scene.add(hemi);const hemiI0=hemi.intensity;
+ const sun=new T.DirectionalLight(0xffdcb0,3.4);const sunI0=sun.intensity;sun.castShadow=true;sun.shadow.mapSize.set(Q0.shadow||1024,Q0.shadow||1024);Object.assign(sun.shadow.camera,{left:-48,right:48,top:48,bottom:-48,near:5,far:260});sun.shadow.bias=-.0004;sun.shadow.normalBias=.05;sun.shadow.radius=7;sun.shadow.camera.updateProjectionMatrix();scene.add(sun,sun.target);
  try{const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(new T.Scene().add(sky.clone()),.04).texture;pm.dispose()}catch(e){}
  // Optionales HDRI (Manifest env.hdr): ersetzt Umgebungslicht/Reflexionen, optional auch den Himmel (env.background)
  RAssets.loadManifest().then(m=>{const env=m.env||{};if(!env.hdr||!alive)return;RAssets.hdri(renderer,env.hdr).then(r=>{if(!r||!alive)return;scene.environment=r.env;if(env.background){scene.background=r.sky;sky.visible=false}RAssets.log('HDRI aktiv:',env.hdr)})});
@@ -349,12 +371,15 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
  const karts=[];const KART_RECOLOR={rosa:0xff5fa0,blau:0x3a7bd5};
  const attachFx=k=>{// Schild/Ulti-Effekte an das aktuelle Modell hängen
   if(k.sh){k.sh.parent&&k.sh.parent.remove(k.sh);k.m.add(k.sh);const ss=k.m.userData.sockets&&k.m.userData.sockets.ShieldSocket;k.sh.position.set(0,ss?.9:.9,0)}
-  if(k.wave){k.wave.parent&&k.wave.parent.remove(k.wave);k.m.add(k.wave)}};
+  if(k.wave){k.wave.parent&&k.wave.parent.remove(k.wave);k.m.add(k.wave)}if(k.dome){k.dome.parent&&k.dome.parent.remove(k.dome);k.m.add(k.dome)}};
  const swapModel=(k,model)=>{const old=k.m;model.position.copy(old.position);model.rotation.copy(old.rotation);scene.remove(old);scene.add(model);k.m=model;attachFx(k)};
  // Fahrer-Charakter: eigenes geriggtes GLB (Manifest: characters.<id>) am DriverSeat, sonst der Driver-Knoten des Karts mit Ersatz-Clips
- const attachCharacter=async k=>{const ud=k.m.userData;const ce=RAssets.entry('characters');const file=ce&&ce[k.ch.id];
-  if(file){try{const a=await RAssets.gltf(file);if(!alive)return;const root=a.scene.clone(true);const skinned=[];root.traverse(o=>{if(o.isSkinnedMesh)skinned.push(o)});if(skinned.length){/* SkeletonUtils fehlt im UMD-Build: geriggte Modelle werden nicht geklont, sondern direkt genutzt */root.copy(a.scene,true)}
-   RAssets.prepareMaterials(root);if(ud.driver)ud.driver.visible=false;const anchor=ud.seat||ud.root;anchor.add(root);k.char=RCharacter(T,root,a.animations);k.charRoot=root;return}catch(e){console.warn('Charakter-GLB fehlt/fehlerhaft, nutze Kart-Fahrer:',e)}}
+ // Manifest-Eintrag: Pfad oder {file, seat:[x,y,z] (Sitzpunkt im Fahrer-Raum → Kart-Knoten DriverSeat), recolor, scale}
+ const attachCharacter=async k=>{const ud=k.m.userData;const ce=RAssets.entry('characters');let ent=ce&&ce[k.ch.id];if(typeof ent==='string')ent={file:ent};
+  if(ent&&ent.file){try{const a=await RAssets.gltf(ent.file);if(!alive)return;const root=window.SkeletonUtils?SkeletonUtils.clone(a.scene):a.scene.clone(true); // geriggt: Skelett je Kart klonen
+   RAssets.prepareMaterials(root);if(ent.recolor)RAssets.recolor(root,ent.recolor,/suit|lacquer|accent/);RAssets.mergeSkinned(root);
+   const so=ent.seat||[0,0,0];root.position.set(-so[0],-so[1],-so[2]);if(ent.scale)root.scale.setScalar(ent.scale);
+   if(ud.driver)ud.driver.visible=false;const anchor=ud.seat||ud.root;anchor.add(root);k.char=RCharacter(T,root,a.animations);k.charRoot=root;return}catch(e){console.warn('Charakter-GLB fehlt/fehlerhaft, nutze Kart-Fahrer:',e)}}
   if(ud.driver){k.char=RCharacter(T,ud.driver,ud.animations);k.charRoot=ud.driver}};
  const mkKart=(ch,isMe,grid)=>{const m=buildKart(T,ch,isMe);scene.add(m);
   loadKartGLB(KART_GLB[ch.id]||'blitz').then(asset=>{if(!alive)return;swapModel(k,prepareKart(T,asset,{...ch,recolor:KART_RECOLOR[ch.id]}));return attachCharacter(k)}).catch(e=>{console.warn('Kart-GLB konnte nicht geladen werden, Platzhalter bleibt:',e);glbFailed=true});const s=MS[(MS.length-3-grid*4)%MS.length];const off=(grid%2?1:-1)*2.6;const p=s.p.clone().addScaledVector(s.n,off);
@@ -364,6 +389,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
  const player=mkKart(me,true,0);karts.push(player);botChars.forEach((c,i)=>karts.push(mkKart(c,false,i+1)));
  // Schild-/Panzer-/Ulti-Optik
  const shieldG=new T.SphereGeometry(1.9,20,14);karts.forEach(k=>{k.sh=new T.Mesh(shieldG,new T.MeshBasicMaterial({color:0x3aa0ff,transparent:true,opacity:.28,depthWrite:false}));k.sh.position.y=.9;k.sh.visible=false;k.m.add(k.sh);k.sh.renderOrder=5;
+  RAssets.loadManifest().then(()=>{const tryDome=()=>{if(!alive)return;const d=fxModel('shield',.95);if(!d){if(Object.keys(FX).length<5)setTimeout(tryDome,800);return}d.position.y=.55;d.visible=false;d.renderOrder=5;d.traverse(o=>{if(o.isMesh){o.material.depthWrite=false}});k.m.add(d);k.dome=d};setTimeout(tryDome,600)});
   k.wave=new T.Mesh(new T.ConeGeometry(2.6,7,18,1,true),new T.MeshBasicMaterial({color:0x66c4ff,transparent:true,opacity:.35,side:T.DoubleSide,depthWrite:false}));k.wave.rotation.x=Math.PI/2;k.wave.position.set(0,.8,-2.5);k.wave.visible=false;k.m.add(k.wave)});
 
  const skid=RSkidMarks(T,scene,1800);karts.forEach(k=>{k.blob=RBlobShadow(T,scene,3.2)});
@@ -376,6 +402,10 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
  const oilG=new T.CylinderGeometry(1.7,1.7,.04,18),oilM=new T.MeshStandardMaterial({color:0x111111,roughness:.15,metalness:.5});
  const mineG=new T.SphereGeometry(.45,12,10),mineM=new T.MeshStandardMaterial({color:0x333333,roughness:.5,metalness:.6}),mineLight=new T.MeshBasicMaterial({color:0xff3030});
  const smokeM=new T.MeshBasicMaterial({color:0xb8b8b8,transparent:true,opacity:.3,depthWrite:false});
+ // Attacken-Modelle aus assets/effects (Manifest "effects", Rally Asset Pack V2). Fehlen sie, bleiben die eingebauten Formen. Nur Optik – Reichweiten/Dauern stehen oben.
+ const FX={};RAssets.loadManifest().then(m=>{const fe=m.effects||{};['rocket','mine','oil','shield','smoke'].forEach(n=>{if(typeof fe[n]!=='string')return;RAssets.gltf(fe[n]).then(a=>{if(alive)FX[n]=a.scene}).catch(()=>{})})});
+ const fxModel=(n,scale)=>{const t=FX[n];if(!t)return null;const g=t.clone(true);g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.castShadow=false;o.receiveShadow=false}});if(scale)g.scale.setScalar(scale);return g};
+ const fxOpacity=(g,v)=>g.traverse(o=>{if(o.isMesh){o.material.transparent=true;o.material.opacity=v;o.material.depthWrite=false}});
 
  /* -- Hilfen: nächster Streckenpunkt -- */
  const nearest=(S,i0,x,z,win)=>{let best=i0,bd=1e9;const n=S.length;for(let d=-win;d<=win;d++){const i=((i0+d)%n+n)%n;const s=S[i];const dd=(s.p.x-x)**2+(s.p.z-z)**2;if(dd<bd){bd=dd;best=i}}return[best,Math.sqrt(bd)]};
@@ -387,19 +417,43 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   k.cd[i]=a.cd;const fwd=new T.Vector3(Math.sin(k.h),0,Math.cos(k.h));const rs=k.m.userData.sockets&&k.m.userData.sockets.AttackSocket_Rear;const back=rs?rs.getWorldPosition(new T.Vector3()).addScaledVector(fwd,-.8):k.m.position.clone().addScaledVector(fwd,-2.2);back.y=0;
   switch(a.id){
    case'boost':k.boost=Math.max(k.boost,2.2);puff(k.x,.5,k.z,0x66c4ff,10,6,.6);break;
-   case'oel':{const m=new T.Mesh(oilG,oilM);m.position.set(back.x,.03,back.z);scene.add(m);traps.push({m,kind:'oel',x:back.x,z:back.z,r:2,owner:k,t:22});break}
+   case'oel':{const m=fxModel('oil',2.3)||new T.Mesh(oilG,oilM);m.position.set(back.x,.03,back.z);m.rotation.y=k.h;scene.add(m);traps.push({m,kind:'oel',x:back.x,z:back.z,r:2,owner:k,t:22});break}
    case'schild':k.shield=Math.max(k.shield,6);break;
    case'ramm':k.dash=.55;k.boost=Math.max(k.boost,.6);karts.forEach(o=>{if(o===k)return;const d=new T.Vector3(o.x-k.x,0,o.z-k.z);if(d.length()<4.5&&d.normalize().dot(fwd)>.5)hit(o,k,1.2,d)});puff(k.x+fwd.x*1.5,.6,k.z+fwd.z*1.5,0xff8a3a,8,5,.5);break;
-   case'mine':{const g=new T.Group();const b=new T.Mesh(mineG,mineM);g.add(b);for(let j=0;j<6;j++){const s=new T.Mesh(new T.CylinderGeometry(.06,.06,.5,6),mineM);const a=j/6*Math.PI*2;s.position.set(Math.cos(a)*.45,0,Math.sin(a)*.45);s.rotation.z=Math.PI/2;s.rotation.y=-a;g.add(s)}const l=new T.Mesh(new T.SphereGeometry(.12,8,6),mineLight);l.position.y=.4;g.add(l);g.position.set(back.x,.45,back.z);scene.add(g);traps.push({m:g,kind:'mine',x:back.x,z:back.z,r:1.9,owner:k,t:30,arm:1});break}
+   case'mine':{let g=fxModel('mine',1.7),blink=null;if(g){g.traverse(o=>{if(o.isMesh&&/alert/.test(o.material.name))blink=o});g.position.set(back.x,.02,back.z)}
+    else{g=new T.Group();const b=new T.Mesh(mineG,mineM);g.add(b);for(let j=0;j<6;j++){const s=new T.Mesh(new T.CylinderGeometry(.06,.06,.5,6),mineM);const a=j/6*Math.PI*2;s.position.set(Math.cos(a)*.45,0,Math.sin(a)*.45);s.rotation.z=Math.PI/2;s.rotation.y=-a;g.add(s)}blink=new T.Mesh(new T.SphereGeometry(.12,8,6),mineLight);blink.position.y=.4;g.add(blink);g.position.set(back.x,.45,back.z)}
+    scene.add(g);traps.push({m:g,kind:'mine',x:back.x,z:back.z,r:1.9,owner:k,t:30,arm:1,blink});break}
    case'panzer':k.armor=Math.max(k.armor,5);break;
    case'rakete':{let tg=target;if(!tg||tg===k){let bd=1e9;karts.forEach(o=>{if(o===k)return;const d=new T.Vector3(o.x-k.x,0,o.z-k.z);const L=d.length();if(L<70&&d.normalize().dot(fwd)>.2&&L<bd){bd=L;tg=o}})}
-    const g=new T.Group();const b=new T.Mesh(rocketG,rocketM);b.rotation.x=Math.PI/2;g.add(b);const n=new T.Mesh(new T.ConeGeometry(.25,.4,10),rNose);n.rotation.x=Math.PI/2;n.position.z=.75;g.add(n);const fl=new T.Mesh(new T.ConeGeometry(.2,.8,8,1,true),new T.MeshBasicMaterial({color:0xffa030,transparent:true,opacity:.8}));fl.rotation.x=-Math.PI/2;fl.position.z=-.9;g.add(fl);
+    const g=new T.Group();const rm=fxModel('rocket',1.7);if(rm){rm.rotation.y=Math.PI;/* V2-Rakete: Spitze bei −Z, im Spiel fliegt +Z */g.add(rm)}else{const b=new T.Mesh(rocketG,rocketM);b.rotation.x=Math.PI/2;g.add(b);const n=new T.Mesh(new T.ConeGeometry(.25,.4,10),rNose);n.rotation.x=Math.PI/2;n.position.z=.75;g.add(n)}const fl=new T.Mesh(new T.ConeGeometry(.2,.8,8,1,true),new T.MeshBasicMaterial({color:0xffa030,transparent:true,opacity:.8}));fl.rotation.x=-Math.PI/2;fl.position.z=-.9;g.add(fl);
     const fs=k.m.userData.sockets&&k.m.userData.sockets.AttackSocket_Front;const fp=fs?fs.getWorldPosition(new T.Vector3()):new T.Vector3(k.x+fwd.x*2,.9,k.z+fwd.z*2);g.position.set(fp.x,Math.max(.6,fp.y),fp.z);scene.add(g);rockets.push({m:g,x:g.position.x,z:g.position.z,h:k.h,v:38,tg,owner:k,t:5});break}
-   case'rauch':{for(let j=0;j<3;j++){const m=new T.Mesh(new T.SphereGeometry(1.6,10,8),smokeM.clone());const p=back.clone().addScaledVector(fwd,-j*2.5);m.position.set(p.x,1.2,p.z);scene.add(m);traps.push({m,kind:'rauch',x:p.x,z:p.z,r:2.6,owner:k,t:9})}break}
+   case'rauch':{for(let j=0;j<3;j++){const m=fxModel('smoke',2.4)||new T.Mesh(new T.SphereGeometry(1.6,10,8),smokeM.clone());if(m.isGroup||m.children.length)m.rotation.y=Math.random()*6;const p=back.clone().addScaledVector(fwd,-j*2.5);m.position.set(p.x,m.isMesh?1.2:.2,p.z);scene.add(m);traps.push({m,kind:'rauch',x:p.x,z:p.z,r:2.6,owner:k,t:9})}break}
    case'sprung':if(k.y<.05){k.vy=9.5;k.boost=Math.max(k.boost,.8);k.air=0;k.spinAcc=0;puff(k.x,.3,k.z,0xffd23a,8,4,.5)}break;
-  }return true};
+   /* -- Hai -- */
+   case'biss':{k.dash=.4;k.boost=Math.max(k.boost,.5);let tg=null,bd=1e9;karts.forEach(o=>{if(o===k)return;const d=new T.Vector3(o.x-k.x,0,o.z-k.z);const L=d.length();if(L<6&&d.normalize().dot(fwd)>.4&&L<bd){bd=L;tg=o}});
+    if(tg){hit(tg,k,1.0,new T.Vector3(tg.x-k.x,0,tg.z-k.z).normalize());steal(tg,k,15)}puff(k.x+fwd.x*1.6,.7,k.z+fwd.z*1.6,0x4fa3ff,10,5,.45,.9);break}
+   case'welle':{const g=new T.Mesh(new T.TorusGeometry(1,.14,8,36),new T.MeshBasicMaterial({color:0x66c4ff,transparent:true,opacity:.7,depthWrite:false}));g.rotation.x=Math.PI/2;const p=k.m.position.clone().addScaledVector(fwd,1.8);g.position.set(p.x,.4,p.z);scene.add(g);waves.push({m:g,x:p.x,z:p.z,h:k.h,t:0,owner:k,done:new Set()});puff(p.x,.6,p.z,0x9bd4ff,8,5,.5,.8);break}
+   case'sog':{let tg=null,bd=1e9;karts.forEach(o=>{if(o===k)return;const d=new T.Vector3(o.x-k.x,0,o.z-k.z);const L=d.length();if(L<22&&d.normalize().dot(fwd)>.3&&L<bd){bd=L;tg=o}});
+    if(tg){tg.sogT=3;tg.sogBy=k;k.boost=Math.max(k.boost,1.2);if(tg.me)flash(`${k.name}: Sog!`);if(k.me)flash(`Sog auf ${tg.name}`)}else{k.boost=Math.max(k.boost,.6)}puff(k.x,.6,k.z,0x4fa3ff,6,4,.5,.6);break}
+   /* -- Mondzauber -- */
+   case'stern':{const fs=k.m.userData.sockets&&k.m.userData.sockets.AttackSocket_Front;const fp=fs?fs.getWorldPosition(new T.Vector3()):new T.Vector3(k.x+fwd.x*2,.9,k.z+fwd.z*2);
+    [-.2,0,.2].forEach(sp=>{const g=new T.Group();const b=new T.Mesh(starG,starM);g.add(b);const gl=new T.Sprite(new T.SpriteMaterial({map:puffT,color:0xffd23a,transparent:true,opacity:.8,depthWrite:false}));gl.scale.setScalar(1.3);g.add(gl);g.position.set(fp.x,Math.max(.7,fp.y),fp.z);scene.add(g);rockets.push({m:g,x:g.position.x,z:g.position.z,h:k.h+sp,v:34,tg:null,owner:k,t:1.3,kind:'stern'})});break}
+   case'portal':{const S=k.track==='sc'?SS:MS;const n=S.length;let i=k.track==='sc'?k.ss:k.si,dist=0;const i0=i;const uBefore=k.track==='sc'?0:MS[k.si].u;
+    while(dist<25){const j=k.track==='sc'?Math.min(n-3,i+1):Math.min(n-1,i+1);if(j===i)break;dist+=S[j].p.distanceTo(S[i].p);i=j} // kein Sprung über die Ziellinie / das Abkürzungsende
+    const s=S[i];const p=s.p.clone().addScaledVector(s.n,k.me?0:k.lane);ringFx(k.x,k.z,0xb07cff);puff(k.x,.9,k.z,0xb07cff,12,5,.6,.9);
+    k.x=p.x;k.z=p.z;k.h=Math.atan2(s.tg.x,s.tg.z);if(k.track==='sc')k.ss=i;else{k.si=i;const u=MS[i].u;if(uBefore<.6&&u>=.45)k.half=true;k.u=u}k.m.position.set(k.x,k.y,k.z);k.m.rotation.y=k.h;k.hitT=.3;
+    ringFx(k.x,k.z,0xe9d8ff);puff(k.x,.9,k.z,0xffd23a,10,5,.6,.8);if(k.me){flash('Portal!');camBob=.2}break}
+   case'fluch':{let tg=null,bd=1e9;karts.forEach(o=>{if(o===k)return;const d=new T.Vector3(o.x-k.x,0,o.z-k.z);const L=d.length();if(L<30&&d.normalize().dot(fwd)>.3&&L<bd){bd=L;tg=o}});
+    if(tg&&!(tg.shield>0)){tg.curse=3;if(tg.me){flash('Fluch! Lenkung verdreht');H('hko').style.opacity=1;setTimeout(()=>H('hko').style.opacity=0,500)}else if(k.me)flash(`Fluch auf ${tg.name}`);addPts(k,10,k.me?'+10 Fluch':null)}else if(tg&&tg.shield>0){tg.shield=0;puff(tg.x,1,tg.z,0x66c4ff,6,4,.4)}
+    puff(k.x,1.2,k.z,0xb07cff,8,4,.5,.7);break}
+  }if(k.char&&!['boost','schild','panzer','sprung'].includes(a.id))k.char.play('attack');return true};
+ // Punkte klauen (Hai): nur was der Gegner hat; die Beute zählt beim Dieb wie erspielte Punkte
+ const steal=(o,by,n)=>{n=Math.min(n,o.pts);if(n<=0)return;o.pts-=n;addPts(by,n,by.me?`+${n} geklaut`:null);if(o.me)flash(`-${n} Punkte (${by.name})`)};
+ const waves=[];const starG=new T.OctahedronGeometry(.32,0),starM=new T.MeshStandardMaterial({color:0xffe28a,emissive:0xffb020,emissiveIntensity:1.6,roughness:.3});
  const useUlt=k=>{if(state==='count'||k.ultT>0||k.fin)return false;if(k.me){if(k.pts<RULT_COST)return false;if(k.ch.ult.id==='platztausch'&&[...karts].filter(x=>!x.fin).sort((a,b)=>b.prog-a.prog)[0]===k){flash('Du bist schon Erster!');return false}k.pts-=RULT_COST}else{if(k.ult<1)return false;k.ult=0}
-  const u=k.ch.ult.id;k.ultT=u==='ueberschall'?5:u==='erdbeben'?3:1.2;
+  const u=k.ch.ult.id;k.ultT=u==='ueberschall'?5:u==='erdbeben'?3:u==='raubzug'?5:u==='finsternis'?4:1.2;if(k.char)k.char.play('ultimate');
+  if(u==='raubzug'){k.frenzy=5;k.boost=Math.max(k.boost,5);if(k.me){banner('Raubzug!');H('hflash').style.opacity=1;setTimeout(()=>H('hflash').style.opacity=0,900)}else flash(`${k.name}: Raubzug!`)}
+  if(u==='finsternis'){eclipse=4;karts.forEach(o=>{if(o!==k&&!(o.shield>0))o.slowT=4});ringFx(k.x,k.z,0xb07cff);ringFx(k.x,k.z,0x2a1a4a);if(k.me)banner('Mondfinsternis!');else flash(`${k.name}: Mondfinsternis!`)}
   if(u==='ueberschall'){k.boost=5.2;k.shield=Math.max(k.shield,5.2);k.wave.visible=true;if(k.me){banner('Überschall!');H('hflash').style.opacity=1;setTimeout(()=>H('hflash').style.opacity=0,900)}}
   if(u==='erdbeben'){karts.forEach(o=>{if(o!==k&&!(o.shield>0)){o.stun=3;o.v*=.2}});shake=1.2;ringFx(k.x,k.z,0xffb040);ringFx(k.x,k.z,0xff6a20);if(k.me)banner('Erdbeben!');else if(player.stun>0)flash(`${k.name}: Erdbeben!`)}
   if(u==='platztausch'){const lead=[...karts].filter(x=>!x.fin).sort((a,b)=>b.prog-a.prog)[0];if(lead&&lead!==k){const sw=['x','z','h','si','ss','track','u','lap','half','v','y','vy'];const tmp={};sw.forEach(p=>{tmp[p]=k[p]});sw.forEach(p=>{k[p]=lead[p]});sw.forEach(p=>{lead[p]=tmp[p]});k.m.position.set(k.x,k.y,k.z);lead.m.position.set(lead.x,lead.y,lead.z);ringFx(k.x,k.z,0xff5fa0);ringFx(lead.x,lead.z,0x9b6bff);if(k.me)banner('Platztausch!');else if(lead===player)flash(`${k.name} tauscht mit dir!`)}}
@@ -451,8 +505,8 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
    // Gummiband + Fähigkeiten
    const gap=player.prog-k.prog;if(gap>.06)maxV*=1+Math.min(.18,gap*1.2)*DIFF.rb;else if(gap<-.08&&DIFF.sp<1)maxV*=.9;
    k.botT-=dt;if(k.botT<=0&&state!=='count'&&!k.fin){k.botT=1.2+Math.random()*2;if(Math.random()<DIFF.ab){const fwd=new T.Vector3(Math.sin(k.h),0,Math.cos(k.h));let aheadK=null,behindK=null;karts.forEach(o=>{if(o===k)return;const d=new T.Vector3(o.x-k.x,0,o.z-k.z);const L=d.length();const dot=d.normalize().dot(fwd);if(L<45&&dot>.4)aheadK=o;if(L<14&&dot<-.4)behindK=o});
-     const ids=k.ch.ab.map(a=>a.id);const tryA=id=>{const i=ids.indexOf(id);return i>=0&&k.cd[i]<=0&&useAb(k,i,aheadK)};
-     (aheadK&&(tryA('rakete')||tryA('ramm')))||(behindK&&(tryA('oel')||tryA('mine')||tryA('rauch')))||(Math.random()<.5&&(tryA('boost')||tryA('sprung')))||(behindK&&(tryA('schild')||tryA('panzer')))}
+     const ids=k.ch.ab.map(a=>a.id);const tryA=id=>{const i=ids.indexOf(id);return i>=0&&k.cd[i]<=0&&useAb(k,i,aheadK)};const aheadD=aheadK?Math.hypot(aheadK.x-k.x,aheadK.z-k.z):99;
+     (aheadK&&(tryA('rakete')||tryA('ramm')||(aheadD<6&&tryA('biss'))||tryA('stern')||tryA('fluch')||(aheadD<14&&tryA('welle'))||tryA('sog')))||(behindK&&(tryA('oel')||tryA('mine')||tryA('rauch')))||(Math.random()<.5&&(tryA('boost')||tryA('sprung')||tryA('portal')))||(behindK&&(tryA('schild')||tryA('panzer')))}
     if(k.ult>=1&&!k.fin&&Math.random()<DIFF.ab*.8)useUlt(k)}
    if(k.si>SC_I0-40&&k.si<SC_I0&&k.track==='main'&&!k.wantSC)k.wantSC=Math.random()<DIFF.ab*.6?1:-1;
    if(k.wantSC===1&&k.track==='main'&&k.si>=SC_I0-30&&k.si<SC_I0+30){const tp=SS[k.si<SC_I0-8?2:10].p;let want=Math.atan2(tp.x-k.x,tp.z-k.z);let d=want-k.h;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;st=Math.max(-1,Math.min(1,d*2.2))}
@@ -462,6 +516,9 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
    if(k.stuckT>1.5){k.rev=1;k.stuckT=0}if(k.rev>0){k.rev-=dt;thr=0;brk=1;st=-st}}
   if(state==='count'){thr=0;brk=0}if(k.fin){thr=Math.min(thr,.4);maxV*=.55}
   if(k.stun>0){thr=0;brk=1;st=0}if(k.spin>0){thr=0;st=0}
+  if(k.curse>0){st=-st;maxV*=.85;if(Math.random()<.5)puff(k.x+(Math.random()-.5),1.4+Math.random()*.6,k.z+(Math.random()-.5),0xb07cff,1,.8,.5,.3)} // Fluch: Lenkung verdreht
+  if(k.sogT>0){maxV*=.7;if(Math.random()<.5)puff(k.x-Math.sin(k.h)*1.2,.6,k.z-Math.cos(k.h)*1.2,0x4fa3ff,1,1.2,.4,.4)} // Sog: wird gebremst
+  if(k.slowT>0)maxV*=.6; // Mondfinsternis
   // Fahrphysik
   const onGround=k.y<=.001;const grip=k.ch.grip;
   const revOK=k.me?(brk&&k.v<=.5&&!k.fin&&k.stun<=0):(k.rev>0);let acc=thr*14-(k.v>0?brk*24:0)+(revOK?-6:0);
@@ -496,9 +553,9 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   { const skidOn=onGround&&Math.abs(k.v)>6&&(k.drift>0||(brk&&k.v>10)||k.spin>0);const sx=Math.cos(k.h),sz=-Math.sin(k.h);
     if(skidOn){const bx=k.x-Math.sin(k.h)*1.0,bz=k.z-Math.cos(k.h)*1.0;skid.add(k.name+'L',bx+sx*.8,bz+sz*.8,.28,k.drift>0?.9:.6);skid.add(k.name+'R',bx-sx*.8,bz-sz*.8,.28,k.drift>0?.9:.6)}else{skid.lift(k.name+'L');skid.lift(k.name+'R')}}
   // Charakter-Animation: Grundzustand, Lenken, Ereignisse
-  if(k.char){k.char.setBase(Math.abs(k.v)>2?'drive':'idle');k.char.steer(k.drift?k.driftDir*1.2:k.steer);if(k.boost>0&&!k._boostAnim){k._boostAnim=true;k.char.play('boost')}if(k.boost<=0)k._boostAnim=false}
+  if(k.char){k.char.setBase(Math.abs(k.v)>2?'drive':'idle');k.char.steer(k.drift?k.driftDir*1.2:k.steer);k.char.brake(brk&&k.v>4?1:0);if(k.boost>0&&!k._boostAnim){k._boostAnim=true;k.char.play('boost')}if(k.boost<=0)k._boostAnim=false}
   // Timer
-  for(let i=0;i<3;i++)if(k.cd[i]>0)k.cd[i]-=dt;['boost','shield','armor','stun','dash','hitT','smoke'].forEach(p=>{if(k[p]>0)k[p]-=dt});if(k.ultT>0){k.ultT-=dt;if(k.ultT<=0)k.wave.visible=false}
+  for(let i=0;i<3;i++)if(k.cd[i]>0)k.cd[i]-=dt;['boost','shield','armor','stun','dash','hitT','smoke','curse','sogT','frenzy','slowT'].forEach(p=>{if(k[p]>0)k[p]-=dt});if(k.ultT>0){k.ultT-=dt;if(k.ultT<=0)k.wave.visible=false}
   if(k.bot&&state==='race')k.ult=Math.min(1,k.ult+dt*.012*DIFF.ab);
   if(k.smoke>0)maxV*=.65;
   // Fortschritt
@@ -513,23 +570,30 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   const ud=m.userData;const rollDir=ud.glb?-1:1;ud.wheels.forEach((w,i)=>{w.roll.rotation.x+=rollDir*k.v*dt/.4;if(i<2)w.steer.rotation.y=k.steer*.4});
   const fl=k.boost>0?1.9:thr?1:.35;ud.flames.forEach(f=>{f.scale.set(1,fl*(1+Math.sin(performance.now()/30)*.15),1);f.material.color.set(k.boost>0?0x66c4ff:0xffa030)});
   if(ud.scarf){ud.scarf.rotation.x=-.3+Math.sin(performance.now()/90)*.25*Math.min(1,k.v/10);ud.scarf2.rotation.x=-.5+Math.sin(performance.now()/90+1)*.4*Math.min(1,k.v/10)}
-  k.sh.visible=k.shield>0||k.armor>0;if(k.sh.visible){k.sh.material.color.set(k.armor>0?0xaab0b8:0x3aa0ff);k.sh.scale.setScalar(1+Math.sin(performance.now()/120)*.04)}
+  const aura=k.shield>0||k.armor>0||k.frenzy>0;const col=k.frenzy>0?0xff4a4a:k.armor>0?0xaab0b8:0x3aa0ff;
+  if(k.dome){k.sh.visible=false;k.dome.visible=aura;if(aura){k.dome.traverse(o=>{if(o.isMesh&&/shield/.test(o.material.name))o.material.color.set(col)});k.dome.scale.setScalar(.95*(1+Math.sin(performance.now()/120)*.04))}}
+  else{k.sh.visible=aura;if(aura){k.sh.material.color.set(col);k.sh.scale.setScalar(1+Math.sin(performance.now()/120)*.04)}}
   if(k.wave.visible){k.wave.scale.setScalar(1+Math.sin(performance.now()/60)*.15);k.wave.material.opacity=.25+Math.random()*.2}
   if(onGround&&Math.abs(k.v)>8&&(surf<1||Math.abs(k.steer)>.5||k.spin>0||k.boost>0)&&Math.random()<.7)puff(k.x-Math.sin(k.h)*1.3,.3,k.z-Math.cos(k.h)*1.3,surf<1?0xd8c8a8:0xeeeeee,1,1.2,.9,.9);
  }
  function stepRockets(dt){for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.t-=dt;if(r.tg&&!r.tg.fin){let want=Math.atan2(r.tg.x-r.x,r.tg.z-r.z);let d=want-r.h;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;r.h+=Math.max(-3*dt,Math.min(3*dt,d))}
-   r.x+=Math.sin(r.h)*r.v*dt;r.z+=Math.cos(r.h)*r.v*dt;r.m.position.set(r.x,.9+Math.sin(r.t*20)*.05,r.z);r.m.rotation.y=r.h;if(Math.random()<.7)puff(r.x,.9,r.z,0xdddddd,1,.8,.5,.35);
-   let boom=false;karts.forEach(k=>{if(k===r.owner)return;if((k.x-r.x)**2+(k.z-r.z)**2<3.2){hit(k,r.owner,1.5);boom=true}});
-   if(boom||r.t<=0){puff(r.x,1,r.z,0xff8a30,16,9,.7,1.3);puff(r.x,1,r.z,0xffd23a,8,6,.5,.8);ringFx(r.x,r.z,0xff6a20);scene.remove(r.m);rockets.splice(i,1)}}}
+   r.x+=Math.sin(r.h)*r.v*dt;r.z+=Math.cos(r.h)*r.v*dt;r.m.position.set(r.x,.9+Math.sin(r.t*20)*.05,r.z);r.m.rotation.y=r.h;if(r.kind==='stern'){r.m.children[0].rotation.y+=dt*9;r.m.children[0].rotation.x+=dt*5;if(Math.random()<.6)puff(r.x,.9,r.z,0xffd23a,1,.6,.35,.3)}else if(Math.random()<.7)puff(r.x,.9,r.z,0xdddddd,1,.8,.5,.35);
+   let boom=false;karts.forEach(k=>{if(k===r.owner)return;if(r.kind==='stern'&&k.hitT>0)return;/* ein Treffer je Sternschnuppen-Fächer */if((k.x-r.x)**2+(k.z-r.z)**2<3.2){hit(k,r.owner,r.kind==='stern'?1.0:1.5);boom=true}});
+   if(boom||r.t<=0){if(r.kind==='stern'){puff(r.x,1,r.z,0xffd23a,8,6,.5,.7);if(boom)ringFx(r.x,r.z,0xffd23a)}else{puff(r.x,1,r.z,0xff8a30,16,9,.7,1.3);puff(r.x,1,r.z,0xffd23a,8,6,.5,.8);ringFx(r.x,r.z,0xff6a20)}scene.remove(r.m);rockets.splice(i,1)}}
+  // Welle (Hai): läuft 0,8 s nach vorn, wird breiter, wirbelt jeden Gegner einmal herum
+  for(let i=waves.length-1;i>=0;i--){const w=waves[i];w.t+=dt;w.x+=Math.sin(w.h)*22*dt;w.z+=Math.cos(w.h)*22*dt;const r=1.5+w.t*3.2;w.m.position.set(w.x,.4,w.z);w.m.scale.setScalar(r);w.m.material.opacity=.7*(1-w.t/.8);
+   karts.forEach(k=>{if(k===w.owner||w.done.has(k))return;if((k.x-w.x)**2+(k.z-w.z)**2<r*r&&k.y<1.2){w.done.add(k);hit(k,w.owner,1.0,new T.Vector3(Math.sin(w.h),0,Math.cos(w.h)))}});
+   if(w.t>=.8){scene.remove(w.m);w.m.material.dispose();waves.splice(i,1)}}}
  function stepFx(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t-=dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;p.vy-=3*dt;p.vx*=1-dt;p.vz*=1-dt;const k=p.t/p.T;p.m.material.opacity=k*k*.75;p.m.scale.setScalar(p.grow*(1.5-k));if(p.t<=0){scene.remove(p.m);p.m.material.dispose();parts.splice(i,1)}}
   for(let i=rings.length-1;i>=0;i--){const r=rings[i];r.t+=dt;r.m.scale.setScalar(1+r.t*5);r.m.material.opacity=Math.max(0,.6-r.t*1.5);if(r.t>.4){scene.remove(r.m);rings.splice(i,1)}}
-  for(let i=traps.length-1;i>=0;i--){const t=traps[i];t.t-=dt;if(t.arm>0)t.arm-=dt;if(t.kind==='rauch'){t.m.scale.setScalar(1+(9-t.t)*.06);t.m.material.opacity=Math.min(.4,t.t*.15);t.m.position.y=1.0+(9-t.t)*.08}if(t.kind==='mine'&&t.m.children[7])t.m.children[7].visible=Math.sin(performance.now()/150)>0;if(t.t<=0){scene.remove(t.m);traps.splice(i,1)}}
+  for(let i=traps.length-1;i>=0;i--){const t=traps[i];t.t-=dt;if(t.arm>0)t.arm-=dt;if(t.kind==='rauch'){const base=t.m.isMesh?1:2.4;t.m.scale.setScalar(base*(1+(9-t.t)*.06));const op=Math.min(.4,t.t*.15);if(t.m.isMesh)t.m.material.opacity=op;else fxOpacity(t.m,op);t.m.position.y=(t.m.isMesh?1.0:.2)+(9-t.t)*.08}if(t.kind==='mine'&&t.blink)t.blink.visible=Math.sin(performance.now()/150)>0;if(t.t<=0){scene.remove(t.m);traps.splice(i,1)}}
   const now=performance.now()/1000;coins.forEach(c=>{if(c.on){c.m.scale.x=1.5*(.12+.88*Math.abs(Math.cos(now*2.5+c.ph)));c.m.position.y=(c.y||1.1)+Math.sin(now*2+c.ph)*.08}else{c.t-=dt;if(c.t<=0){c.on=true;c.m.visible=true}}});crates.forEach(c=>{if(c.on){c.m.material.rotation=Math.sin(now*1.5)*.2;c.m.position.y=1.2+Math.sin(now*2)*.15}else{c.t-=dt;if(c.t<=0){c.on=true;c.m.visible=true}}});}
  function collide(){for(let i=0;i<karts.length;i++)for(let j=i+1;j<karts.length;j++){const a=karts[i],b=karts[j];if(Math.abs(a.y-b.y)>1.2)continue;const dx=b.x-a.x,dz=b.z-a.z;const d=Math.hypot(dx,dz);if(d<2.4&&d>0){const o=(2.4-d)/2;const nx=dx/d,nz=dz/d;let wa=a.ch.body==='buggy'?.6:1,wb=b.ch.body==='buggy'?.6:1;
    const aStill=a.stun>0||Math.abs(a.v)<2,bStill=b.stun>0||Math.abs(b.v)<2;
    if(aStill!==bStill){// ein stehendes Kart wird zur Seite geschoben, das fahrende rutscht vorbei
     const mv=aStill?b:a,st=aStill?a:b;const fx=Math.sin(mv.h),fz=Math.cos(mv.h);const sx=-fz,sz=fx;const sgn=((st.x-mv.x)*sx+(st.z-mv.z)*sz)>=0?1:-1;st.x+=sx*sgn*o*2.2;st.z+=sz*sgn*o*2.2;mv.x-=sx*sgn*o*.4;mv.z-=sz*sgn*o*.4;mv.v*=.985}
-   else{a.x-=nx*o*wa;a.z-=nz*o*wa;b.x+=nx*o*wb;b.z+=nz*o*wb;const rel=(a.v-b.v)*.3;a.v-=rel;b.v+=rel}if(a.dash>0&&b.spin<=0)hit(b,a,1.2,new T.Vector3(nx,0,nz));if(b.dash>0&&a.spin<=0)hit(a,b,1.2,new T.Vector3(-nx,0,-nz))}}}
+   else{a.x-=nx*o*wa;a.z-=nz*o*wa;b.x+=nx*o*wb;b.z+=nz*o*wb;const rel=(a.v-b.v)*.3;a.v-=rel;b.v+=rel}if(a.dash>0&&b.spin<=0)hit(b,a,1.2,new T.Vector3(nx,0,nz));if(b.dash>0&&a.spin<=0)hit(a,b,1.2,new T.Vector3(-nx,0,-nz));
+   if(a.frenzy>0&&b.spin<=0&&b.hitT<=0){hit(b,a,1.2,new T.Vector3(nx,0,nz));steal(b,a,30)}if(b.frenzy>0&&a.spin<=0&&a.hitT<=0){hit(a,b,1.2,new T.Vector3(-nx,0,-nz));steal(a,b,30)}}}}
  /* -- Kamera -- */
  const camPos=new T.Vector3(),camLook=new T.Vector3();let camInit=false;
  let camBob=0;const CAMFX=store.get('r_camfx',1); // 0 = ruhige Kamera, 1 = volle Effekte
@@ -540,7 +604,9 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   if(!camInit){camPos.copy(tgt);camLook.copy(lk);camInit=true}const f=1-Math.pow(.001,dt);camPos.lerp(tgt,f*(k.spin>0?.4:1));camLook.lerp(lk,f);
   cam.position.copy(camPos);bills.forEach(b=>{b.rotation.y=Math.atan2(camPos.x-b.position.x,camPos.z-b.position.z)});karts.forEach(o=>{if(!o.me)o.m.visible=o.m.position.distanceToSquared(camPos)>5.5});if(shake>0){shake-=dt;cam.position.x+=(Math.random()-.5)*shake*.6*CAMFX;cam.position.y+=(Math.random()-.5)*shake*.4*CAMFX}if(camBob>0)cam.position.y-=Math.sin(camBob/.35*Math.PI)*.35*CAMFX;cam.lookAt(camLook);cam.rotation.z+=(k.driftVis||0)*.12*CAMFX;
   const fov=63+spd*9*CAMFX+(k.boost>0?8*CAMFX:0);cam.fov+=(fov-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix();
-  sun.position.set(k.x+SUN.x*95,SUN.y*95,k.z+SUN.z*95);sun.target.position.set(k.x,0,k.z);sky.position.set(k.x,0,k.z)}
+  sun.position.set(k.x+SUN.x*95,SUN.y*95,k.z+SUN.z*95);sun.target.position.set(k.x,0,k.z);sky.position.set(k.x,0,k.z);
+  if(eclipse>0||eclipseVis>0){eclipse=Math.max(0,eclipse-dt);const want=eclipse>0?1:0;eclipseVis+=(want-eclipseVis)*Math.min(1,dt*3);sun.intensity=sunI0*(1-.72*eclipseVis);hemi.intensity=hemiI0*(1-.55*eclipseVis);const d=H('hdark');if(d)d.style.opacity=eclipseVis*.75;if(eclipseVis<.01&&eclipse<=0)eclipseVis=0}}
+ let eclipse=0,eclipseVis=0;
  /* -- Ablauf -- */
  function finishRace(){if(finished)return;finished=true;state='done';const p=player;const pl=rank(p);if(p.char)p.char.play(pl===1?'win':'lose');banner(pl===1?'Sieg!':pl===2?'2. Platz!':pl===3?'3. Platz!':'Ziel!',true);
   const bonus=[300,200,120,60,30][pl-1]||0;p.pts+=bonus;

@@ -17,6 +17,7 @@ Vollständig in `assets/karts/README.md`. Kurzfassung:
 - Sockets (leere Knoten): `ExhaustSocket_L/R` (Boost-Flammen), `AttackSocket_Front` (Raketenstart), `AttackSocket_Rear` (Öl, Minen, Rauch), `AttackSocket_L/R` (reserviert), `ShieldSocket`, `UltimateSocket`, `CameraTarget`, `DriverSeat` (Anker für den Charakter).
 - `Driver` (optional): statischer Fahrer; wird ausgeblendet, sobald ein Charakter-GLB zugeordnet ist.
 - Materialnamen mit `lacquer` werden für Bot-Farbvarianten umgefärbt (Rosa, Kobalt).
+- Zusätzliche Karts aus der Turbo-Tails-Garage: `hai.glb`, `mondzauber.glb` (erzeugt mit `konzept/garage_to_glb.py` aus dem Garage-Export; Maßstab 0,72, Räder als Gruppen mit Achse X, Sockets gesetzt, Materialien `lacquer_/metal_/frame_/tyre_/lamp_/glass_<hex>`).
 - Eintrag: `"karts": {"<id>": "karts/<id>.glb"}`; Code-Zuordnung in `KART_GLB` (`src/40-rennen.js`).
 
 ## 3. Charaktere (`assets/characters/<id>.glb`) – geriggt
@@ -36,8 +37,13 @@ Vollständig in `assets/karts/README.md`. Kurzfassung:
 | `lose` | einmalig | Zieleinlauf nicht als Erster |
 
 - Fehlende Clips werden ignoriert; fehlen **alle**, erzeugt `RCharacter` Ersatzbewegungen (lehnen, ducken, jubeln) auf dem Wurzelknoten.
-- Eintrag: `"characters": {"<id>": "characters/<id>.glb"}`.
+- Eintrag: `"characters": {"<id>": "characters/<id>.glb"}` oder `{"file": …, "seat": [x,y,z], "recolor": "#rrggbb", "scale": 1}`. `seat` = Sitzpunkt im Fahrer-Raum, der auf den Kart-Knoten `DriverSeat` gelegt wird (V2-Fahrer: `[0,.82,.38]`, weil sie im Kart-Raum vorpositioniert sind). `recolor` färbt Materialien mit `suit`/`lacquer`/`accent` im Namen.
+- **Clip-Aliasse** (Groß-/Kleinschreibung egal): drive ← Accelerate · steer_left/right ← SteerLeft/Right · drift_left/right ← DriftLeft/Right · brake ← Brake · attack ← Attack · ultimate ← Ultimate · win ← Victory · lose ← Brake (Ersatz). Zusätzliche Ereignisse: `attack` (jede Attacke außer Boost/Schild/Panzer/Sprung), `ultimate`, Drift (Lenkgewicht > 1), Bremsen.
+- Geriggte Fahrer werden mit `vendor/SkeletonUtils.js` je Kart geklont; Teil-Meshes gleichen Materials und gleicher bindMatrix werden zu einem SkinnedMesh verschmolzen – Materialien sinnvoll teilen (≤ 10 je Fahrer).
 - Technik: `THREE.AnimationMixer`, Überblendung 8/s, Einmal-Clips mit `LoopOnce` + `clampWhenFinished`.
+
+## 3b. Attacken-Modelle (`assets/effects/<name>.glb`)
+- Wurzel `EffectRoot`, Ursprung = Boden-/Mittelpunkt, Maße in Metern (Skalierung setzt das Spiel). Genutzt: `rocket` (Spitze −Z; das Spiel dreht um 180°), `mine` (Mesh mit Material `alert*` blinkt), `oil` (flach, 1,5 m → ×2,3), `smoke` (Wolkengruppe, Opazität wird animiert), `shield` (Kuppel; Material `shield*` wird eingefärbt: blau Schild, grau Panzerung, rot Raubzug). Eintrag: `"effects": {"rocket": "effects/rocket.glb", …}`. Fehlt ein Eintrag/eine Datei → eingebaute Formen. Reichweiten, Dauern, Treffer stehen im Code, nicht im Asset.
 
 ## 4. Umgebungsobjekte (Bäume, Felsen, Requisiten) – Instancing + LOD
 - Je Objekt eine Datei mit Knoten **`LOD0`**, **`LOD1`** (optional **`LOD2`**) als Kinder der Wurzel, jeweils ein Mesh je Material. Gleiche Materialien über LODs hinweg wiederverwenden.

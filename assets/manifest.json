@@ -4,10 +4,72 @@
   "_doc": "id → GLB-Datei. Knotennamen siehe assets/karts/README.md",
   "blitz": "karts/blitz.glb",
   "brecher": "karts/brecher.glb",
-  "trickser": "karts/trickser.glb"
+  "trickser": "karts/trickser.glb",
+  "hai": "karts/hai.glb",
+  "mondzauber": "karts/mondzauber.glb"
  },
  "characters": {
-  "_doc": "id → geriggtes GLB mit Clips idle, drive, steer_left, steer_right, boost, jump, land, hit, win, lose. Wird am Knoten DriverSeat des Karts befestigt. Leer = Fahrer aus dem Kart-GLB mit Ersatzbewegungen."
+  "_doc": "id → geriggtes GLB (Rally Asset Pack V2: 15 Gelenke, Clips Idle/Accelerate/SteerLeft/SteerRight/DriftLeft/DriftRight/Brake/Attack/Hit/Jump/Land/Ultimate/Victory; Spielnamen siehe ASSET-SPEC.md). Eintrag als Pfad oder {file, seat:[x,y,z] = Sitzpunkt im Fahrer-Raum, der auf den Kart-Knoten DriverSeat gelegt wird, recolor: Anzugfarbe, scale}. Leer = Fahrer aus dem Kart-GLB mit Ersatzbewegungen.",
+  "blitz": {
+   "file": "characters/blitz.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ]
+  },
+  "brecher": {
+   "file": "characters/brecher.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ]
+  },
+  "trickser": {
+   "file": "characters/trickser.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ]
+  },
+  "hai": {
+   "file": "characters/trickser.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ],
+   "recolor": "#2a7fd6"
+  },
+  "mondzauber": {
+   "file": "characters/brecher.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ],
+   "recolor": "#6b3fb5"
+  },
+  "rosa": {
+   "file": "characters/trickser.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ],
+   "recolor": "#ff5fa0"
+  },
+  "blau": {
+   "file": "characters/blitz.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ],
+   "recolor": "#3a7bd5"
+  }
  },
  "env": {
   "_doc": "hdr: equirektangulares HDRI (RGBE .hdr) für Umgebungslicht/Reflexionen; background: true = auch als Himmel",
@@ -23,5 +85,20 @@
  },
  "props": {
   "_doc": "Zukünftige Umgebungsmodelle: name → {file, lod:[LOD-Dateien oder Knoten], dist:[Umschaltdistanzen], scale}"
+ },
+ "effects": {
+  "_doc": "Sichtbare Attacken-Modelle (Rally Asset Pack V2, Wurzel EffectRoot). Fehlt ein Eintrag oder die Datei, nutzt das Spiel die eingebauten Formen. Spielwerte (Reichweite, Dauer, Treffer) bleiben im Code.",
+  "rocket": "effects/rocket.glb",
+  "mine": "effects/mine.glb",
+  "oil": "effects/oil.glb",
+  "shield": "effects/shield.glb",
+  "armor": "effects/armor.glb",
+  "smoke": "effects/smoke.glb",
+  "boost": "effects/boost.glb",
+  "supersonic": "effects/supersonic.glb",
+  "earthquake": "effects/earthquake.glb",
+  "ram": "effects/ram.glb",
+  "jump": "effects/jump.glb",
+  "swap": "effects/swap.glb"
  }
 }

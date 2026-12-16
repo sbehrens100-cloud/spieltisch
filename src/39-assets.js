@@ -29,15 +29,33 @@ const RAssets=(()=>{
   toRemove.forEach(o=>o.parent&&o.parent.remove(o));
   groups.forEach(({mat,geos})=>{const hasUV=geos.every(g=>g.attributes.uv);const pos=[],nor=[],uv=[],idx=[];let off=0;geos.forEach(g=>{const P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv;for(let i=0;i<P.count;i++){pos.push(P.getX(i),P.getY(i),P.getZ(i));nor.push(N?N.getX(i):0,N?N.getY(i):1,N?N.getZ(i):0);if(hasUV)uv.push(U.getX(i),U.getY(i))}if(g.index){for(let i=0;i<g.index.count;i++)idx.push(g.index.getX(i)+off)}else{for(let i=0;i<P.count;i++)idx.push(i+off)}off+=P.count});
    const geo=new Tj.BufferGeometry();geo.setAttribute('position',new Tj.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new Tj.Float32BufferAttribute(nor,3));if(hasUV)geo.setAttribute('uv',new Tj.Float32BufferAttribute(uv,2));geo.setIndex(idx);const m=new Tj.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;root.add(m)});return root}
+ // Material umfärben (Name passt auf Muster): für Bot-Varianten und Fahrer-Anzüge
+ function recolor(root,color,pattern){const re=pattern||/lacquer|suit/;const done=new Map();root.traverse(o=>{if(!o.isMesh||!o.material)return;const ms=Array.isArray(o.material)?o.material:[o.material];const out=ms.map(m=>{if(!re.test(m.name||''))return m;if(done.has(m))return done.get(m);const c=m.clone();c.color.set(color);if(/suit/.test(m.name))c.color.multiplyScalar(.75);done.set(m,c);return c});o.material=Array.isArray(o.material)?out:out[0]});return root}
+ // Geriggte Teil-Meshes gleichen Materials zu einem SkinnedMesh verschmelzen (Draw-Calls: ~40 → ~8 je Fahrer). Voraussetzung: gleiche Knochen und gleiche bindMatrix.
+ function mergeSkinned(root){const Tj=T();const groups=new Map();root.updateMatrixWorld(true);
+  root.traverse(o=>{if(!o.isSkinnedMesh||Array.isArray(o.material))return;const key=o.material.uuid+'|'+o.bindMatrix.elements.map(v=>v.toFixed(4)).join(',');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o)});
+  groups.forEach(list=>{if(list.length<2)return;const first=list[0];const attrs=['position','normal','skinIndex','skinWeight'];if(!attrs.every(a=>list.every(m=>m.geometry.attributes[a])))return;
+   const data={position:[],normal:[],skinIndex:[],skinWeight:[]},idx=[];let off=0;const inv=new Tj.Matrix4().copy(root.matrixWorld).invert();const nm=new Tj.Matrix3();const v=new Tj.Vector3();
+   list.forEach(m=>{const g=m.geometry;const M=new Tj.Matrix4().multiplyMatrices(inv,m.matrixWorld);nm.getNormalMatrix(M);const P=g.attributes.position,N=g.attributes.normal,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight;
+    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(M);data.position.push(v.x,v.y,v.z);v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();data.normal.push(v.x,v.y,v.z);for(let j=0;j<4;j++){data.skinIndex.push(SI.getComponent(i,j));data.skinWeight.push(SW.getComponent(i,j))}}
+    if(g.index){for(let i=0;i<g.index.count;i++)idx.push(g.index.getX(i)+off)}else{for(let i=0;i<P.count;i++)idx.push(i+off)}off+=P.count;m.parent&&m.parent.remove(m)});
+   const geo=new Tj.BufferGeometry();geo.setAttribute('position',new Tj.Float32BufferAttribute(data.position,3));geo.setAttribute('normal',new Tj.Float32BufferAttribute(data.normal,3));geo.setAttribute('skinIndex',new Tj.Uint16BufferAttribute(data.skinIndex,4));geo.setAttribute('skinWeight',new Tj.Float32BufferAttribute(data.skinWeight,4));geo.setIndex(idx);
+   const sm=new Tj.SkinnedMesh(geo,first.material);sm.name='merged_'+(first.material.name||'mat');sm.castShadow=sm.receiveShadow=true;sm.frustumCulled=false;root.add(sm);sm.bind(first.skeleton,first.bindMatrix)});
+  root.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false});return root}
  function dispose(root){root.traverse(o=>{if(o.isMesh){o.geometry&&o.geometry.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m&&m.dispose&&m.dispose())}})}
- return {gltf,texture,applyTextures,hdri,prepareMaterials,mergeByMaterial,dispose,loadManifest,entry,BASES,log}
+ return {gltf,texture,applyTextures,hdri,prepareMaterials,mergeByMaterial,recolor,mergeSkinned,dispose,loadManifest,entry,BASES,log}
 })();
 
 /* ---------- RCharacter: geriggter Fahrer mit AnimationMixer, Ereignis → Clip ----------
-   Clip-Namen (siehe ASSET-SPEC.md): idle, drive, steer_left, steer_right, boost, jump, land, hit, win, lose.
+   Clip-Namen (siehe ASSET-SPEC.md): idle, drive, steer_left, steer_right, drift_left, drift_right, boost, brake, jump, land, hit, attack, ultimate, win, lose.
+   Andere Namensschemata werden zugeordnet (Rally Asset Pack V2: Idle, Accelerate, SteerLeft, DriftLeft, Attack, Ultimate, Victory …).
    Fehlen Clips, werden einfache prozedurale Ersatzbewegungen auf dem Wurzelknoten erzeugt (lehnen, ducken, jubeln). */
+const RCLIP_ALIAS={idle:['idle'],drive:['drive','accelerate','driving','run'],steer_left:['steer_left','steerleft','turn_left','turnleft'],steer_right:['steer_right','steerright','turn_right','turnright'],
+ drift_left:['drift_left','driftleft'],drift_right:['drift_right','driftright'],boost:['boost','turbo','nitro'],brake:['brake','braking'],jump:['jump'],land:['land','landing'],hit:['hit','damage','stumble'],
+ attack:['attack','throw','cast'],ultimate:['ultimate','ult','special'],win:['win','victory','cheer','celebrate'],lose:['lose','defeat','sad','brake']};
 function RCharacter(T,root,animations,o={}){
- const mixer=new T.AnimationMixer(root);const clips={};(animations||[]).forEach(c=>{clips[c.name.toLowerCase()]=c});
+ const mixer=new T.AnimationMixer(root);const raw={};(animations||[]).forEach(c=>{raw[c.name.toLowerCase().replace(/[\s-]/g,'_')]=c});
+ const clips={};Object.entries(RCLIP_ALIAS).forEach(([n,alts])=>{const hit=alts.find(a=>raw[a]);if(hit)clips[n]=raw[hit]});
  const procedural=Object.keys(clips).length===0;
  if(procedural){ // Ersatz-Clips auf dem Wurzelknoten: Rotation/Position als Keyframes
   const mk=(name,dur,tracks)=>{clips[name]=new T.AnimationClip(name,dur,tracks)};
@@ -54,13 +72,15 @@ function RCharacter(T,root,animations,o={}){
   mk('lose',1.2,[Q([0,.6,1.2],[q('x',0),q('x',22),q('x',18)])]);
  }
  const actions={};Object.entries(clips).forEach(([n,c])=>{const a=mixer.clipAction(c);actions[n]=a;a.enabled=true;a.setEffectiveWeight(0);a.play()});
- const oneShot={boost:1,jump:1,land:1,hit:1,win:1,lose:1};Object.keys(oneShot).forEach(n=>{if(actions[n]){actions[n].setLoop(T.LoopOnce,1);actions[n].clampWhenFinished=true}});
+ const oneShot={boost:1,jump:1,land:1,hit:1,win:1,lose:1,attack:1,ultimate:1};Object.keys(oneShot).forEach(n=>{if(actions[n]){actions[n].setLoop(T.LoopOnce,1);actions[n].clampWhenFinished=true}});
  let base='idle';const target={};let current=null;
  const api={mixer,actions,clips,procedural,
   // Dauerzustand: idle | drive (Gewichte werden weich überblendet)
   setBase(n){if(actions[n])base=n},
-  // Lenkgewicht -1..1 (steer_left/steer_right additiv)
-  steer(v){target.steer_left=Math.max(0,v);target.steer_right=Math.max(0,-v)},
+  // Lenkgewicht -1..1 (steer_left/steer_right additiv); |v|>1 = Drift → drift_left/right, falls vorhanden
+  steer(v){const drift=Math.abs(v)>1&&(actions.drift_left||actions.drift_right);const a=Math.min(1,Math.abs(v));target.steer_left=!drift&&v>0?a:0;target.steer_right=!drift&&v<0?a:0;target.drift_left=drift&&v>0?1:0;target.drift_right=drift&&v<0?1:0},
+  // Bremsen (brake-Clip als Zustand, Gewicht 0..1)
+  brake(w){target.brake=Math.max(0,Math.min(1,w||0))},
   // Ereignis einmalig abspielen (boost, jump, land, hit, win, lose)
   play(n){const a=actions[n];if(!a)return false;a.reset();a.setEffectiveWeight(1);a.fadeIn(.08);current=n;setTimeout(()=>{if(current===n)current=null},a.getClip().duration*1000+50);return true},
   update(dt){Object.entries(actions).forEach(([n,a])=>{if(oneShot[n])return;let w=n===base?1:(target[n]||0);if(current&&(n===base))w*=.4;a.setEffectiveWeight(a.getEffectiveWeight()+(w-a.getEffectiveWeight())*Math.min(1,dt*8))});mixer.update(dt)},

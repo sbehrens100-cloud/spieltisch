@@ -107,6 +107,17 @@ body.has3d .rsel{background:transparent}
 .rimg .zone.on{box-shadow:0 0 0 4px #fff,0 0 34px 6px rgba(255,255,255,.55);background:rgba(255,255,255,.04)}
 .rimg .zone.go:hover{box-shadow:0 0 0 3px #fff,0 0 30px rgba(120,255,90,.7)}
 .rimg .rback{position:absolute;left:14px;top:14px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+/* Fahrerleiste unter dem Auswahlbild: alle wählbaren Fahrer, inkl. der aus der Turbo-Tails-Garage übernommenen */
+.rchars{display:flex;gap:10px;flex-wrap:wrap;padding:12px 4px 2px}
+.rchars .rc{--c:#fff;flex:1 1 180px;display:flex;gap:10px;align-items:center;text-align:left;border:0;cursor:pointer;border-radius:16px;padding:8px 12px 8px 8px;background:rgba(14,12,10,.82);color:#eee;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);font:700 13px "Nunito Sans";transition:transform .12s,box-shadow .12s}
+.rchars .rc img{width:56px;height:56px;object-fit:contain;border-radius:12px;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.18),rgba(0,0,0,.25))}
+.rchars .rc b{display:block;font-size:16px;color:var(--c)}
+.rchars .rc small{display:block;color:#cdbb9a;font-weight:700;line-height:1.25}
+.rchars .rc:hover{transform:translateY(-2px)}
+.rchars .rc.on{box-shadow:0 0 0 3px var(--c),0 0 26px rgba(255,255,255,.25)}
+.rchars .rc .new{font-size:10px;background:var(--c);color:#111;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.rdesc{padding:8px 6px 0;font:700 14px "Nunito Sans";color:#eee;min-height:22px}
+@media(max-width:700px){.rchars .rc{flex-basis:46%}.rchars .rc small{display:none}}
 .rbar2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 6px;font:800 14px "Nunito Sans";color:#eee}
 .rbar2 .sp{flex:1}.rbar2 .hint{color:#cdbb9a;font-weight:700}
 .rbar2 kbd{display:inline-block;background:#f4f4f4;color:#111;border-radius:5px;padding:1px 6px;font:900 12px "Nunito Sans";box-shadow:0 2px 0 #999;margin:0 1px}
@@ -116,6 +127,9 @@ body.has3d .rsel{background:transparent}
 .rhud .pts{background:linear-gradient(#1b1b1f,#050505);box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,215,60,.6);clip-path:polygon(0 0,100% 0,96% 100%,4% 100%);border-radius:10px}
 .rhud .slot{width:72px;height:72px;overflow:visible;background:#0a0a0a;box-shadow:0 0 0 2px #3a3a44,0 6px 16px rgba(0,0,0,.6)}
 .rhud .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:14px}
+.rhud .dark{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,rgba(20,8,40,.25) 20%,rgba(10,4,26,.92) 100%);mix-blend-mode:multiply;transition:opacity .3s}
+.rhud .slot .svgic{position:absolute;inset:0;border-radius:14px;background:radial-gradient(circle at 50% 40%,#2a2a36,#0a0a0a);display:grid;place-items:center}.rhud .slot .svgic svg{width:70%;height:70%}
+.rhud .ult .svgic{position:absolute;inset:14px;width:64px;height:64px;border-radius:50%;background:#1a1a22;display:grid;place-items:center}.rhud .ult .svgic svg{width:72%;height:72%}
 .rhud .slot .k{top:auto;bottom:-12px;left:50%;transform:translateX(-50%);background:#f4f4f4;color:#111;padding:3px 9px;border-radius:6px;font:900 13px/1 "Nunito Sans";box-shadow:0 2px 0 #888;z-index:2}
 .rhud .slot .n{bottom:-30px;font-size:10.5px}
 .rhud .slot.sel{box-shadow:0 0 0 3px #ffd23a,0 0 24px rgba(255,210,58,.75);transform:translateY(-5px)}
