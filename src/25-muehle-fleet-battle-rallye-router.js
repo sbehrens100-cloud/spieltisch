@@ -26,7 +26,7 @@ GAMEFN.muehle=(root,{diff,bots},api)=>{
   const can=new Set();if(!over&&cur===1){if(removing)mRemovable(pendMove.B,2).forEach(i=>can.add(i));else if(st.hand[1]>0)st.B.forEach((v,i)=>!v&&can.add(i));else if(sel>=0)mMoves(st,1).filter(m=>m.f===sel).forEach(m=>can.add(m.t));else mMoves(st,1).forEach(m=>can.add(m.f))}
   const B=removing?pendMove.B:st.B;
   MXY.forEach(([x,y],i)=>{const v=B[i];h+=`<circle cx="${x}" cy="${y}" r=".16" fill="#3b2414"/>`;
-   if(v)h+=`<circle class="stone" cx="${x}" cy="${y}" r=".36" fill="${v===1?'url(#sw)':'url(#sb)'}" stroke="${i===sel?'#3f8a52':hl&&hl.includes(i)?'#d9b46a':'rgba(0,0,0,.4)'}" stroke-width="${i===sel||(hl&&hl.includes(i))?.1:.03}"/>`;
+   if(v)h+=`<circle cx="${x+.05}" cy="${y+.09}" r=".37" fill="rgba(0,0,0,.45)"/><circle class="stone" cx="${x}" cy="${y}" r=".36" fill="${v===1?'url(#sw)':'url(#sb)'}" stroke="${i===sel?'#3f8a52':hl&&hl.includes(i)?'#d9b46a':'rgba(0,0,0,.4)'}" stroke-width="${i===sel||(hl&&hl.includes(i))?.1:.03}"/>`;
    if(can.has(i))h+=`<circle cx="${x}" cy="${y}" r="${v?.42:.2}" fill="${v?'none':'rgba(63,138,82,.7)'}" stroke="${removing?'#b8352b':'#3f8a52'}" stroke-width=".07"/>`;
    h+=`<circle class="mpt" data-i="${i}" cx="${x}" cy="${y}" r=".45" fill="transparent"/>`});
   sv.innerHTML=`<defs><radialGradient id="sw" cx=".35" cy=".3"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#d9ccb0"/></radialGradient><radialGradient id="sb" cx=".35" cy=".3"><stop offset="0" stop-color="#6b4a33"/><stop offset="1" stop-color="#1e120a"/></radialGradient></defs>`+h;
