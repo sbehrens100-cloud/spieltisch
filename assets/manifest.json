@@ -1,0 +1,27 @@
+{
+ "_doc": "Asset-Manifest der Rallye. Pfade relativ zu assets/. Felder siehe ASSET-SPEC.md. Fehlende Einträge = eingebaute Standardwerte.",
+ "karts": {
+  "_doc": "id → GLB-Datei. Knotennamen siehe assets/karts/README.md",
+  "blitz": "karts/blitz.glb",
+  "brecher": "karts/brecher.glb",
+  "trickser": "karts/trickser.glb"
+ },
+ "characters": {
+  "_doc": "id → geriggtes GLB mit Clips idle, drive, steer_left, steer_right, boost, jump, land, hit, win, lose. Wird am Knoten DriverSeat des Karts befestigt. Leer = Fahrer aus dem Kart-GLB mit Ersatzbewegungen."
+ },
+ "env": {
+  "_doc": "hdr: equirektangulares HDRI (RGBE .hdr) für Umgebungslicht/Reflexionen; background: true = auch als Himmel",
+  "hdr": "",
+  "background": false
+ },
+ "textures": {
+  "_doc": "Textursets für Strecke: road, dirt, ground, rock – je map, normalMap, roughnessMap, metalnessMap, aoMap (kachelbar, 1024–2048 px, JPG/PNG/WebP)",
+  "road": {},
+  "dirt": {},
+  "ground": {},
+  "rock": {}
+ },
+ "props": {
+  "_doc": "Zukünftige Umgebungsmodelle: name → {file, lod:[LOD-Dateien oder Knoten], dist:[Umschaltdistanzen], scale}"
+ }
+}

@@ -85,30 +85,22 @@ function makePost(T,renderer,scene,cam){
 
 /* ---------- GLB-Karts (assets/karts/*.glb, Front -Z, Y hoch; Radknoten Wheel_FL/FR/RL/RR, Sockets) ---------- */
 const KART_GLB={blitz:'blitz',brecher:'brecher',trickser:'trickser',rosa:'trickser',blau:'blitz'};
-const KART_CACHE={};
-const KART_URLS=['assets/karts/','https://sbehrens100-cloud.github.io/spieltisch/assets/karts/']; // zweite Quelle: Live-Seite (z. B. wenn die Seite ohne .glb-Dateien ausgeliefert wird)
-function loadKartGLB(file){if(KART_CACHE[file])return KART_CACHE[file];
- KART_CACHE[file]=new Promise((res,rej)=>{if(!window.GLTFLoader)return rej(new Error('GLTFLoader fehlt'));const L=new GLTFLoader();const tryAt=i=>{if(i>=KART_URLS.length)return rej(new Error('GLB nicht gefunden: '+file));L.load(KART_URLS[i]+file+'.glb',g=>res(g.scene),undefined,()=>tryAt(i+1))};tryAt(0)});return KART_CACHE[file]}
-// Meshes mit gleichem Material zu einem Mesh verschmelzen (120 Draw-Calls → ca. 10 pro Kart)
-function mergeByMaterial(T,root,skip){const groups=new Map();const toRemove=[];root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert();
- root.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p!==root){if(skip(p))return;p=p.parent}const key=o.material.uuid;if(!groups.has(key))groups.set(key,{mat:o.material,geos:[]});
-  const g=o.geometry.clone();g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));groups.get(key).geos.push(g);toRemove.push(o)});
- toRemove.forEach(o=>o.parent&&o.parent.remove(o));
- groups.forEach(({mat,geos})=>{const pos=[],nor=[],idx=[];let off=0;geos.forEach(g=>{const P=g.attributes.position,N=g.attributes.normal;for(let i=0;i<P.count;i++){pos.push(P.getX(i),P.getY(i),P.getZ(i));nor.push(N?N.getX(i):0,N?N.getY(i):1,N?N.getZ(i):0)}if(g.index){for(let i=0;i<g.index.count;i++)idx.push(g.index.getX(i)+off)}else{for(let i=0;i<P.count;i++)idx.push(i+off)}off+=P.count});
-  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setIndex(idx);const m=new T.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;root.add(m)});return root}
+// Laden über RAssets (Cache, Ersatzquelle). Ein Kart-Asset = {scene, animations}
+function loadKartGLB(file){return RAssets.gltf('karts/'+file+'.glb')}
+const mergeByMaterial=(T,root,skip)=>RAssets.mergeByMaterial(root,skip);
 // Geladene Szene für ein Kart aufbereiten: Front nach +Z drehen, Rad-Pivots, Sockets, Umfärben
-function prepareKart(T,src,ch){const root=src.clone(true);const g=new T.Group();root.rotation.y=Math.PI;g.add(root);
+function prepareKart(T,asset,ch){const src=asset.scene||asset;const root=src.clone(true);const g=new T.Group();root.rotation.y=Math.PI;g.add(root);
  const isWheelPart=o=>/^Wheel_/.test(o.name);const isDriver=o=>o.name==='Driver';
  // Umfärben (Bots mit gleichem Modell): Lack-Material klonen
  if(ch.recolor){root.traverse(o=>{if(o.isMesh&&o.material&&/lacquer|suit/.test(o.material.name||'')){o.material=o.material.clone();o.material.color.set(ch.recolor);if(/suit/.test(o.material.name))o.material.color.multiplyScalar(.65)}})}
  mergeByMaterial(T,root,o=>isWheelPart(o)||isDriver(o));
  const wheels=[];['Wheel_FL','Wheel_FR','Wheel_RL','Wheel_RR'].forEach(n=>{const w=root.getObjectByName(n);if(!w)return;mergeByMaterial(T,w,()=>false);const pivot=new T.Group();pivot.position.copy(w.position);w.parent.add(pivot);w.position.set(0,0,0);pivot.add(w);wheels.push({roll:w,steer:pivot})});
- const drv=root.getObjectByName('Driver');if(drv)mergeByMaterial(T,drv,()=>false);
+ const drv=root.getObjectByName('Driver');if(drv){mergeByMaterial(T,drv,()=>false);const seatN=root.getObjectByName('DriverSeat');if(seatN){const sp=seatN.position.clone();drv.position.copy(sp);drv.children.forEach(c=>c.position.sub(sp))}} // Drehpunkt des Fahrers = Sitz
  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material&&o.material.isMeshStandardMaterial){o.material.envMapIntensity=1.0}}});
  // Flammen an den Auspuff-Sockets (im Root-Raum zeigt +Z nach hinten)
  const flames=[];['ExhaustSocket_L','ExhaustSocket_R'].forEach(n=>{const sock=root.getObjectByName(n);if(!sock)return;const f=new T.Mesh(new T.ConeGeometry(.095,.6,12,1,true),new T.MeshBasicMaterial({color:0xffa030,transparent:true,opacity:.75,depthWrite:false}));f.rotation.x=Math.PI/2;f.position.z=.3;sock.add(f);flames.push(f)});
  const sockets={};['AttackSocket_Rear','AttackSocket_Front','ShieldSocket','UltimateSocket','CameraTarget'].forEach(n=>{const o=root.getObjectByName(n);if(o)sockets[n]=o});
- g.userData={wheels,flames,sockets,glb:true};return g}
+ const seat=root.getObjectByName('DriverSeat');g.userData={wheels,flames,sockets,glb:true,root,driver:drv,seat,animations:asset.animations||[]};return g}
 
 /* ---------- Kart-Modell (prozeduraler Platzhalter: nur solange das GLB lädt oder wenn es fehlt) ---------- */
 function buildKart(T,ch,hero){
@@ -208,8 +200,10 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   fragmentShader:'uniform vec3 t,m,h,g,sd;varying vec3 p;void main(){vec3 d=normalize(p);float y=d.y;vec3 c=y<0.2?mix(h,m,smoothstep(-0.04,0.2,y)):mix(m,t,smoothstep(0.2,0.8,y));float s=max(dot(d,sd),0.);c+=g*(pow(s,6.)*.45+pow(s,180.)*1.6);c=mix(c,h*1.05,smoothstep(0.08,-0.02,y)*.6);gl_FragColor=vec4(c,1.);}'}));scene.add(sky);
  scene.fog=new T.Fog(0xf2c9a6,90,380);
  scene.add(new T.HemisphereLight(0xffe4cc,0x5a7a3a,1.0));
- const sun=new T.DirectionalLight(0xffdcb0,3.4);sun.castShadow=true;sun.shadow.mapSize.set(Q0.shadow||1024,Q0.shadow||1024);Object.assign(sun.shadow.camera,{left:-48,right:48,top:48,bottom:-48,near:5,far:260});sun.shadow.bias=-.0005;sun.shadow.normalBias=.04;sun.shadow.radius=4;sun.shadow.camera.updateProjectionMatrix();scene.add(sun,sun.target);
+ const sun=new T.DirectionalLight(0xffdcb0,3.4);sun.castShadow=true;sun.shadow.mapSize.set(Q0.shadow||1024,Q0.shadow||1024);Object.assign(sun.shadow.camera,{left:-48,right:48,top:48,bottom:-48,near:5,far:260});sun.shadow.bias=-.0004;sun.shadow.normalBias=.05;sun.shadow.radius=7;sun.shadow.camera.updateProjectionMatrix();scene.add(sun,sun.target);
  try{const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(new T.Scene().add(sky.clone()),.04).texture;pm.dispose()}catch(e){}
+ // Optionales HDRI (Manifest env.hdr): ersetzt Umgebungslicht/Reflexionen, optional auch den Himmel (env.background)
+ RAssets.loadManifest().then(m=>{const env=m.env||{};if(!env.hdr||!alive)return;RAssets.hdri(renderer,env.hdr).then(r=>{if(!r||!alive)return;scene.environment=r.env;if(env.background){scene.background=r.sky;sky.visible=false}RAssets.log('HDRI aktiv:',env.hdr)})});
  // Sonne als leuchtende Scheibe + weiche Wolken
  const sunDisc=new T.Mesh(new T.SphereGeometry(22,16,12),new T.MeshBasicMaterial({color:new T.Color(2.4,2.1,1.5),fog:false}));sunDisc.position.copy(SUN).multiplyScalar(660);scene.add(sunDisc);
  const cloudM=new T.MeshStandardMaterial({color:0xfff6ee,roughness:1,emissive:0xffc9a8,emissiveIntensity:.35,fog:false});
@@ -236,8 +230,10 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
  const asphalt=canvasTex(512,512,x=>{x.fillStyle='#55545a';x.fillRect(0,0,512,512);for(let i=0;i<40000;i++){const g=30+Math.random()*80|0;x.fillStyle=`rgba(${g},${g},${g+6},.55)`;x.fillRect(Math.random()*512,Math.random()*512,2,2)}for(let i=0;i<60;i++){x.fillStyle='rgba(20,20,22,.18)';x.fillRect(Math.random()*512,0,8+Math.random()*30,512)}x.fillStyle='rgba(255,255,255,.08)';x.fillRect(0,0,512,8);x.fillRect(0,504,512,8)},[1,.12]);
  const dirt=canvasTex(256,256,x=>{x.fillStyle='#8a6a42';x.fillRect(0,0,256,256);for(let i=0;i<6000;i++){x.fillStyle=`rgba(${90+Math.random()*80|0},${60+Math.random()*60|0},${30+Math.random()*40|0},.6)`;x.fillRect(Math.random()*256,Math.random()*256,3,3)}x.fillStyle='rgba(60,40,20,.35)';x.fillRect(60,0,24,256);x.fillRect(172,0,24,256)},[1,.3]);
  const grassT=canvasTex(512,512,x=>{x.fillStyle='#d8dcc8';x.fillRect(0,0,512,512);for(let i=0;i<30000;i++){const g=150+Math.random()*105|0;x.fillStyle=`rgba(${g-30},${g},${g-50},.6)`;x.fillRect(Math.random()*512,Math.random()*512,3,6)}},[60,60]);
- scene.add(ribbon(MS,ROADW,new T.MeshStandardMaterial({map:rtex('asphalt.jpg',[1,.07]),roughness:.85,color:0xbfbfc8}),true));
- scene.add(ribbon(SS,SCW,new T.MeshStandardMaterial({map:rtex('dirt.jpg',[1,.25]),roughness:.95}),false));
+ const roadMat=new T.MeshStandardMaterial({map:rtex('asphalt.jpg',[1,.07]),roughness:.85,color:0xbfbfc8}),dirtMat=new T.MeshStandardMaterial({map:rtex('dirt.jpg',[1,.25]),roughness:.95});
+ scene.add(ribbon(MS,ROADW,roadMat,true));scene.add(ribbon(SS,SCW,dirtMat,false));
+ // Hochwertige Textursets (Manifest textures.road / dirt / ground / rock: map, normalMap, roughnessMap, aoMap)
+ RAssets.loadManifest().then(m=>{const tx=m.textures||{};if(!alive)return;if(tx.road){roadMat.color.set(0xffffff);RAssets.applyTextures(roadMat,tx.road,[1,.07])}if(tx.dirt)RAssets.applyTextures(dirtMat,tx.dirt,[1,.25]);if(tx.ground&&ground){RAssets.applyTextures(ground.material,tx.ground,[110,110])}if(tx.rock&&rockTM)RAssets.applyTextures(rockTM,tx.rock,[1,1])});
  // Randsteine rot/weiß
  const curb=(S,off,closed)=>{const pos=[],col=[],idx=[];S.forEach((s,i)=>{const c=(Math.floor(i/5)%2)?[.93,.9,.85]:[.82,.14,.1];[off-.55,off+.55].forEach(o=>{const p=s.p.clone().addScaledVector(s.n,o);pos.push(p.x,.09,p.z);col.push(...c)})});
   const n=S.length,m=closed?n:n-1;for(let i=0;i<m;i++){const a=i*2,b=((i+1)%n)*2;idx.push(a,b,a+1,a+1,b,b+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.6,side:T.DoubleSide}));mesh.receiveShadow=true;return mesh};
@@ -268,11 +264,12 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
  const icoG=new T.IcosahedronGeometry(1,1),coneG=new T.ConeGeometry(1,1,9),trunkG=new T.CylinderGeometry(.6,1,1,7),ballG=new T.SphereGeometry(1,10,8),rockG=new T.IcosahedronGeometry(1,1),rockM=new T.MeshStandardMaterial({color:0x8a7f72,roughness:.95,flatShading:true});
  const M4=(x,y,z,sx,sy,sz,ry=0)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(0,ry,0)),new T.Vector3(sx,sy,sz));
  const trunkC=[rgb(0x4a2e16),rgb(0x7a5230)];
- function makeTree(h,pal){const list=[];const dark=rgb(pal[0]),light=rgb(pal[1]);
+ const icoG0=new T.IcosahedronGeometry(1,0);
+ function makeTree(h,pal,low){const list=[];const dark=rgb(pal[0]),light=rgb(pal[1]);const IG=low?icoG0:icoG;
   list.push({g:trunkG,m:M4(0,h*.28,0,.26,h*.56,.26),c:v=>mixc(trunkC[0],trunkC[1],Math.min(1,v.y/h))});
   const pine=Math.random()<.35;
   if(pine){const n=3;for(let q=0;q<n;q++){const r=1.9-q*.45,y=h*.45+q*h*.28,hh=h*.55-q*h*.1;list.push({g:coneG,m:M4(0,y,0,r,hh,r,Math.random()),c:v=>mixc(dark,light,Math.min(1,(v.y-h*.3)/(h*1.1)))})}}
-  else{const n=5+Math.floor(Math.random()*4);const top=h*.5+1.6;for(let q=0;q<n;q++){const r=1.1+Math.random()*1.1;const a=Math.random()*Math.PI*2,rr=q?.6+Math.random()*1.1:0;const y=top+(q?Math.random()*1.4-.5:.9);list.push({g:icoG,m:M4(Math.cos(a)*rr,y,Math.sin(a)*rr,r*1.15,r*.95,r*1.15,Math.random()*3),c:v=>mixc(dark,light,Math.min(1,Math.max(0,(v.y-h*.45)/(h*.6+2.5))))})}}
+  else{const n=low?3:5+Math.floor(Math.random()*4);const top=h*.5+1.6;for(let q=0;q<n;q++){const r=(low?1.5:1.1)+Math.random()*1.1;const a=Math.random()*Math.PI*2,rr=q?.6+Math.random()*1.1:0;const y=top+(q?Math.random()*1.4-.5:.9);list.push({g:IG,m:M4(Math.cos(a)*rr,y,Math.sin(a)*rr,r*1.15,r*.95,r*1.15,Math.random()*3),c:v=>mixc(dark,light,Math.min(1,Math.max(0,(v.y-h*.45)/(h*.6+2.5))))})}}
   const geo=mergeGeos(T,list);{const P=geo.attributes.position,U=[];for(let i=0;i<P.count;i++)U.push((P.getX(i)+P.getZ(i))*.25,P.getY(i)*.25);geo.setAttribute('uv',new T.Float32BufferAttribute(U,2))}const m=new T.Mesh(geo,vcM);m.castShadow=true;m.receiveShadow=true;return m}
  function makeRock(sx,sy,sz){const seed=Math.random()*100;const base=rgb(0x9a8e80),base2=rgb(0xd8c8b0),moss=rgb(0x6aa040);
   const g=(icoG.index?icoG.toNonIndexed():icoG).clone();const P=g.attributes.position;const v=new T.Vector3();for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);const d=1+(rNoise.fbm(v.x*1.7+seed,v.y*1.7+v.z*1.3)-.5)*.5;P.setXYZ(i,v.x*d*sx,v.y*d*sy,v.z*d*sz)}g.computeVertexNormals();
@@ -280,12 +277,15 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   {const U=[];for(let i=0;i<P.count;i++)U.push(P.getX(i)*.12+P.getY(i)*.05,P.getZ(i)*.12+P.getY(i)*.1);g.setAttribute('uv',new T.Float32BufferAttribute(U,2))}const m=new T.Mesh(g,rockTM);m.castShadow=true;m.receiveShadow=true;return m}
  const nearSC=(x,z)=>SS.some(s=>(s.p.x-x)**2+(s.p.z-z)**2<64);
  const nearMain=(x,z,d)=>MS.some((s,i)=>i%3===0&&(s.p.x-x)**2+(s.p.z-z)**2<d*d);
+ // Baum-Varianten als Instanzen mit zwei LOD-Stufen (nah: volle Krone, fern: reduzierte Krone); ein Draw-Call je Variante und Stufe
+ const treeInst=[];for(let v=0;v<8;v++){const pal=PAL[v%PAL.length],h=3.2+(v%4)*.9;const lod0=makeTree(h,pal),lod1=makeTree(h,pal,true);treeInst.push(RInstancer(T,scene,[[{geo:lod0.geometry,mat:vcM}],[{geo:lod1.geometry,mat:vcM}]],[80,230],600,2.6))}
+ const placeTree=(x,y,z,scale,rot)=>{const inst=treeInst[Math.floor(Math.random()*treeInst.length)];const m=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(0,rot,0)),new T.Vector3(scale,scale*(.9+Math.random()*.25),scale));inst.add(m)};
  for(let i=0;i<MS.length;i+=3){const s=MS[i];for(const side of[1,-1]){if(Math.random()>.6*Q0.dens)continue;const off=side*(ROADW/2+4.5+Math.random()*22);const p=s.p.clone().addScaledVector(s.n,off);if(nearSC(p.x,p.z)||nearMain(p.x,p.z,ROADW/2+3)||(Math.abs(p.x-WF.x)<14&&Math.abs(p.z-WF.z)<14))continue;
-   const h=3+Math.random()*4;const t=makeTree(h,PAL[Math.floor(Math.random()*PAL.length)]);t.position.set(p.x,terrH(p.x,p.z)-.1,p.z);t.rotation.y=Math.random()*6;scene.add(t)}}
+   placeTree(p.x,terrH(p.x,p.z)-.1,p.z,.9+Math.random()*.5,Math.random()*6)}}
  for(let i=0;i<MS.length;i+=8){const s=MS[i];const side=Math.random()<.5?1:-1;const p=s.p.clone().addScaledVector(s.n,side*(ROADW/2+8+Math.random()*24));if(nearSC(p.x,p.z)||nearMain(p.x,p.z,ROADW/2+4))continue;const r=makeRock(1.5+Math.random()*3,1+Math.random()*2.2,1.5+Math.random()*3);r.position.set(p.x,terrH(p.x,p.z)-.3,p.z);r.rotation.y=Math.random()*6;scene.add(r)}
  // Canyonwände außen: große Felsen auf den Hügeln, dahinter blaue Bergkulisse
  for(let a=0;a<Math.PI*2;a+=.12){const rr=175+Math.random()*35;const x=Math.cos(a)*rr+4,z=Math.sin(a)*rr-50;const r=makeRock(16+Math.random()*18,14+Math.random()*26,16+Math.random()*18);r.position.set(x,terrH(x,z)-4,z);r.rotation.y=Math.random()*6;scene.add(r);
-  for(let q=0;q<3;q++){const rr2=rr-20-Math.random()*25;const tx=Math.cos(a+Math.random()*.12-.06)*rr2+4,tz=Math.sin(a+Math.random()*.12-.06)*rr2-50;const t=makeTree(7+Math.random()*6,PAL[Math.floor(Math.random()*PAL.length)]);t.scale.setScalar(1.6);t.position.set(tx,terrH(tx,tz)-.2,tz);scene.add(t)}}
+  for(let q=0;q<3;q++){const rr2=rr-20-Math.random()*25;const tx=Math.cos(a+Math.random()*.12-.06)*rr2+4,tz=Math.sin(a+Math.random()*.12-.06)*rr2-50;placeTree(tx,terrH(tx,tz)-.2,tz,2.4+Math.random()*1.2,Math.random()*6)}}
  for(let a=0;a<Math.PI*2;a+=.15){const rr=270+Math.random()*50;const x=Math.cos(a)*rr+4,z=Math.sin(a)*rr-50;const r=new T.Mesh(rockG,new T.MeshStandardMaterial({color:0xa09aae,roughness:1,flatShading:true}));r.scale.set(36+Math.random()*36,50+Math.random()*70,36+Math.random()*36);r.position.set(x,10,z);r.rotation.y=Math.random()*6;scene.add(r)}
  // Wasserfall (außen bei u≈0,62): Felswand, fallendes Wasser mit laufender Textur, Becken, Gischt
  {const s=MS[434];const dir=s.n.clone();const base=WF.clone();const rockA=makeRock(9,16,7),rockB=makeRock(7,12,6),rockC=makeRock(8,9,7);rockA.position.copy(base).addScaledVector(dir,9).add(new T.Vector3(0,2,0));rockB.position.copy(base).addScaledVector(dir,9).addScaledVector(s.tg,8).add(new T.Vector3(0,0,0));rockC.position.copy(base).addScaledVector(dir,9).addScaledVector(s.tg,-8);scene.add(rockA,rockB,rockC);
@@ -303,9 +303,9 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   g.add(crowd);g.position.copy(base);g.lookAt(base.clone().add(dir));scene.add(g);
   anims.push(now=>{crowd.position.y=Math.sin(now/180)*.08;return true})}
  // Büsche und Blumen direkt am Straßenrand
- const bushes=[];const bushM=[0x3f8a2e,0x58a83a,0x2f7a2a].map(c=>new T.MeshStandardMaterial({color:c,roughness:.95,flatShading:true}));const flowM=[0xff6a6a,0xffd23a,0xffffff,0xff9ad0].map(c=>new T.MeshBasicMaterial({color:c}));
+ const bushes=[];const bushM=[0x3f8a2e,0x58a83a,0x2f7a2a].map(c=>new T.MeshStandardMaterial({color:c,roughness:.95,flatShading:true}));const bushInst=bushM.map(m=>RInstancer(T,scene,[[{geo:icoG,mat:m}]],[160],400,2.4));const flowM=[0xff6a6a,0xffd23a,0xffffff,0xff9ad0].map(c=>new T.MeshBasicMaterial({color:c}));
  for(let i=0;i<MS.length;i+=5){const s=MS[i];for(const side of[1,-1]){if(Math.random()<.55)continue;if(side<0&&i>SC_I0-16&&i<SC_I0+16)continue;if(side<0&&i>SC_I1-16&&i<SC_I1+16)continue;const p=s.p.clone().addScaledVector(s.n,side*(ROADW/2+1+Math.random()*1.1));
-   if(Math.random()<.6){const b=new T.Mesh(ballG,bushM[Math.floor(Math.random()*3)]);const r=.5+Math.random()*.7;b.scale.set(r*1.3,r,r*1.3);b.position.set(p.x,r*.6,p.z);b.castShadow=true;scene.add(b);bushes.push(b)}
+   if(Math.random()<.6){const r=.5+Math.random()*.7;const m=new T.Matrix4().compose(new T.Vector3(p.x,r*.6,p.z),new T.Quaternion().setFromEuler(new T.Euler(0,Math.random()*6,0)),new T.Vector3(r*1.3,r,r*1.3));bushInst[Math.floor(Math.random()*3)].add(m);bushes.push({position:new T.Vector3(p.x,r*.6,p.z),r})}
    else for(let q=0;q<3;q++){const f=new T.Mesh(new T.SphereGeometry(.12,6,5),flowM[Math.floor(Math.random()*4)]);f.position.set(p.x+Math.random()-.5,.35,p.z+Math.random()-.5);scene.add(f);const st=new T.Mesh(new T.CylinderGeometry(.02,.02,.35,4),bushM[1]);st.position.set(f.position.x,.17,f.position.z);scene.add(st)}}}
  // Pilze am Rand
  for(let i=0;i<MS.length;i+=19){const s=MS[i];const p=s.p.clone().addScaledVector(s.n,(Math.random()<.5?1:-1)*(ROADW/2+2.6+Math.random()*2.5));const big=Math.random()<.4;billboard(big?'mush1.png':'mush2.png',big?1.3:1.2,big?1.4:1.0,p.x,big?.7:.5,p.z)}
@@ -351,8 +351,13 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   if(k.sh){k.sh.parent&&k.sh.parent.remove(k.sh);k.m.add(k.sh);const ss=k.m.userData.sockets&&k.m.userData.sockets.ShieldSocket;k.sh.position.set(0,ss?.9:.9,0)}
   if(k.wave){k.wave.parent&&k.wave.parent.remove(k.wave);k.m.add(k.wave)}};
  const swapModel=(k,model)=>{const old=k.m;model.position.copy(old.position);model.rotation.copy(old.rotation);scene.remove(old);scene.add(model);k.m=model;attachFx(k)};
+ // Fahrer-Charakter: eigenes geriggtes GLB (Manifest: characters.<id>) am DriverSeat, sonst der Driver-Knoten des Karts mit Ersatz-Clips
+ const attachCharacter=async k=>{const ud=k.m.userData;const ce=RAssets.entry('characters');const file=ce&&ce[k.ch.id];
+  if(file){try{const a=await RAssets.gltf(file);if(!alive)return;const root=a.scene.clone(true);const skinned=[];root.traverse(o=>{if(o.isSkinnedMesh)skinned.push(o)});if(skinned.length){/* SkeletonUtils fehlt im UMD-Build: geriggte Modelle werden nicht geklont, sondern direkt genutzt */root.copy(a.scene,true)}
+   RAssets.prepareMaterials(root);if(ud.driver)ud.driver.visible=false;const anchor=ud.seat||ud.root;anchor.add(root);k.char=RCharacter(T,root,a.animations);k.charRoot=root;return}catch(e){console.warn('Charakter-GLB fehlt/fehlerhaft, nutze Kart-Fahrer:',e)}}
+  if(ud.driver){k.char=RCharacter(T,ud.driver,ud.animations);k.charRoot=ud.driver}};
  const mkKart=(ch,isMe,grid)=>{const m=buildKart(T,ch,isMe);scene.add(m);
-  loadKartGLB(KART_GLB[ch.id]||'blitz').then(src=>{if(!alive)return;swapModel(k,prepareKart(T,src,{...ch,recolor:KART_RECOLOR[ch.id]}))}).catch(e=>{console.warn('Kart-GLB konnte nicht geladen werden, Platzhalter bleibt:',e);glbFailed=true});const s=MS[(MS.length-3-grid*4)%MS.length];const off=(grid%2?1:-1)*2.6;const p=s.p.clone().addScaledVector(s.n,off);
+  loadKartGLB(KART_GLB[ch.id]||'blitz').then(asset=>{if(!alive)return;swapModel(k,prepareKart(T,asset,{...ch,recolor:KART_RECOLOR[ch.id]}));return attachCharacter(k)}).catch(e=>{console.warn('Kart-GLB konnte nicht geladen werden, Platzhalter bleibt:',e);glbFailed=true});const s=MS[(MS.length-3-grid*4)%MS.length];const off=(grid%2?1:-1)*2.6;const p=s.p.clone().addScaledVector(s.n,off);
   const k={ch,me:isMe,m,x:p.x,z:p.z,y:0,vy:0,h:Math.atan2(s.tg.x,s.tg.z),v:0,steer:0,si:MS.length-3-grid*4,ss:0,track:'main',u:s.u,prog:0,lap:1,half:false,fin:0,pts:0,earned:0,
    cd:[0,0,0],ult:0,ultT:0,boost:0,shield:0,armor:0,spin:0,stun:0,dash:0,smoke:0,air:0,spinAcc:0,hitT:0,sc:{in:false,s:0},slot:0,unlocked:[false,false,false],bot:!isMe,botT:Math.random()*2,lane:off,wantSC:false,name:ch.name};
   m.position.set(k.x,0,k.z);m.rotation.y=k.h;return k};let glbFailed=false;
@@ -361,6 +366,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
  const shieldG=new T.SphereGeometry(1.9,20,14);karts.forEach(k=>{k.sh=new T.Mesh(shieldG,new T.MeshBasicMaterial({color:0x3aa0ff,transparent:true,opacity:.28,depthWrite:false}));k.sh.position.y=.9;k.sh.visible=false;k.m.add(k.sh);k.sh.renderOrder=5;
   k.wave=new T.Mesh(new T.ConeGeometry(2.6,7,18,1,true),new T.MeshBasicMaterial({color:0x66c4ff,transparent:true,opacity:.35,side:T.DoubleSide,depthWrite:false}));k.wave.rotation.x=Math.PI/2;k.wave.position.set(0,.8,-2.5);k.wave.visible=false;k.m.add(k.wave)});
 
+ const skid=RSkidMarks(T,scene,1800);karts.forEach(k=>{k.blob=RBlobShadow(T,scene,3.2)});
  /* -- Projektile, Fallen, Partikel -- */
  const rockets=[],traps=[],parts=[],rings=[];
  const rocketG=new T.ConeGeometry(.25,1.1,10),rocketM=new T.MeshStandardMaterial({color:0xeeeeee,roughness:.3});const rNose=new T.MeshStandardMaterial({color:0xff5a3a,emissive:0xff2a1a,emissiveIntensity:1});
@@ -399,7 +405,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   if(u==='platztausch'){const lead=[...karts].filter(x=>!x.fin).sort((a,b)=>b.prog-a.prog)[0];if(lead&&lead!==k){const sw=['x','z','h','si','ss','track','u','lap','half','v','y','vy'];const tmp={};sw.forEach(p=>{tmp[p]=k[p]});sw.forEach(p=>{k[p]=lead[p]});sw.forEach(p=>{lead[p]=tmp[p]});k.m.position.set(k.x,k.y,k.z);lead.m.position.set(lead.x,lead.y,lead.z);ringFx(k.x,k.z,0xff5fa0);ringFx(lead.x,lead.z,0x9b6bff);if(k.me)banner('Platztausch!');else if(lead===player)flash(`${k.name} tauscht mit dir!`)}}
   return true};
  const hit=(o,by,spin,dir)=>{if(o.shield>0||o.armor>0||o.ultT>0&&o.ch.ult.id==='ueberschall'){puff(o.x,1,o.z,0x66c4ff,6,4,.4);if(o.shield>0&&!(o.ultT>0))o.shield=0;return}
-  o.spin=Math.max(o.spin,spin);o.v*=.35;o.hitT=.5;if(dir){o.x+=dir.x*1.2;o.z+=dir.z*1.2}puff(o.x,.8,o.z,0xffa030,14,7,.7,1.2);puff(o.x,.8,o.z,0x333333,8,3,1.1,1.4);
+  o.spin=Math.max(o.spin,spin);o.v*=.35;o.hitT=.5;if(o.char)o.char.play('hit');if(dir){o.x+=dir.x*1.2;o.z+=dir.z*1.2}puff(o.x,.8,o.z,0xffa030,14,7,.7,1.2);puff(o.x,.8,o.z,0x333333,8,3,1.1,1.4);
   if(by&&by!==o){addPts(by,25,by.me?'+25 Treffer':null)}if(o.me){H('hko').style.opacity=1;setTimeout(()=>H('hko').style.opacity=0,500)}};
 
  /* -- Punkte / HUD -- */
@@ -420,7 +426,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
 
  /* -- Eingaben -- */
  const keys={};let mouse={x:innerWidth/2,y:innerHeight/2},mouseTarget=null;
- const onKey=e=>{if(tok!==gameToken)return;const k=e.key.toLowerCase();if(e.type==='keydown'){if(['1','2','3'].includes(k)){player.slot=+k-1;return}if(k==='4'){useUlt(player);return}if(k===' '&&player.y<.05&&state==='race'){player.vy=4.2;player.air=0;player.spinAcc=0}}
+ const onKey=e=>{if(tok!==gameToken)return;const k=e.key.toLowerCase();if(e.type==='keydown'){if(['1','2','3'].includes(k)){player.slot=+k-1;return}if(k==='4'){useUlt(player);return}if(k===' '&&player.y<.05&&state==='race'&&!e.repeat){player.vy=4.2;player.air=0;player.spinAcc=0;player.hop=.25}}
   if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)){keys[k]=e.type==='keydown';e.preventDefault()}};
  addEventListener('keydown',onKey);addEventListener('keyup',onKey);
  const onMove=e=>{mouse={x:e.clientX,y:e.clientY};const c=H('hcross');if(c){c.style.display='block';c.style.left=e.clientX+'px';c.style.top=e.clientY+'px'}};
@@ -478,11 +484,19 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   if(onGround)maxV*=surf;
   const dragC=.012;k.v+=acc*dt;k.v-=k.v*Math.abs(k.v)*dragC*dt*(k.v>maxV?6:1);if(thr===0&&brk===0)k.v-=Math.sign(k.v)*Math.min(Math.abs(k.v),3*dt);k.v=Math.max(-9,Math.min(k.v,Math.max(maxV,k.v-40*dt)));
   const steerF=Math.min(1,Math.abs(k.v)/9)*(1-.3*Math.min(1,Math.abs(k.v)/max))*grip;
+  // Drift: Leertaste halten, lenken, Tempo > 12 → Kart stellt sich quer, Spuren + Rauch, nach 1,2 s / 2,4 s Funken; Loslassen = Mini-Turbo (0,5 s / 0,9 s)
+  if(k.me&&onGround){const want=keys[' ']&&Math.abs(st)>.2&&Math.abs(k.v)>(k.drift?6:12)&&k.spin<=0&&k.stun<=0&&(k.hop||0)<=0;if(want){if(!k.drift){k.drift=.001;k.driftDir=Math.sign(st)}k.drift+=dt;st=k.driftDir*Math.max(.55,Math.abs(st));if(k.drift>2.4&&Math.random()<.5)puff(k.x-Math.sin(k.h)*1.2,.25,k.z-Math.cos(k.h)*1.2,0xff9a30,1,2.2,.3,.22);else if(k.drift>1.2&&Math.random()<.5)puff(k.x-Math.sin(k.h)*1.2,.25,k.z-Math.cos(k.h)*1.2,0x66c4ff,1,2.2,.3,.22)}
+   else if(k.drift){const lvl=k.drift>2.4?2:k.drift>1.2?1:0;if(lvl){k.boost=Math.max(k.boost,lvl===2?.9:.5);if(k.me)flash(lvl===2?'Turbo!':'Mini-Turbo');if(k.char)k.char.play('boost')}k.drift=0}}
+  if(k.hop>0)k.hop-=dt;
   if(onGround){k.h+=st*2.3*steerF*dt*Math.sign(k.v||1);k.steer+=(st-k.steer)*Math.min(1,dt*8)}else{k.spinAcc+=st*4.5*dt;k.h+=st*4.5*dt;k.air+=dt}
   if(k.spin>0){k.h+=dt*9;k.spin-=dt}
   k.x+=Math.sin(k.h)*k.v*dt;k.z+=Math.cos(k.h)*k.v*dt;
   // Sprung / Schwerkraft
-  if(!onGround||k.vy>0){k.vy-=22*dt;k.y+=k.vy*dt;if(k.y<=0){k.y=0;if(k.air>.5){puff(k.x,.3,k.z,0xd9c39a,6,3,.5);if(Math.abs(k.spinAcc)>4.2)addPts(k,20,k.me?'+20 Stunt':null);else if(k.air>.9&&k.me)flash('Sprung!')}k.vy=0;k.air=0;k.spinAcc=0}}
+  if(!onGround||k.vy>0){if(k.vy>3&&!k._jumpAnim){k._jumpAnim=true;if(k.char)k.char.play('jump')}k.vy-=22*dt;k.y+=k.vy*dt;if(k.y<=0){k.y=0;k._jumpAnim=false;if(k.air>.3&&k.char)k.char.play('land');if(k.me&&k.air>.5)camBob=.35;if(k.air>.5){puff(k.x,.3,k.z,0xd9c39a,6,3,.5);if(Math.abs(k.spinAcc)>4.2)addPts(k,20,k.me?'+20 Stunt':null);else if(k.air>.9&&k.me)flash('Sprung!')}k.vy=0;k.air=0;k.spinAcc=0}}
+  { const skidOn=onGround&&Math.abs(k.v)>6&&(k.drift>0||(brk&&k.v>10)||k.spin>0);const sx=Math.cos(k.h),sz=-Math.sin(k.h);
+    if(skidOn){const bx=k.x-Math.sin(k.h)*1.0,bz=k.z-Math.cos(k.h)*1.0;skid.add(k.name+'L',bx+sx*.8,bz+sz*.8,.28,k.drift>0?.9:.6);skid.add(k.name+'R',bx-sx*.8,bz-sz*.8,.28,k.drift>0?.9:.6)}else{skid.lift(k.name+'L');skid.lift(k.name+'R')}}
+  // Charakter-Animation: Grundzustand, Lenken, Ereignisse
+  if(k.char){k.char.setBase(Math.abs(k.v)>2?'drive':'idle');k.char.steer(k.drift?k.driftDir*1.2:k.steer);if(k.boost>0&&!k._boostAnim){k._boostAnim=true;k.char.play('boost')}if(k.boost<=0)k._boostAnim=false}
   // Timer
   for(let i=0;i<3;i++)if(k.cd[i]>0)k.cd[i]-=dt;['boost','shield','armor','stun','dash','hitT','smoke'].forEach(p=>{if(k[p]>0)k[p]-=dt});if(k.ultT>0){k.ultT-=dt;if(k.ultT<=0)k.wave.visible=false}
   if(k.bot&&state==='race')k.ult=Math.min(1,k.ult+dt*.012*DIFF.ab);
@@ -495,7 +509,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   if(!k.fin)coins.forEach(c=>{if(!c.on)return;if((c.x-k.x)**2+(c.z-k.z)**2<2.6&&Math.abs((c.y||1)-k.y-1)<2.2){c.on=false;c.t=9;c.m.visible=false;addPts(k,10,null);if(k.me){puff(c.x,c.y||1,c.z,0xffd23a,3,2.5,.4,.3)}}});
   if(!k.fin)crates.forEach(c=>{if(!c.on)return;if((c.x-k.x)**2+(c.z-k.z)**2<3.2&&k.y<1.5){c.on=false;c.t=12;c.m.visible=false;const bonus=Math.random()<.4;addPts(k,40,k.me?(bonus?'+40 Kiste · Boost!':'+40 Kiste'):null);if(bonus)k.boost=Math.max(k.boost,1.6);puff(c.x,1,c.z,0xb55cff,14,6,.7,.8);ringFx(c.x,c.z,0xb55cff)}});
   // Modell
-  const m=k.m;m.position.set(k.x,k.y,k.z);m.rotation.set(0,k.h,0);m.rotation.z=-k.steer*.08*Math.min(1,k.v/10);m.rotation.x=k.vy*.03;
+  const m=k.m;m.position.set(k.x,k.y,k.z);k.driftVis=(k.driftVis||0)+(((k.drift>0?k.driftDir*.42:0))-(k.driftVis||0))*Math.min(1,dt*6);m.rotation.set(0,k.h+k.driftVis,0);m.rotation.z=-k.steer*.08*Math.min(1,k.v/10)-k.driftVis*.12;m.rotation.x=k.vy*.03;
   const ud=m.userData;const rollDir=ud.glb?-1:1;ud.wheels.forEach((w,i)=>{w.roll.rotation.x+=rollDir*k.v*dt/.4;if(i<2)w.steer.rotation.y=k.steer*.4});
   const fl=k.boost>0?1.9:thr?1:.35;ud.flames.forEach(f=>{f.scale.set(1,fl*(1+Math.sin(performance.now()/30)*.15),1);f.material.color.set(k.boost>0?0x66c4ff:0xffa030)});
   if(ud.scarf){ud.scarf.rotation.x=-.3+Math.sin(performance.now()/90)*.25*Math.min(1,k.v/10);ud.scarf2.rotation.x=-.5+Math.sin(performance.now()/90+1)*.4*Math.min(1,k.v/10)}
@@ -518,14 +532,17 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
    else{a.x-=nx*o*wa;a.z-=nz*o*wa;b.x+=nx*o*wb;b.z+=nz*o*wb;const rel=(a.v-b.v)*.3;a.v-=rel;b.v+=rel}if(a.dash>0&&b.spin<=0)hit(b,a,1.2,new T.Vector3(nx,0,nz));if(b.dash>0&&a.spin<=0)hit(a,b,1.2,new T.Vector3(-nx,0,-nz))}}}
  /* -- Kamera -- */
  const camPos=new T.Vector3(),camLook=new T.Vector3();let camInit=false;
- function camera(dt){const k=player;const fwd=new T.Vector3(Math.sin(k.h),0,Math.cos(k.h));const spd=Math.min(1,Math.abs(k.v)/27);
-  const tgt=new T.Vector3(k.x,0,k.z).addScaledVector(fwd,-(4.4+spd*1.1)).add(new T.Vector3(0,1.85+k.y*.6,0));const lk=new T.Vector3(k.x,.95+k.y*.8,k.z).addScaledVector(fwd,7);
+ let camBob=0;const CAMFX=store.get('r_camfx',1); // 0 = ruhige Kamera, 1 = volle Effekte
+ function camera(dt){const k=player;const fwd=new T.Vector3(Math.sin(k.h),0,Math.cos(k.h));const right=new T.Vector3(fwd.z,0,-fwd.x);const spd=Math.min(1,Math.abs(k.v)/27);
+  const look=(k.drift?k.driftDir*.9:k.steer*.6)*spd*CAMFX; // vorausschauend in Kurven
+  const tgt=new T.Vector3(k.x,0,k.z).addScaledVector(fwd,-(4.4+spd*1.1)).addScaledVector(right,-look*.6).add(new T.Vector3(0,1.85+k.y*.6,0));const lk=new T.Vector3(k.x,.95+k.y*.8,k.z).addScaledVector(fwd,7).addScaledVector(right,look*2.2);
+  if(camBob>0)camBob-=dt;
   if(!camInit){camPos.copy(tgt);camLook.copy(lk);camInit=true}const f=1-Math.pow(.001,dt);camPos.lerp(tgt,f*(k.spin>0?.4:1));camLook.lerp(lk,f);
-  cam.position.copy(camPos);bushes.forEach(b=>{b.visible=b.position.distanceToSquared(camPos)>7});bills.forEach(b=>{b.rotation.y=Math.atan2(camPos.x-b.position.x,camPos.z-b.position.z)});karts.forEach(o=>{if(!o.me)o.m.visible=o.m.position.distanceToSquared(camPos)>5.5});if(shake>0){shake-=dt;cam.position.x+=(Math.random()-.5)*shake*.6;cam.position.y+=(Math.random()-.5)*shake*.4}cam.lookAt(camLook);
-  const fov=63+spd*9+(k.boost>0?8:0);cam.fov+=(fov-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix();
+  cam.position.copy(camPos);bills.forEach(b=>{b.rotation.y=Math.atan2(camPos.x-b.position.x,camPos.z-b.position.z)});karts.forEach(o=>{if(!o.me)o.m.visible=o.m.position.distanceToSquared(camPos)>5.5});if(shake>0){shake-=dt;cam.position.x+=(Math.random()-.5)*shake*.6*CAMFX;cam.position.y+=(Math.random()-.5)*shake*.4*CAMFX}if(camBob>0)cam.position.y-=Math.sin(camBob/.35*Math.PI)*.35*CAMFX;cam.lookAt(camLook);cam.rotation.z+=(k.driftVis||0)*.12*CAMFX;
+  const fov=63+spd*9*CAMFX+(k.boost>0?8*CAMFX:0);cam.fov+=(fov-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix();
   sun.position.set(k.x+SUN.x*95,SUN.y*95,k.z+SUN.z*95);sun.target.position.set(k.x,0,k.z);sky.position.set(k.x,0,k.z)}
  /* -- Ablauf -- */
- function finishRace(){if(finished)return;finished=true;state='done';const p=player;const pl=rank(p);banner(pl===1?'Sieg!':pl===2?'2. Platz!':pl===3?'3. Platz!':'Ziel!',true);
+ function finishRace(){if(finished)return;finished=true;state='done';const p=player;const pl=rank(p);if(p.char)p.char.play(pl===1?'win':'lose');banner(pl===1?'Sieg!':pl===2?'2. Platz!':pl===3?'3. Platz!':'Ziel!',true);
   const bonus=[300,200,120,60,30][pl-1]||0;p.pts+=bonus;
   setTimeout(()=>{if(tok!==gameToken)return;const order=[...karts].sort((a,b)=>b.prog-a.prog);
    modal(`<h2>${pl===1?'Gewonnen!':'Platz '+pl+' von 5'}</h2><p>Zeit: ${H('htime').textContent} · ${p.pts} Punkte (inkl. ${bonus} Platz-Bonus)</p><div class="rend">${order.map((k,i)=>`<div class="${k.me?'me':''}" style="--c:${k.ch.ui}"><b>${i+1}.</b><i></i>${k.me?'Du ('+k.ch.name+')':k.name}<span>${k.pts} P</span></div>`).join('')}</div><div class="row"><button class="btn ghost" style="color:var(--ink)" id="ev">Weiter zuschauen</button><button class="btn paper" id="el">Fahrer wechseln</button><button class="btn" id="ea">Nochmal</button></div>`,
@@ -533,7 +550,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
  function sim(dt){
   if(state==='count'){countT-=dt;const c=H('hcnt');const n=Math.ceil(countT);if(countT>0.4){c.textContent=n>3?'':n;c.className='cnt'}else{c.textContent='LOS!';c.className='cnt go';if(countT<=0){state='race';c.textContent='';raceT=0}}}
   if(state==='race'||state==='done'){raceT+=dt;karts.forEach(k=>stepKart(k,dt));collide();stepRockets(dt)}
-  const nowA=performance.now();anims.forEach(f=>f(nowA));stepFx(dt);aim();camera(dt);hudT+=dt;if(hudT>.1){hudT=0;hud()}}
+  const nowA=performance.now();anims.forEach(f=>f(nowA));stepFx(dt);aim();camera(dt);treeInst.forEach(i=>i.update(cam,nowA));bushInst.forEach(i=>i.update(cam,nowA));karts.forEach(k=>{if(k.char)k.char.update(dt);if(k.blob)k.blob.set(k.x,k.y,k.z,k.h)});hudT+=dt;if(hudT>.1){hudT=0;hud()}}
  const post=makePost(T,renderer,scene,cam);let usePost=Q0.post;const draw=()=>{if(usePost)post.render();else renderer.render(scene,cam)};
  // Grafikprofil live anwenden (Pixelverhältnis, Nachbearbeitung, Schatten); Vegetationsdichte erst beim nächsten Start
  function applyQ(level){const q=RQUAL[level];if(!q)return;qLevel=level;renderer.setPixelRatio(Math.min(q.pr,devicePixelRatio||1));renderer.setSize(innerWidth,innerHeight,false);post.resize();usePost=q.post;
@@ -546,7 +563,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
    if(qSel==='auto'&&state==='race'){autoT++;const ix=RQ_ORDER.indexOf(qLevel);if(fpsNow<45&&ix>0&&autoT>=2){applyQ(RQ_ORDER[ix-1]);autoT=0;toast('Grafik automatisch auf „'+qLevel+'“ gesetzt ('+fpsNow+' fps)')}else if(fpsNow>110&&ix<RQ_ORDER.length-1&&autoT>=6){applyQ(RQ_ORDER[ix+1]);autoT=0}}}}
  let last0=performance.now();
  const onResize=()=>{renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();post&&post.resize()};addEventListener('resize',onResize);
- const api={destroy(){if(!alive)return;alive=false;removeEventListener('keydown',onKey);removeEventListener('keyup',onKey);removeEventListener('pointermove',onMove);removeEventListener('resize',onResize);post&&post.dispose();renderer.dispose();el.remove();document.body.classList.remove('has3d');const i=SCENES.indexOf(api);i>=0&&SCENES.splice(i,1)}};SCENES.push(api);
- window.__rennen={karts,player,useAb,useUlt,applyQ,get fps(){return fpsNow},get qLevel(){return qLevel},traps,rockets,scene,cam,canvas:el,get glbFailed(){return glbFailed},get state(){return state},keys,addPts,MS,SS,sim,render(){hud();draw()},renderOnly(){draw()},step(sec){for(let i=0;i<sec*60;i++)sim(1/60);hud();draw()}};
+ const api={destroy(){if(!alive)return;alive=false;removeEventListener('keydown',onKey);removeEventListener('keyup',onKey);removeEventListener('pointermove',onMove);removeEventListener('resize',onResize);post&&post.dispose();skid.dispose();treeInst.forEach(i=>i.dispose());bushInst.forEach(i=>i.dispose());karts.forEach(k=>{k.char&&k.char.dispose();k.blob&&k.blob.dispose()});renderer.dispose();el.remove();document.body.classList.remove('has3d');const i=SCENES.indexOf(api);i>=0&&SCENES.splice(i,1)}};SCENES.push(api);
+ window.__rennen={karts,player,useAb,useUlt,skid,treeInst,bushInst,applyQ,get fps(){return fpsNow},get qLevel(){return qLevel},traps,rockets,scene,cam,canvas:el,get glbFailed(){return glbFailed},get state(){return state},keys,addPts,MS,SS,sim,render(){hud();draw()},renderOnly(){draw()},step(sec){for(let i=0;i<sec*60;i++)sim(1/60);hud();draw()}};
  addMsg(null,`Rennen gestartet: ${me.name} gegen ${botChars.map(c=>c.name).join(', ')}. 3 Runden – viel Glück!`,1);
  hud();loop();scrollTo(0,0)}

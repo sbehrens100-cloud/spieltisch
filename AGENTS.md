@@ -18,6 +18,7 @@ Gilt für ChatGPT, Claude und jede andere KI, die an diesem Repo arbeitet. Das G
 - Nur `src/` ändern, dann bauen, dann `index.html` mit committen. `index.html` nie von Hand bearbeiten.
 - Alle Teile laufen in einem gemeinsamen Script-Block (`{ … }`), der in `10-basis-lobby-raeume.js` beginnt und in `25-…-router.js` endet. Neue Dateien in `build.sh` dazwischen einhängen.
 - Jedes Spiel: eine Funktion `GAMEFN.<id>(root,{diff,bots},api)`. Spiellogik und DOM-Darstellung dort; 3D-Darstellung in `src/3x-3d-*.js`, aufgerufen nach jedem `render()`.
+- Neue Rallye-Assets (Fahrzeuge, Charaktere, Umgebung, Texturen, HDRI) nach `ASSET-SPEC.md` erstellen und in `assets/manifest.json` eintragen; Rendering-Code dafür liegt in `src/39-assets.js`, Spiellogik bleibt in `src/40-rennen.js`.
 - Rallye-Fahrzeuge sind GLB-Dateien in `assets/karts/` (Knotennamen siehe `assets/karts/README.md`). Neue Fahrzeuge: gleiche Knotennamen (Wheel_*, *Socket*, Driver) verwenden, dann genügt ein Eintrag in `KART_GLB`.
 - Ausnahme Rallye (`src/40-rennen.js`): eigenes Echtzeit-Rennspiel mit eigener Szene und eigenem HUD (`#rallye` → `rallye()` = Fahrerwahl → `startRennen()`). Änderungen dort immer mit dem Test-Haken `window.__rennen` headless prüfen (siehe PROJECT_STATE).
 - Spiellogik von Darstellung trennen (Multiplayer-Vorbereitung): Zustände serialisierbar halten, Spieler/Züge eindeutig zuordnen, keine Singleplayer-Abhängigkeiten in gemeinsam nutzbarer Logik. Keine Server- oder Datenbank-Architektur ohne ausdrücklichen Auftrag.
