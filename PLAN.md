@@ -1,0 +1,36 @@
+# Plan & Absprachen
+
+## Namen der Spiele
+
+| Original | Unser Name | Status |
+|---|---|---|
+| Kniffel | Dice Lounge | spielbar |
+| UNO / Mau-Mau | Color Clash | spielbar (Mau-Mau-Regeln) |
+| Mensch ärgere dich nicht | Race & Roll | spielbar |
+| Vier gewinnt | Connect Four Lines | spielbar – Name noch prüfen (siehe unten) |
+| Memory | Match Pairs | spielbar |
+| Schiffe versenken | Fleet Battle | spielbar |
+| Monopoly | Property Empire | geplant |
+| Scrabble | Word Masters | geplant |
+| Schach | Schach | spielbar |
+| Mühle | Mühle | spielbar |
+
+**Zu prüfen:** „Connect Four“ ist eine eingetragene Marke von Hasbro. „Connect Four Lines“ enthält sie wörtlich. Vorschlag für einen sichereren Namen: „Four Lines“ oder „Drop Four“.
+
+## Nächste Schritte
+- [ ] Namen final festlegen
+- [ ] Feedback zur Spielbarkeit sammeln (Design, Regeln, Bot-Stärke)
+- [ ] Property Empire (eigenes Spielbrett, eigene Straßennamen)
+- [ ] Word Masters (deutsche Wortliste nötig)
+- [ ] Echte Konten (Login) und Online-Räume mit Server (WebSocket)
+- [ ] Sprachchat / Webcam über WebRTC
+- [ ] Geld verdienen: dezente Werbung, Premium ohne Werbung, Kosmetik (Würfel- und Tisch-Designs)
+- [ ] Phase 2: Spieltisch Rallye (Kart-Rennen)
+
+## Ideen-Parkplatz
+- Weitere Klassiker: Dame, Backgammon, Rommé, Skat, Doppelkopf, Sternhalma, Stadt-Land-Fluss, Solitär
+
+## Wer macht was
+| Aufgabe | Wer |
+|---|---|
+| | |
