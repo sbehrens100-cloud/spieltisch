@@ -26,7 +26,7 @@ Stand: 2026-12-16, Branch `main`, Commit siehe `git log -1`.
 - Spielende-Dialog mit „Brett ansehen“, „Zur Lobby“, „Nochmal“.
 
 ## Spieltisch Rallye (Details)
-- Datei `src/40-rennen.js` (eigene Szene, nicht `Scene3D`), Styles `src/07-rennen.html`. Konzeptbilder (Higgsfield, 16.12.2026) in `konzept/rennen1-5.png` – das ist der Ziel-Look.
+- Datei `src/40-rennen.js` (eigene Szene, nicht `Scene3D`), Styles `src/07-rennen.html`. Konzeptbilder (Higgsfield, 16.12.2026) in `konzept/rennen1-5.png` – das ist der Ziel-Look. Daraus ausgeschnittene Assets liegen in `assets/r/` (Sprites via rembg freigestellt, Texturen gespiegelt gekachelt, HUD-Icons, Portraits, `select.jpg` = Fahrerwahl).
 - Steuerung: W/A/S/D fahren, Leertaste hüpfen (in der Luft A/D = Stunt-Drehung), 1/2/3 Attacke wählen, linke Maustaste feuert (Maus zielt bei Raketen, Fadenkreuz rastet ein), 4 / Rechtsklick / Klick auf den Ring = Ulti.
 - Punkte: Münze 10, Kiste 40 (40 % Chance auf Boost), Stunt 20, Abkürzung 50, Treffer 25, Platz-Bonus im Ziel 300/200/120/60/30. Attacken 1/2/3 ab 100/250/450 verdienten Punkten; Ulti kostet 600 Punkte (werden abgezogen).
 - Fahrer (spielbar): Blitz (Boost, Ölspur, Schild · Ulti Überschall), Brecher (Rammstoß, Minen, Panzerung · Ulti Erdbeben = alle anderen 3 s gelähmt), Trickser (Rakete, Rauch, Sprung · Ulti Platztausch mit dem Führenden). Bots zusätzlich Rosa und Kobalt.

@@ -3,6 +3,11 @@
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
 ## 2026-12-16 (Nacht) · Claude
+- style: Rallye-Look aus den Konzeptbildern: Fahrerwahl ist jetzt Konzeptbild 4 mit Klickflächen; Münzen, Kisten, Pilze, Kristalle als freigestellte Sprites aus den Bildern (rembg); Schild, Rampe, Wasser, Wasserfall, Flaggen mit Original-Ausschnitten; Fels-/Blattdetail als Texturen; HUD mit Original-Attacken-Icons und Fahrer-Portraits; Spieler fährt das rote Hero-Kart
+- style: aus dem Beispielvideo übernommen: tiefere, nähere Verfolgerkamera, Tacho-Anzeige (km/h-Bogen), Speedlines bei Boost, weicher Reifenrauch und Funken als Sprites, rot-weiße Chevron-Banden an engen Kurven
+- fix: Bots fuhren nicht weiter, sobald der Spieler im Ziel war (alle standen); Karts im Ziel rollen jetzt langsam weiter, keine Punkte/Attacken mehr nach dem Ziel
+- fix: Abkürzungs-Einfahrt griff zu früh (Spieler wurde am inneren Rand „eingefangen“); zurück auf die Straße ist jetzt möglich
+- fix: Karts und Büsche direkt vor der Kamera werden ausgeblendet
 - style: Rallye-Grafik deutlich ausgebaut (ohne KI-Assets): eigene Nachbearbeitung (Bloom, ACES, Sättigung, Vignette), Gelände mit Hügeln und Canyonwänden (Vertex-Farben), Bäume/Felsen/Berge als verschmolzene Low-Poly-Geometrien mit Farbverläufen, Himmel mit Sonnenglühen, Kart neu (Clearcoat-Lack, Nase, Seitenkästen, Überrollbügel, Flügel, Felgen mit Speichen, Rücklichter), Fahrer mit Haaren/Augen/Helm/Brille/Schal, Wasserfall mit laufender Textur und Gischt, Tribüne mit Zuschauern, Seil-Durchhang am Zaun, feinere Asphalt-Textur, leuchtende Münzen/Kisten/Kristalle
 - chore: Repo öffentlich, GitHub Pages aktiv → https://sbehrens100-cloud.github.io/spieltisch/ (geprüft: Lobby und Rallye laufen, ca. 120 fps auf Sebis Rechner)
 - feat: **Spieltisch Rallye ist jetzt ein spielbares 3D-Kart-Rennen** (`src/40-rennen.js`, `src/07-rennen.html`): Fahrerwahl (Blitz/Brecher/Trickser mit 3D-Vorschau), Rundkurs mit Abkürzung + Rampe + Fluss, Verfolgerkamera, W/A/S/D, 4 Bots in 3 Stufen, 3 Runden, Münzen/Kisten/Stunts/Abkürzung als Punkte, 3 Attacken + Ulti pro Fahrer (1/2/3 + Maus, 4 = Ulti), Raketen mit Maus-Ziel, Öl/Minen/Rauch/Schild/Panzerung/Boost/Sprung, Ultis Überschall/Erdbeben/Platztausch, HUD (Position, Runde/Zeit, Punkte, Slots mit Cooldown, Ulti-Ring, Minimap, Rangliste), Ergebnis-Dialog
