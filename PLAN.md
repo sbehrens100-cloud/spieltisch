@@ -29,6 +29,11 @@
 - [ ] Geld verdienen: dezente Werbung, Premium ohne Werbung, Kosmetik (Würfel- und Tisch-Designs)
 - [ ] Phase 2: Spieltisch Rallye (Kart-Rennen)
 
+## Grafik-Assets (Higgsfield, GPT Image 2.6)
+Generiert am 16.12.2026, liegen nach dem Einbau in `assets/`:
+- tisch.png (Holztisch 16:9, Hintergrund für alle Spiele)
+- klemmbrett.png, becher.png, lampe.png, snacks.png (freigestellt)
+
 ## Ideen-Parkplatz
 - Weitere Klassiker: Dame, Backgammon, Rommé, Skat, Doppelkopf, Sternhalma, Stadt-Land-Fluss, Solitär
 
