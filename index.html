@@ -354,13 +354,13 @@ button{font:inherit;cursor:pointer}
 @media(max-width:600px){.tray3d{aspect-ratio:1/1}.tray3d .hz{left:12px;top:12px;bottom:12px}}
 .tray3d .hint{position:absolute;left:14%;right:0;bottom:22px;text-align:center;font-size:13px;color:rgba(255,255,255,.7);pointer-events:none}
 .d3{position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);--d:clamp(40px,7.4vw,66px);cursor:pointer;border:0;padding:0;background:none}
-.d3 .sh{position:absolute;inset:8% -2% -10% 8%;border-radius:30%;background:rgba(0,0,0,.55);filter:blur(5px);transform:translate(10%,14%)}
+.d3 .sh{position:absolute;inset:4%;border-radius:28%;background:rgba(0,0,0,.62);filter:blur(7px);transform:translate(14%,20%) scale(1.08)}
 .d3 .hp{position:absolute;inset:0;transform-style:preserve-3d}
 .d3 .hp.hop{animation:hop var(--t,1.3s) cubic-bezier(.3,.6,.4,1)}
 @keyframes hop{0%{transform:scale(.62)}22%{transform:scale(1.32)}46%{transform:scale(1)}62%{transform:scale(1.1)}78%{transform:scale(1)}88%{transform:scale(1.03)}100%{transform:scale(1)}}
 .cube{position:absolute;inset:0;transform-style:preserve-3d}
-.cube .f{position:absolute;inset:0;border-radius:20%;background:radial-gradient(circle at 30% 25%,#fffef8,#f1e9d6 62%,#ddd1b6);box-shadow:inset 0 0 0 1px rgba(120,100,70,.25),inset -2px -3px 6px rgba(0,0,0,.12);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:15%;backface-visibility:hidden}
-.cube .f i{width:74%;height:74%;margin:auto;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a4a4a,#0d0d0d 70%);box-shadow:inset 0 1px 1px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.6)}
+.cube .f{position:absolute;inset:0;border-radius:19%;background:radial-gradient(circle at 32% 28%,#fffefa 0,#f6f0e2 45%,#e6dcc6 85%,#d6c9ae);box-shadow:inset 0 0 0 1px rgba(110,90,60,.22),inset 3px 3px 5px rgba(255,255,255,.95),inset -4px -5px 9px rgba(90,70,40,.22),inset 0 -1px 0 rgba(0,0,0,.08);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:15%;backface-visibility:hidden}
+.cube .f i{width:68%;height:68%;margin:auto;border-radius:50%;background:radial-gradient(circle at 38% 32%,#555,#141414 55%,#000);box-shadow:inset 0 2px 2px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.75)}
 .d3.held .sh{opacity:.5}
 .d3.held:focus-visible,.d3:focus-visible{outline:none}
 .d3.held .hp::after{content:"";position:absolute;inset:-6px;border-radius:26%;box-shadow:0 0 0 3px rgba(127,209,150,.85);transform:translateZ(40px)}
@@ -588,8 +588,8 @@ function wpTotal(sc){const u=wpUpper(sc);return u+(u>=63?35:0)+CATS.slice(6).red
    Sie wird beim Wurf festgelegt und danach nie mehr geändert. */
 const FACE_ROT={1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};
 const FACE_POS={1:'translateZ(var(--h))',6:'rotateY(180deg) translateZ(var(--h))',3:'rotateY(90deg) translateZ(var(--h))',4:'rotateY(-90deg) translateZ(var(--h))',2:'rotateX(90deg) translateZ(var(--h))',5:'rotateX(-90deg) translateZ(var(--h))'};
-const TILT='rotateX(-24deg) rotateY(20deg)';
-const cubeT=(yaw,ox,oy)=>`${TILT} rotateZ(${yaw}deg) rotateX(${ox}deg) rotateY(${oy}deg)`;
+// Endlage: Würfel liegt flach, Oberseite zeigt zum Betrachter (Draufsicht wie am echten Tisch)
+const cubeT=(yaw,ox,oy)=>`rotateX(14deg) rotateY(-12deg) rotateZ(${yaw}deg) rotateX(${ox}deg) rotateY(${oy}deg)`;
 const pipsHTML=v=>Array.from({length:9},(_,i)=>`<i style="visibility:${PIPS[v].includes(i)?'visible':'hidden'}"></i>`).join('');
 const PROPS={
  coffee:`<svg viewBox="0 0 200 200"><defs><radialGradient id="cs" cx=".45" cy=".4"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#d8cdb6"/></radialGradient><radialGradient id="cf" cx=".4" cy=".35"><stop offset="0" stop-color="#8a5a35"/><stop offset=".55" stop-color="#4a2a14"/><stop offset="1" stop-color="#2a170a"/></radialGradient></defs><circle cx="100" cy="100" r="92" fill="url(#cs)"/><circle cx="100" cy="100" r="80" fill="none" stroke="#c9bb9c" stroke-width="2"/><rect x="150" y="88" width="42" height="24" rx="12" fill="#efe7d6" stroke="#cdbf9f" stroke-width="2"/><circle cx="100" cy="100" r="58" fill="#f7f2e6" stroke="#cdbf9f" stroke-width="2"/><circle cx="100" cy="100" r="47" fill="url(#cf)"/><ellipse cx="88" cy="86" rx="16" ry="9" fill="#c9965f" opacity=".45"/></svg>`,
@@ -624,8 +624,8 @@ GAMEFN.wuerfel=(root,{diff,bots},api)=>{
  function place(i,anim){const d=D[i],e=els[i];e.classList.toggle('held',d.held);
   e.style.transition=anim?'left .45s cubic-bezier(.3,.8,.3,1),top .45s cubic-bezier(.3,.8,.3,1)':'none';
   e.style.left=(d.held?HX:d.x)+'%';e.style.top=(d.held?HY(i):d.y)+'%';e.style.display=d.v?'':'none'}
- function spots(n){const pts=[],W=tray.offsetWidth||700,a=(tray.offsetHeight||410)/W,md=(els[0]?.offsetWidth||60)/W*100*1.4,taken=D.filter(d=>!d.held&&d.v&&n===1).map(d=>({x:d.x,y:d.y}));let guard=0;
-  while(pts.length<n&&guard++<4000){const x=28+Math.random()*60,y=18+Math.random()*64;if(x>72&&y<34)continue;
+ function spots(n){const pts=[],W=tray.offsetWidth||700,a=(tray.offsetHeight||410)/W,md=(els[0]?.offsetWidth||60)/W*100*1.75,taken=D.filter(d=>!d.held&&d.v&&n===1).map(d=>({x:d.x,y:d.y}));let guard=0;
+  while(pts.length<n&&guard++<4000){const x=28+Math.random()*58,y=16+Math.random()*62;if(x>70&&y<36)continue;
   if([...pts,...taken].every(p=>Math.hypot(p.x-x,(p.y-y)*a)>md))pts.push({x,y})}while(pts.length<n)pts.push({x:30+pts.length*12,y:50});return pts}
  function toggleHold(i){const d=D[i];d.held=!d.held;if(!d.held){const s=spots(1)[0];d.x=s.x;d.y=s.y}place(i,true);drawPV();drawSheet()}
  let rolling=false;
@@ -635,7 +635,7 @@ GAMEFN.wuerfel=(root,{diff,bots},api)=>{
    d.v=1+rnd(6);const [ox,oy]=FACE_ROT[d.v];d.ox=ox;d.oy=oy;d.yaw=rnd(70)-35;d.x=sp[k].x;d.y=sp[k].y;
    const sx=(Math.random()<.5?-1:1)*360*(2+rnd(2)),sy=(Math.random()<.5?-1:1)*360*(1+rnd(2));
    e.style.display='';e.style.transition='none';e.style.left=CUP[0]+'%';e.style.top=CUP[1]+'%';
-   cube.style.transition='none';cube.style.transform=cubeT(d.yaw+rnd(240)-120,ox+sx,oy+sy);hp.classList.remove('hop')});
+   cube.style.transition='none';cube.style.transform=`rotateX(22deg) rotateY(-18deg) ${cubeT(d.yaw+rnd(240)-120,ox+sx,oy+sy)}`;hp.classList.remove('hop')});
   setH();tray.offsetWidth;
   free.forEach((i,k)=>{const d=D[i],e=els[i],cube=$('.cube',e),hp=$('.hp',e),T=1.25+Math.random()*.25,dl=k*.07;
    e.style.transition=`left ${T}s cubic-bezier(.15,.82,.28,1) ${dl}s,top ${T}s cubic-bezier(.22,.9,.32,1) ${dl}s`;e.style.left=d.x+'%';e.style.top=d.y+'%';

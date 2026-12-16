@@ -19,8 +19,8 @@ function wpTotal(sc){const u=wpUpper(sc);return u+(u>=63?35:0)+CATS.slice(6).red
    Sie wird beim Wurf festgelegt und danach nie mehr geändert. */
 const FACE_ROT={1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};
 const FACE_POS={1:'translateZ(var(--h))',6:'rotateY(180deg) translateZ(var(--h))',3:'rotateY(90deg) translateZ(var(--h))',4:'rotateY(-90deg) translateZ(var(--h))',2:'rotateX(90deg) translateZ(var(--h))',5:'rotateX(-90deg) translateZ(var(--h))'};
-const TILT='rotateX(-24deg) rotateY(20deg)';
-const cubeT=(yaw,ox,oy)=>`${TILT} rotateZ(${yaw}deg) rotateX(${ox}deg) rotateY(${oy}deg)`;
+// Endlage: Würfel liegt flach, Oberseite zeigt zum Betrachter (Draufsicht wie am echten Tisch)
+const cubeT=(yaw,ox,oy)=>`rotateX(14deg) rotateY(-12deg) rotateZ(${yaw}deg) rotateX(${ox}deg) rotateY(${oy}deg)`;
 const pipsHTML=v=>Array.from({length:9},(_,i)=>`<i style="visibility:${PIPS[v].includes(i)?'visible':'hidden'}"></i>`).join('');
 const PROPS={
  coffee:`<svg viewBox="0 0 200 200"><defs><radialGradient id="cs" cx=".45" cy=".4"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#d8cdb6"/></radialGradient><radialGradient id="cf" cx=".4" cy=".35"><stop offset="0" stop-color="#8a5a35"/><stop offset=".55" stop-color="#4a2a14"/><stop offset="1" stop-color="#2a170a"/></radialGradient></defs><circle cx="100" cy="100" r="92" fill="url(#cs)"/><circle cx="100" cy="100" r="80" fill="none" stroke="#c9bb9c" stroke-width="2"/><rect x="150" y="88" width="42" height="24" rx="12" fill="#efe7d6" stroke="#cdbf9f" stroke-width="2"/><circle cx="100" cy="100" r="58" fill="#f7f2e6" stroke="#cdbf9f" stroke-width="2"/><circle cx="100" cy="100" r="47" fill="url(#cf)"/><ellipse cx="88" cy="86" rx="16" ry="9" fill="#c9965f" opacity=".45"/></svg>`,
@@ -55,8 +55,8 @@ GAMEFN.wuerfel=(root,{diff,bots},api)=>{
  function place(i,anim){const d=D[i],e=els[i];e.classList.toggle('held',d.held);
   e.style.transition=anim?'left .45s cubic-bezier(.3,.8,.3,1),top .45s cubic-bezier(.3,.8,.3,1)':'none';
   e.style.left=(d.held?HX:d.x)+'%';e.style.top=(d.held?HY(i):d.y)+'%';e.style.display=d.v?'':'none'}
- function spots(n){const pts=[],W=tray.offsetWidth||700,a=(tray.offsetHeight||410)/W,md=(els[0]?.offsetWidth||60)/W*100*1.4,taken=D.filter(d=>!d.held&&d.v&&n===1).map(d=>({x:d.x,y:d.y}));let guard=0;
-  while(pts.length<n&&guard++<4000){const x=28+Math.random()*60,y=18+Math.random()*64;if(x>72&&y<34)continue;
+ function spots(n){const pts=[],W=tray.offsetWidth||700,a=(tray.offsetHeight||410)/W,md=(els[0]?.offsetWidth||60)/W*100*1.75,taken=D.filter(d=>!d.held&&d.v&&n===1).map(d=>({x:d.x,y:d.y}));let guard=0;
+  while(pts.length<n&&guard++<4000){const x=28+Math.random()*58,y=16+Math.random()*62;if(x>70&&y<36)continue;
   if([...pts,...taken].every(p=>Math.hypot(p.x-x,(p.y-y)*a)>md))pts.push({x,y})}while(pts.length<n)pts.push({x:30+pts.length*12,y:50});return pts}
  function toggleHold(i){const d=D[i];d.held=!d.held;if(!d.held){const s=spots(1)[0];d.x=s.x;d.y=s.y}place(i,true);drawPV();drawSheet()}
  let rolling=false;
@@ -66,7 +66,7 @@ GAMEFN.wuerfel=(root,{diff,bots},api)=>{
    d.v=1+rnd(6);const [ox,oy]=FACE_ROT[d.v];d.ox=ox;d.oy=oy;d.yaw=rnd(70)-35;d.x=sp[k].x;d.y=sp[k].y;
    const sx=(Math.random()<.5?-1:1)*360*(2+rnd(2)),sy=(Math.random()<.5?-1:1)*360*(1+rnd(2));
    e.style.display='';e.style.transition='none';e.style.left=CUP[0]+'%';e.style.top=CUP[1]+'%';
-   cube.style.transition='none';cube.style.transform=cubeT(d.yaw+rnd(240)-120,ox+sx,oy+sy);hp.classList.remove('hop')});
+   cube.style.transition='none';cube.style.transform=`rotateX(22deg) rotateY(-18deg) ${cubeT(d.yaw+rnd(240)-120,ox+sx,oy+sy)}`;hp.classList.remove('hop')});
   setH();tray.offsetWidth;
   free.forEach((i,k)=>{const d=D[i],e=els[i],cube=$('.cube',e),hp=$('.hp',e),T=1.25+Math.random()*.25,dl=k*.07;
    e.style.transition=`left ${T}s cubic-bezier(.15,.82,.28,1) ${dl}s,top ${T}s cubic-bezier(.22,.9,.32,1) ${dl}s`;e.style.left=d.x+'%';e.style.top=d.y+'%';
