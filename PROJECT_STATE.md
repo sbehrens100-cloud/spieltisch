@@ -25,6 +25,12 @@ Stand: 2026-12-16, Branch `main`, Commit siehe `git log -1`.
 - Login: nur Spielername (localStorage).
 - Spielende-Dialog mit „Brett ansehen“, „Zur Lobby“, „Nochmal“.
 
+## Spieltisch Rallye – Grafikarchitektur (Stand 16.12.2026, Antwort auf den Master-Auftrag)
+- Engine: three.js r160 (UMD, `vendor/three.min.js`), kein Bundler. Eigene Nachbearbeitung (`makePost`: HDR-Rendertarget, Bloom 2×Blur auf 1/4, ACES, Sättigung/Kontrast, Vignette). PBR über `MeshStandard/PhysicalMaterial`, Umgebungsreflexe per PMREM aus dem prozeduralen Himmel (kein HDRI-Bild).
+- Asset-Pipeline: GLB/glTF 2.0 für Fahrzeuge (`assets/karts/`, erzeugt mit `konzept/generate_kart_assets.py`, eigene Modelle, keine Fremd-Assets). Umgebung prozedural (Gelände-Heightmap mit Vertexfarben, verschmolzene Low-Poly-Bäume/Felsen) plus Sprites/Texturen aus den eigenen Konzeptbildern (`assets/r/`). Keine Normal-/Roughness-Maps, kein KTX2/Draco (Dateien sind klein: 3 Karts ≈ 0,8 MB).
+- Ursachen des Abstands zu den Konzeptbildern: die Bilder sind KI-Renderings mit beliebiger Detailtiefe; im Browser fehlen vor allem hochwertige Texturen (Rinde, Fels, Gras) und modellierte Charaktere. Beides ist mit prozeduralen Mitteln nicht zu erreichen und braucht erstellte Assets (Texturen/Modelle).
+- Phasen des Master-Auftrags: 1 Analyse ✔ · 2 Fahrzeug (GLB) ✔, Fahrercharaktere ✗ (nur Helmfahrer, nicht geriggt) · 3 Kamera/Material/Licht ✔ · 4 repräsentativer Abschnitt ✔ (ganze Wald/Canyon-Strecke) · 5 Vegetation/Fels/Wasser ✔ (Low-Poly) · 6 Effekte ✔ teilweise (kein Drift-Boost, keine Reifenspuren) · 7 vollständige Streckenüberarbeitung ✔ nur diese Strecke · 8 weitere Strecken ✗ · 9 Fahrerwahl (Bild 4 als Screen) ✔ / 3D-Garage ✗, HUD ✔ · 10 Profile + Messung ✔.
+
 ## Spieltisch Rallye (Details)
 - Datei `src/40-rennen.js` (eigene Szene, nicht `Scene3D`), Styles `src/07-rennen.html`. Konzeptbilder (Higgsfield, 16.12.2026) in `konzept/rennen1-5.png` – das ist der Ziel-Look. Daraus ausgeschnittene Assets liegen in `assets/r/` (Sprites via rembg freigestellt, Texturen gespiegelt gekachelt, HUD-Icons, Portraits, `select.jpg` = Fahrerwahl).
 - Steuerung: W/A/S/D fahren, Leertaste hüpfen (in der Luft A/D = Stunt-Drehung), 1/2/3 Attacke wählen, linke Maustaste feuert (Maus zielt bei Raketen, Fadenkreuz rastet ein), 4 / Rechtsklick / Klick auf den Ring = Ulti.
