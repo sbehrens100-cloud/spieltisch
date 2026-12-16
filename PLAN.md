@@ -19,7 +19,8 @@
 
 ## Nächste Schritte
 - [x] Dice Lounge grafisch aufgewertet: 3D-Würfel rollen aus dem Becher, Gehalten-Zone, Holzmaserung, Klemmbrett, Kaffee/Füller/Brezeln
-- [ ] Gleichen Detail-Look auf die anderen Spiele übertragen
+- [x] Dice Lounge mit Foto-Kulisse (Tisch, Klemmbrett, Becher, Lampe, Snacks) + Parallax
+- [ ] Gleichen Look auf die anderen Spiele übertragen (je Spiel ca. 4–6 Credits für Brett/Karten)
 - [ ] Namen final festlegen
 - [ ] Feedback zur Spielbarkeit sammeln (Design, Regeln, Bot-Stärke)
 - [ ] Property Empire (eigenes Spielbrett, eigene Straßennamen)
@@ -30,7 +31,7 @@
 - [ ] Phase 2: Spieltisch Rallye (Kart-Rennen)
 
 ## Grafik-Assets (Higgsfield, GPT Image 2.6)
-Generiert am 16.12.2026, liegen nach dem Einbau in `assets/`:
+Generiert am 16.12.2026, liegen in `assets/` (verkleinert auf WebP/JPG):
 - tisch.png (Holztisch 16:9, Hintergrund für alle Spiele)
 - klemmbrett.png, becher.png, lampe.png, snacks.png (freigestellt)
 

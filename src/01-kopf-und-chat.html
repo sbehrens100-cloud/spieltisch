@@ -11,11 +11,9 @@
 :root{color-scheme:dark;--wood:#3a2314;--wood2:#2a180d;--paper:#f3ead6;--paper2:#e7dbbf;--ink:#2b1d12;--cream:#f6eedb;--green:#2f6b3f;--green2:#3f8a52;--felt:#1f4d32;--gold:#d9b46a;--red:#b8352b;--blue:#2d5f9e;--yellow:#d9a520;--muted:#cdbb9a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;color:var(--cream);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:
-radial-gradient(ellipse 70% 55% at 50% 0%,rgba(255,196,120,.28),transparent 70%),
-radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.65),transparent 60%),
-radial-gradient(ellipse 120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.45)),
-url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='900'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.11' numOctaves='5' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .06 0 0 0 0 .02 1.9 0 0 0 -.62'/%3E%3C/filter%3E%3Cfilter id='k' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0009 0.02' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .32 0 0 0 0 .16 0 0 0 1.2 -.45'/%3E%3C/filter%3E%3Crect width='1200' height='900' fill='%234a2c17'/%3E%3Crect width='1200' height='900' filter='url(%23k)'/%3E%3Crect width='1200' height='900' filter='url(%23g)'/%3E%3Cg fill='%231c0f06' opacity='.55'%3E%3Crect y='224' width='1200' height='3'/%3E%3Crect y='449' width='1200' height='3'/%3E%3Crect y='674' width='1200' height='3'/%3E%3Crect y='899' width='1200' height='1'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='.05'%3E%3Crect y='227' width='1200' height='1'/%3E%3Crect y='452' width='1200' height='1'/%3E%3Crect y='677' width='1200' height='1'/%3E%3C/g%3E%3C/svg%3E") center/1200px 900px #4a2c17;background-attachment:fixed}
+body{margin:0;color:var(--cream);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:#2a170b url("assets/tisch.jpg") center/cover fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 50% at 12% 8%,rgba(255,190,100,.28),transparent 70%),radial-gradient(ellipse 110% 90% at 50% 50%,transparent 50%,rgba(0,0,0,.55))}
+header.top,main{position:relative;z-index:1}
 h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.1;margin:0}
 button{font:inherit;cursor:pointer}
 .btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;font-weight:800;color:#fff;background:linear-gradient(#4c9a5f,#2f6b3f);box-shadow:0 3px 0 #1d4527,0 6px 14px rgba(0,0,0,.35);transition:transform .1s}

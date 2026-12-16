@@ -33,19 +33,20 @@ GAMEFN.wuerfel=(root,{diff,bots},api)=>{
  const P=[{...me,sc:{}},...bots.map(b=>({...b,bot:true,sc:{}}))];
  let cur=0,round=1,rolls=0,busy=false;
  const D=Array.from({length:5},()=>({v:0,held:false,x:50,y:50,yaw:0,ox:0,oy:0}));
- const HX=10,HY=i=>20+i*15.5,CUP=[90,9];
+ const HX=10,HY=i=>20+i*15.5,CUP=[86,6];
  root.innerHTML=`<div class="dl">
-  <div class="prop out" style="left:-120px;top:-40px;width:150px">${PROPS.coffee}</div>
-  <div class="prop" style="left:330px;top:150px;width:26px;transform:rotate(9deg)">${PROPS.pen}</div>
-  <div class="prop out" style="right:-120px;bottom:-60px;width:190px">${PROPS.pretzel}</div>
-  <div class="clipb"><div class="clip"></div><div class="sheet"><h3>Dice Lounge ${PROPS.dice2}</h3><table id="wt"></table><div class="foot">Mögliche Punkte sind grün. Tippe eine Zeile an, um einzutragen.</div></div></div>
+  <div class="clipb"><div class="sheet"><h3>Dice Lounge ${PROPS.dice2}</h3><table id="wt"></table><div class="foot">Mögliche Punkte sind grün. Tippe eine Zeile an, um einzutragen.</div></div></div>
   <div><div class="dltop"><div class="status" id="ws"><i></i><span></span></div><div class="rtag">Runde<b id="rnd">1 / 13</b></div></div>
    <div class="players" id="wpl" style="justify-content:center;margin-bottom:14px"></div>
    <div style="position:relative"><div class="tray3d" id="tray"><div class="hz"><b>GEHALTEN</b></div><div class="hint" id="thint"></div></div>
-    <div class="prop" id="cup" style="right:-46px;top:-58px;width:min(26%,190px);z-index:3">${PROPS.cup}</div></div>
+    <div id="cup" class="px" data-d="1.6"><img src="assets/becher.webp" alt=""></div></div>
    <div class="dlrow" id="pv"></div>
    <div class="dlctl"><button class="btn big" id="roll"></button><button class="btn ghost" id="rel">✕ Würfel freigeben</button></div>
-   <div class="dlhint" id="hint"></div></div></div>`;
+   <div class="dlhint" id="hint"></div></div></div>
+  <div id="lamp" class="px" data-d="-.6"><img src="assets/lampe.webp" alt=""></div><div id="snacks" class="px" data-d="1.2"><img src="assets/snacks.webp" alt=""></div>`;
+ // Parallax: Requisiten bewegen sich leicht mit der Maus, damit Tiefe entsteht
+ const px=$$('.px',root);const onMove=e=>{const x=(e.clientX/innerWidth-.5),y=(e.clientY/innerHeight-.5);px.forEach(el=>{const d=+el.dataset.d;el.style.translate=`${x*d*14}px ${y*d*10}px`})};
+ addEventListener('mousemove',onMove,{passive:true});const mo=new MutationObserver(()=>{if(!root.isConnected){removeEventListener('mousemove',onMove);mo.disconnect()}});mo.observe(document.body,{childList:true});
  const tray=$('#tray',root);
  const els=D.map((d,i)=>{const b=document.createElement('button');b.className='d3';b.setAttribute('aria-label','Würfel');b.style.display='none';
   b.innerHTML=`<span class="sh"></span><span class="hp"><span class="cube">${[1,2,3,4,5,6].map(v=>`<span class="f" style="transform:${FACE_POS[v]}">${pipsHTML(v)}</span>`).join('')}</span></span>`;
@@ -61,7 +62,7 @@ GAMEFN.wuerfel=(root,{diff,bots},api)=>{
  function toggleHold(i){const d=D[i];d.held=!d.held;if(!d.held){const s=spots(1)[0];d.x=s.x;d.y=s.y}place(i,true);drawPV();drawSheet()}
  let rolling=false;
  async function roll(){busy=true;rolling=true;rolls++;draw();const free=D.map((d,i)=>i).filter(i=>!D[i].held);const sp=spots(free.length);
-  $('#cup',root).animate([{transform:'rotate(0)'},{transform:'rotate(-7deg) translate(-6px,4px)'},{transform:'rotate(3deg)'},{transform:'rotate(0)'}],{duration:420});
+  const cupEl=$('#cup',root);cupEl.classList.remove('shake');cupEl.offsetWidth;cupEl.classList.add('shake');
   free.forEach((i,k)=>{const d=D[i],e=els[i],cube=$('.cube',e),hp=$('.hp',e);
    d.v=1+rnd(6);const [ox,oy]=FACE_ROT[d.v];d.ox=ox;d.oy=oy;d.yaw=rnd(70)-35;d.x=sp[k].x;d.y=sp[k].y;
    const sx=(Math.random()<.5?-1:1)*360*(2+rnd(2)),sy=(Math.random()<.5?-1:1)*360*(1+rnd(2));

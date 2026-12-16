@@ -11,11 +11,9 @@
 :root{color-scheme:dark;--wood:#3a2314;--wood2:#2a180d;--paper:#f3ead6;--paper2:#e7dbbf;--ink:#2b1d12;--cream:#f6eedb;--green:#2f6b3f;--green2:#3f8a52;--felt:#1f4d32;--gold:#d9b46a;--red:#b8352b;--blue:#2d5f9e;--yellow:#d9a520;--muted:#cdbb9a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;color:var(--cream);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:
-radial-gradient(ellipse 70% 55% at 50% 0%,rgba(255,196,120,.28),transparent 70%),
-radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.65),transparent 60%),
-radial-gradient(ellipse 120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.45)),
-url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='900'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.11' numOctaves='5' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .06 0 0 0 0 .02 1.9 0 0 0 -.62'/%3E%3C/filter%3E%3Cfilter id='k' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0009 0.02' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .32 0 0 0 0 .16 0 0 0 1.2 -.45'/%3E%3C/filter%3E%3Crect width='1200' height='900' fill='%234a2c17'/%3E%3Crect width='1200' height='900' filter='url(%23k)'/%3E%3Crect width='1200' height='900' filter='url(%23g)'/%3E%3Cg fill='%231c0f06' opacity='.55'%3E%3Crect y='224' width='1200' height='3'/%3E%3Crect y='449' width='1200' height='3'/%3E%3Crect y='674' width='1200' height='3'/%3E%3Crect y='899' width='1200' height='1'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='.05'%3E%3Crect y='227' width='1200' height='1'/%3E%3Crect y='452' width='1200' height='1'/%3E%3Crect y='677' width='1200' height='1'/%3E%3C/g%3E%3C/svg%3E") center/1200px 900px #4a2c17;background-attachment:fixed}
+body{margin:0;color:var(--cream);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:#2a170b url("assets/tisch.jpg") center/cover fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 50% at 12% 8%,rgba(255,190,100,.28),transparent 70%),radial-gradient(ellipse 110% 90% at 50% 50%,transparent 50%,rgba(0,0,0,.55))}
+header.top,main{position:relative;z-index:1}
 h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.1;margin:0}
 button{font:inherit;cursor:pointer}
 .btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;font-weight:800;color:#fff;background:linear-gradient(#4c9a5f,#2f6b3f);box-shadow:0 3px 0 #1d4527,0 6px 14px rgba(0,0,0,.35);transition:transform .1s}
@@ -321,26 +319,33 @@ button{font:inherit;cursor:pointer}
 
 <style>
 /* ===== Dice Lounge: Tisch, Klemmbrett, 3D-Würfel ===== */
-.dl{position:relative;display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:28px;align-items:start;padding-top:6px}
-@media(max-width:860px){.dl{grid-template-columns:minmax(0,1fr)}.dl .clipb{order:2}}
-.prop{position:absolute;pointer-events:none;z-index:0;filter:drop-shadow(0 10px 10px rgba(0,0,0,.45))}
+.dl{position:relative;display:grid;grid-template-columns:minmax(300px,430px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start;padding-top:6px}
+@media(max-width:860px){.dl{grid-template-columns:minmax(0,1fr)}.dl .clipb{order:2;max-width:420px;margin:0 auto}}
+.prop{position:absolute;pointer-events:none;z-index:0;will-change:transform}
+.prop img{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 14px rgba(0,0,0,.5))}
 @media(max-width:1100px){.prop.out{display:none}}
 @media(max-width:860px){.prop{display:none}}
 .dl>*:not(.prop){position:relative;z-index:1}
-/* Klemmbrett */
-.clipb{background:linear-gradient(160deg,#8a5a34,#6b4226 60%,#5a3620);border-radius:12px;padding:30px 14px 16px;box-shadow:0 16px 30px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08),inset 0 2px 0 rgba(255,255,255,.12);background-image:repeating-linear-gradient(100deg,rgba(0,0,0,.08) 0 2px,transparent 2px 7px),linear-gradient(160deg,#8a5a34,#6b4226 60%,#5a3620)}
-.clipb .clip{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:120px;height:40px;border-radius:8px 8px 4px 4px;background:linear-gradient(#e9e9e9,#a8a8a8 45%,#cfcfcf 55%,#8a8a8a);box-shadow:0 4px 6px rgba(0,0,0,.5),inset 0 1px 0 #fff;z-index:2}
-.clipb .clip::after{content:"";position:absolute;left:20%;right:20%;top:8px;height:8px;border-radius:4px;background:#5d5d5d;box-shadow:inset 0 2px 2px #000}
-.dl .sheet{border:0;border-radius:2px;padding:16px 12px 12px;margin:0;box-shadow:0 2px 6px rgba(0,0,0,.35);background:#f7f1e2;background-image:linear-gradient(rgba(255,255,255,.4),transparent 30%),repeating-linear-gradient(transparent 0 23px,rgba(70,100,150,.13) 23px 24px)}
+#lamp{position:fixed;left:-50px;top:64px;width:clamp(160px,17vw,250px);z-index:0!important;pointer-events:none}
+#lamp img{width:100%;filter:drop-shadow(0 20px 20px rgba(0,0,0,.5))}
+#lamp::after{content:"";position:absolute;left:10%;top:40%;width:260%;height:220%;border-radius:50%;background:radial-gradient(ellipse at 20% 20%,rgba(255,200,110,.35),rgba(255,180,80,.12) 35%,transparent 65%);pointer-events:none;animation:lampglow 5s ease-in-out infinite}
+@keyframes lampglow{50%{opacity:.8}}
+@media(max-width:1100px){#lamp{display:none}}
+/* Klemmbrett (Foto) */
+.clipb{position:relative;aspect-ratio:900/1205;background:url("assets/klemmbrett.webp") center/100% 100% no-repeat;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
+.clipb .clip{display:none}
+.dl .sheet{position:absolute;left:8%;right:11%;top:16%;bottom:6%;border:0;border-radius:0;padding:3% 2.5% 0;margin:0;box-shadow:none;background:transparent;overflow:hidden}
 .dl .sheet::before{display:none}
-.dl .sheet h3{display:flex;align-items:center;justify-content:center;gap:10px;font-size:46px;margin:0 0 4px}
-.dl .sheet h3 svg{width:46px;height:34px}
+.dl .sheet h3{display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(24px,2.8vw,36px);margin:0;color:#2b2b4a;line-height:1}
+.dl .sheet h3 svg{width:40px;height:30px}
+.dl .sheet table{font-size:clamp(10px,1.1vw,14px);line-height:1.35}
+.dl .sheet th,.dl .sheet td{padding:1px 3px;border-bottom:1px solid rgba(60,50,30,.12)}
 .dl .sheet td:first-child{white-space:nowrap}
-.dl .sheet td:first-child::before{content:"";display:inline-block;width:10px;height:10px;border:1.5px solid #8a7a60;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.dl .sheet td:first-child::before{content:"";display:inline-block;width:9px;height:9px;border:1.5px solid #8a7a60;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .dl .sheet tr.sum td:first-child::before{display:none}
 .dl .sheet tr.done td:first-child::before{background:#3f8a52;border-color:#3f8a52;box-shadow:inset 0 0 0 2px #f7f1e2}
-.dl .sheet td.opt{background:rgba(63,138,82,.16)}
-.dl .sheet .foot{font-size:11px;color:#7a6a52;margin-top:6px;text-align:center}
+.dl .sheet td.opt{background:rgba(63,138,82,.18)}
+.dl .sheet .foot{font-size:9px;color:#7a6a52;margin-top:2px;text-align:center}
 /* Kopfzeile über dem Tisch */
 .dltop{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
 .rtag{background:linear-gradient(#fbf5e6,#ece0c3);color:var(--ink);border-radius:4px;padding:5px 12px;text-align:center;font-size:12px;line-height:1.1;box-shadow:0 6px 12px rgba(0,0,0,.4);transform:rotate(2deg)}
@@ -375,7 +380,16 @@ button{font:inherit;cursor:pointer}
 .dlctl .btn.big small{font-weight:600;opacity:.85;font-size:13px}
 .dlhint{text-align:center;font-size:13px;color:var(--muted);margin-top:8px}
 </style>
-<script>
+<style>
+#cup{position:absolute;right:-7%;top:-16%;width:min(27%,210px);z-index:3;pointer-events:none;transform-origin:70% 30%}
+#cup img{width:100%;filter:drop-shadow(0 16px 16px rgba(0,0,0,.55))}
+#cup.shake{animation:cupshake .5s ease-out}
+@keyframes cupshake{25%{transform:rotate(-9deg) translate(-8px,6px)}60%{transform:rotate(4deg)}}
+#snacks{position:fixed;left:-50px;bottom:-50px;width:clamp(160px,18vw,280px);z-index:0!important;pointer-events:none}
+#snacks img{width:100%;filter:drop-shadow(0 16px 16px rgba(0,0,0,.5))}
+@media(max-width:1100px){#snacks{display:none}}
+@media(max-width:860px){#cup{right:-4%;top:-12%;width:30%}}
+</style><script>
 {
 /* ===== Basis ===== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -602,19 +616,20 @@ GAMEFN.wuerfel=(root,{diff,bots},api)=>{
  const P=[{...me,sc:{}},...bots.map(b=>({...b,bot:true,sc:{}}))];
  let cur=0,round=1,rolls=0,busy=false;
  const D=Array.from({length:5},()=>({v:0,held:false,x:50,y:50,yaw:0,ox:0,oy:0}));
- const HX=10,HY=i=>20+i*15.5,CUP=[90,9];
+ const HX=10,HY=i=>20+i*15.5,CUP=[86,6];
  root.innerHTML=`<div class="dl">
-  <div class="prop out" style="left:-120px;top:-40px;width:150px">${PROPS.coffee}</div>
-  <div class="prop" style="left:330px;top:150px;width:26px;transform:rotate(9deg)">${PROPS.pen}</div>
-  <div class="prop out" style="right:-120px;bottom:-60px;width:190px">${PROPS.pretzel}</div>
-  <div class="clipb"><div class="clip"></div><div class="sheet"><h3>Dice Lounge ${PROPS.dice2}</h3><table id="wt"></table><div class="foot">Mögliche Punkte sind grün. Tippe eine Zeile an, um einzutragen.</div></div></div>
+  <div class="clipb"><div class="sheet"><h3>Dice Lounge ${PROPS.dice2}</h3><table id="wt"></table><div class="foot">Mögliche Punkte sind grün. Tippe eine Zeile an, um einzutragen.</div></div></div>
   <div><div class="dltop"><div class="status" id="ws"><i></i><span></span></div><div class="rtag">Runde<b id="rnd">1 / 13</b></div></div>
    <div class="players" id="wpl" style="justify-content:center;margin-bottom:14px"></div>
    <div style="position:relative"><div class="tray3d" id="tray"><div class="hz"><b>GEHALTEN</b></div><div class="hint" id="thint"></div></div>
-    <div class="prop" id="cup" style="right:-46px;top:-58px;width:min(26%,190px);z-index:3">${PROPS.cup}</div></div>
+    <div id="cup" class="px" data-d="1.6"><img src="assets/becher.webp" alt=""></div></div>
    <div class="dlrow" id="pv"></div>
    <div class="dlctl"><button class="btn big" id="roll"></button><button class="btn ghost" id="rel">✕ Würfel freigeben</button></div>
-   <div class="dlhint" id="hint"></div></div></div>`;
+   <div class="dlhint" id="hint"></div></div></div>
+  <div id="lamp" class="px" data-d="-.6"><img src="assets/lampe.webp" alt=""></div><div id="snacks" class="px" data-d="1.2"><img src="assets/snacks.webp" alt=""></div>`;
+ // Parallax: Requisiten bewegen sich leicht mit der Maus, damit Tiefe entsteht
+ const px=$$('.px',root);const onMove=e=>{const x=(e.clientX/innerWidth-.5),y=(e.clientY/innerHeight-.5);px.forEach(el=>{const d=+el.dataset.d;el.style.translate=`${x*d*14}px ${y*d*10}px`})};
+ addEventListener('mousemove',onMove,{passive:true});const mo=new MutationObserver(()=>{if(!root.isConnected){removeEventListener('mousemove',onMove);mo.disconnect()}});mo.observe(document.body,{childList:true});
  const tray=$('#tray',root);
  const els=D.map((d,i)=>{const b=document.createElement('button');b.className='d3';b.setAttribute('aria-label','Würfel');b.style.display='none';
   b.innerHTML=`<span class="sh"></span><span class="hp"><span class="cube">${[1,2,3,4,5,6].map(v=>`<span class="f" style="transform:${FACE_POS[v]}">${pipsHTML(v)}</span>`).join('')}</span></span>`;
@@ -630,7 +645,7 @@ GAMEFN.wuerfel=(root,{diff,bots},api)=>{
  function toggleHold(i){const d=D[i];d.held=!d.held;if(!d.held){const s=spots(1)[0];d.x=s.x;d.y=s.y}place(i,true);drawPV();drawSheet()}
  let rolling=false;
  async function roll(){busy=true;rolling=true;rolls++;draw();const free=D.map((d,i)=>i).filter(i=>!D[i].held);const sp=spots(free.length);
-  $('#cup',root).animate([{transform:'rotate(0)'},{transform:'rotate(-7deg) translate(-6px,4px)'},{transform:'rotate(3deg)'},{transform:'rotate(0)'}],{duration:420});
+  const cupEl=$('#cup',root);cupEl.classList.remove('shake');cupEl.offsetWidth;cupEl.classList.add('shake');
   free.forEach((i,k)=>{const d=D[i],e=els[i],cube=$('.cube',e),hp=$('.hp',e);
    d.v=1+rnd(6);const [ox,oy]=FACE_ROT[d.v];d.ox=ox;d.oy=oy;d.yaw=rnd(70)-35;d.x=sp[k].x;d.y=sp[k].y;
    const sx=(Math.random()<.5?-1:1)*360*(2+rnd(2)),sy=(Math.random()<.5?-1:1)*360*(1+rnd(2));

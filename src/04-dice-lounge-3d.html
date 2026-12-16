@@ -1,26 +1,33 @@
 
 <style>
 /* ===== Dice Lounge: Tisch, Klemmbrett, 3D-Würfel ===== */
-.dl{position:relative;display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:28px;align-items:start;padding-top:6px}
-@media(max-width:860px){.dl{grid-template-columns:minmax(0,1fr)}.dl .clipb{order:2}}
-.prop{position:absolute;pointer-events:none;z-index:0;filter:drop-shadow(0 10px 10px rgba(0,0,0,.45))}
+.dl{position:relative;display:grid;grid-template-columns:minmax(300px,430px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start;padding-top:6px}
+@media(max-width:860px){.dl{grid-template-columns:minmax(0,1fr)}.dl .clipb{order:2;max-width:420px;margin:0 auto}}
+.prop{position:absolute;pointer-events:none;z-index:0;will-change:transform}
+.prop img{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 14px rgba(0,0,0,.5))}
 @media(max-width:1100px){.prop.out{display:none}}
 @media(max-width:860px){.prop{display:none}}
 .dl>*:not(.prop){position:relative;z-index:1}
-/* Klemmbrett */
-.clipb{background:linear-gradient(160deg,#8a5a34,#6b4226 60%,#5a3620);border-radius:12px;padding:30px 14px 16px;box-shadow:0 16px 30px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08),inset 0 2px 0 rgba(255,255,255,.12);background-image:repeating-linear-gradient(100deg,rgba(0,0,0,.08) 0 2px,transparent 2px 7px),linear-gradient(160deg,#8a5a34,#6b4226 60%,#5a3620)}
-.clipb .clip{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:120px;height:40px;border-radius:8px 8px 4px 4px;background:linear-gradient(#e9e9e9,#a8a8a8 45%,#cfcfcf 55%,#8a8a8a);box-shadow:0 4px 6px rgba(0,0,0,.5),inset 0 1px 0 #fff;z-index:2}
-.clipb .clip::after{content:"";position:absolute;left:20%;right:20%;top:8px;height:8px;border-radius:4px;background:#5d5d5d;box-shadow:inset 0 2px 2px #000}
-.dl .sheet{border:0;border-radius:2px;padding:16px 12px 12px;margin:0;box-shadow:0 2px 6px rgba(0,0,0,.35);background:#f7f1e2;background-image:linear-gradient(rgba(255,255,255,.4),transparent 30%),repeating-linear-gradient(transparent 0 23px,rgba(70,100,150,.13) 23px 24px)}
+#lamp{position:fixed;left:-50px;top:64px;width:clamp(160px,17vw,250px);z-index:0!important;pointer-events:none}
+#lamp img{width:100%;filter:drop-shadow(0 20px 20px rgba(0,0,0,.5))}
+#lamp::after{content:"";position:absolute;left:10%;top:40%;width:260%;height:220%;border-radius:50%;background:radial-gradient(ellipse at 20% 20%,rgba(255,200,110,.35),rgba(255,180,80,.12) 35%,transparent 65%);pointer-events:none;animation:lampglow 5s ease-in-out infinite}
+@keyframes lampglow{50%{opacity:.8}}
+@media(max-width:1100px){#lamp{display:none}}
+/* Klemmbrett (Foto) */
+.clipb{position:relative;aspect-ratio:900/1205;background:url("assets/klemmbrett.webp") center/100% 100% no-repeat;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
+.clipb .clip{display:none}
+.dl .sheet{position:absolute;left:8%;right:11%;top:16%;bottom:6%;border:0;border-radius:0;padding:3% 2.5% 0;margin:0;box-shadow:none;background:transparent;overflow:hidden}
 .dl .sheet::before{display:none}
-.dl .sheet h3{display:flex;align-items:center;justify-content:center;gap:10px;font-size:46px;margin:0 0 4px}
-.dl .sheet h3 svg{width:46px;height:34px}
+.dl .sheet h3{display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(24px,2.8vw,36px);margin:0;color:#2b2b4a;line-height:1}
+.dl .sheet h3 svg{width:40px;height:30px}
+.dl .sheet table{font-size:clamp(10px,1.1vw,14px);line-height:1.35}
+.dl .sheet th,.dl .sheet td{padding:1px 3px;border-bottom:1px solid rgba(60,50,30,.12)}
 .dl .sheet td:first-child{white-space:nowrap}
-.dl .sheet td:first-child::before{content:"";display:inline-block;width:10px;height:10px;border:1.5px solid #8a7a60;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.dl .sheet td:first-child::before{content:"";display:inline-block;width:9px;height:9px;border:1.5px solid #8a7a60;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .dl .sheet tr.sum td:first-child::before{display:none}
 .dl .sheet tr.done td:first-child::before{background:#3f8a52;border-color:#3f8a52;box-shadow:inset 0 0 0 2px #f7f1e2}
-.dl .sheet td.opt{background:rgba(63,138,82,.16)}
-.dl .sheet .foot{font-size:11px;color:#7a6a52;margin-top:6px;text-align:center}
+.dl .sheet td.opt{background:rgba(63,138,82,.18)}
+.dl .sheet .foot{font-size:9px;color:#7a6a52;margin-top:2px;text-align:center}
 /* Kopfzeile über dem Tisch */
 .dltop{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
 .rtag{background:linear-gradient(#fbf5e6,#ece0c3);color:var(--ink);border-radius:4px;padding:5px 12px;text-align:center;font-size:12px;line-height:1.1;box-shadow:0 6px 12px rgba(0,0,0,.4);transform:rotate(2deg)}
@@ -54,4 +61,14 @@
 .dlctl .btn.big{min-width:240px;font-size:19px;padding:13px 26px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
 .dlctl .btn.big small{font-weight:600;opacity:.85;font-size:13px}
 .dlhint{text-align:center;font-size:13px;color:var(--muted);margin-top:8px}
+</style>
+<style>
+#cup{position:absolute;right:-7%;top:-16%;width:min(27%,210px);z-index:3;pointer-events:none;transform-origin:70% 30%}
+#cup img{width:100%;filter:drop-shadow(0 16px 16px rgba(0,0,0,.55))}
+#cup.shake{animation:cupshake .5s ease-out}
+@keyframes cupshake{25%{transform:rotate(-9deg) translate(-8px,6px)}60%{transform:rotate(4deg)}}
+#snacks{position:fixed;left:-50px;bottom:-50px;width:clamp(160px,18vw,280px);z-index:0!important;pointer-events:none}
+#snacks img{width:100%;filter:drop-shadow(0 16px 16px rgba(0,0,0,.5))}
+@media(max-width:1100px){#snacks{display:none}}
+@media(max-width:860px){#cup{right:-4%;top:-12%;width:30%}}
 </style>
