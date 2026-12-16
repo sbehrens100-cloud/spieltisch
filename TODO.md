@@ -20,7 +20,7 @@
 12. Rallye: Touch-Steuerung (Lenk-/Gas-Buttons, Attacke per Tipp)
 13. Rallye: Sound (Motor, Münzen, Treffer, Ulti)
 14. Rallye: offen aus dem Master-Auftrag: Steinbrücke, Wind-Shader für Vegetation, Props-Platzierung aus `assets/tracks/<strecke>/props.json`, 3D-Garage mit den GLB-Karts (Vorbild: Orbit/Zoom-Viewer der Turbo-Tails-Garage), Draco/KTX2-Decoder, Sound. Wartet auf Assets von ChatGPT: Umgebungs-GLBs mit LOD0/LOD1, Textursets mit Normal-Maps, HDRI; optional eigene Fahrer-Modelle für Hai und Mondzauber (heute umgefärbte V2-Fahrer) und ein V2-Kart-Umstieg (71–90k Dreiecke) nach FPS-Messung
-16. Rallye: Live-FPS-Messung mit geriggten Fahrern + Garage-Karts (Profil niedrig/hoch/ultra); bei < 60 fps auf „hoch“: Fahrer-LOD oder V1-Kart-Detail reduzieren
+16. Rallye: Fahrer-LOD (Fahrer ab ~40 m ausblenden) und Profil „niedrig“ ohne Fahrer-Animation prüfen – live 103–129 fps bei ultra/hoch auf Sebis Rechner, auf schwächeren Rechnern noch nicht gemessen
 14b. Rallye: weitere Strecken aus dem Master-Auftrag – Küste (Bild 2), Stadion (Bild 3), Kristallhöhle (Bild 5)
 15. Rallye: zweite Strecke, Zeitfahren, Online-Rennen (braucht Server)
 

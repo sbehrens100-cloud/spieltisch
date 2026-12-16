@@ -53,7 +53,7 @@ Stand: 2026-12-16, Branch `main`, Commit siehe `git log -1`.
 
 ## Bekannte Einschränkungen
 - Rallye: Umgebung ist stilisiertes Low-Poly mit Sprites/Texturen aus den Konzeptbildern und Nachbearbeitung; nicht die Render-Detailtiefe der Konzeptbilder. Kein Sound, keine Touch-Steuerung, nur die Wald/Canyon-Strecke (Küste, Stadion, Kristallhöhle als eigene Strecken fehlen), Steinbrücke fehlt, keine Wind-Animation, Fahrer-Animationen sind die einfachen V2-Clips (15 Gelenke, keine Gesichtsanimation), Fahrerwahl = Konzeptbild 4 mit Klickflächen (keine 3D-Garage). `window.__lowfx=true` = Profil niedrig.
-- Performance (gemessen): Sebis Rechner (Windows, Chrome, Desktop-GPU) 120–160 fps bei Profil hoch mit 5 GLB-Karts (vor den geriggten Fahrern und den 2 Garage-Karts mit 72–78k Dreiecken – neue Messung steht aus); Headless-Software-Rendering 3–6 fps (nur für Funktionstests, über `__rennen.step`).
+- Performance (gemessen): Sebis Rechner (Windows, Chrome, Desktop-GPU) 120–160 fps bei Profil hoch mit 5 GLB-Karts (vor den geriggten Fahrern); nach Einbau der V2-Fahrer und der Garage-Karts (Hai/Mondzauber 72–78k Dreiecke) am 16.12. live gemessen: 103–129 fps bei ultra, 114–128 fps bei hoch (GitHub-Pages-Build bdd4a3b); Headless-Software-Rendering 3–6 fps (nur für Funktionstests, über `__rennen.step`).
 - Schach-Springer ist ein extrudierter Umriss, noch kantig.
 - 3D-Szenen sind im Headless-Test nur bis zu den ersten Zügen geprüft; vollständige Partien wurden über die DOM-Variante automatisch gespielt (alle 8 Spiele, ohne Fehler).
 - Labels (A–J, 1–10) fehlen in der 3D-Ansicht von Fleet Battle.
