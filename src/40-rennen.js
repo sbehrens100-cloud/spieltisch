@@ -284,9 +284,9 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   g.add(crowd);g.position.copy(base);g.lookAt(base.clone().add(dir));scene.add(g);
   anims.push(now=>{crowd.position.y=Math.sin(now/180)*.08;return true})}
  // Büsche und Blumen direkt am Straßenrand
- const bushM=[0x3f8a2e,0x58a83a,0x2f7a2a].map(c=>new T.MeshStandardMaterial({color:c,roughness:.95,flatShading:true}));const flowM=[0xff6a6a,0xffd23a,0xffffff,0xff9ad0].map(c=>new T.MeshBasicMaterial({color:c}));
+ const bushes=[];const bushM=[0x3f8a2e,0x58a83a,0x2f7a2a].map(c=>new T.MeshStandardMaterial({color:c,roughness:.95,flatShading:true}));const flowM=[0xff6a6a,0xffd23a,0xffffff,0xff9ad0].map(c=>new T.MeshBasicMaterial({color:c}));
  for(let i=0;i<MS.length;i+=5){const s=MS[i];for(const side of[1,-1]){if(Math.random()<.55)continue;if(side<0&&i>SC_I0-16&&i<SC_I0+16)continue;if(side<0&&i>SC_I1-16&&i<SC_I1+16)continue;const p=s.p.clone().addScaledVector(s.n,side*(ROADW/2+1+Math.random()*1.1));
-   if(Math.random()<.6){const b=new T.Mesh(ballG,bushM[Math.floor(Math.random()*3)]);const r=.5+Math.random()*.7;b.scale.set(r*1.3,r,r*1.3);b.position.set(p.x,r*.6,p.z);b.castShadow=true;scene.add(b)}
+   if(Math.random()<.6){const b=new T.Mesh(ballG,bushM[Math.floor(Math.random()*3)]);const r=.5+Math.random()*.7;b.scale.set(r*1.3,r,r*1.3);b.position.set(p.x,r*.6,p.z);b.castShadow=true;scene.add(b);bushes.push(b)}
    else for(let q=0;q<3;q++){const f=new T.Mesh(new T.SphereGeometry(.12,6,5),flowM[Math.floor(Math.random()*4)]);f.position.set(p.x+Math.random()-.5,.35,p.z+Math.random()-.5);scene.add(f);const st=new T.Mesh(new T.CylinderGeometry(.02,.02,.35,4),bushM[1]);st.position.set(f.position.x,.17,f.position.z);scene.add(st)}}}
  // Pilze am Rand
  const mushG=new T.SphereGeometry(.5,10,6,0,Math.PI*2,0,Math.PI/2),stemG=new T.CylinderGeometry(.14,.18,.5,8);
@@ -494,7 +494,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
  function camera(dt){const k=player;const fwd=new T.Vector3(Math.sin(k.h),0,Math.cos(k.h));const spd=Math.min(1,Math.abs(k.v)/27);
   const tgt=new T.Vector3(k.x,0,k.z).addScaledVector(fwd,-(5.2+spd*1.3)).add(new T.Vector3(0,2.35+k.y*.6,0));const lk=new T.Vector3(k.x,1.1+k.y*.8,k.z).addScaledVector(fwd,6);
   if(!camInit){camPos.copy(tgt);camLook.copy(lk);camInit=true}const f=1-Math.pow(.001,dt);camPos.lerp(tgt,f*(k.spin>0?.4:1));camLook.lerp(lk,f);
-  cam.position.copy(camPos);if(shake>0){shake-=dt;cam.position.x+=(Math.random()-.5)*shake*.6;cam.position.y+=(Math.random()-.5)*shake*.4}cam.lookAt(camLook);
+  cam.position.copy(camPos);bushes.forEach(b=>{b.visible=b.position.distanceToSquared(camPos)>7});if(shake>0){shake-=dt;cam.position.x+=(Math.random()-.5)*shake*.6;cam.position.y+=(Math.random()-.5)*shake*.4}cam.lookAt(camLook);
   const fov=62+spd*10+(k.boost>0?8:0);cam.fov+=(fov-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix();
   sun.position.set(k.x+SUN.x*95,SUN.y*95,k.z+SUN.z*95);sun.target.position.set(k.x,0,k.z);sky.position.set(k.x,0,k.z)}
  /* -- Ablauf -- */
