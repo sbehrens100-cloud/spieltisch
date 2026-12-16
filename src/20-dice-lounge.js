@@ -44,9 +44,7 @@ GAMEFN.wuerfel=(root,{diff,bots},api)=>{
    <div class="dlctl"><button class="btn big" id="roll"></button><button class="btn ghost" id="rel">✕ Würfel freigeben</button></div>
    <div class="dlhint" id="hint"></div></div></div>
   <div id="lamp" class="px" data-d="-.6"><img src="assets/lampe.webp" alt=""></div><div id="snacks" class="px" data-d="1.2"><img src="assets/snacks.webp" alt=""></div>`;
- // Parallax: Requisiten bewegen sich leicht mit der Maus, damit Tiefe entsteht
- const px=$$('.px',root);const onMove=e=>{const x=(e.clientX/innerWidth-.5),y=(e.clientY/innerHeight-.5);px.forEach(el=>{const d=+el.dataset.d;el.style.translate=`${x*d*14}px ${y*d*10}px`})};
- addEventListener('mousemove',onMove,{passive:true});const mo=new MutationObserver(()=>{if(!root.isConnected){removeEventListener('mousemove',onMove);mo.disconnect()}});mo.observe(document.body,{childList:true});
+ // Requisiten liegen fest auf dem Tisch (Parallax auf Wunsch abgeschaltet).
  const tray=$('#tray',root);
  const els=D.map((d,i)=>{const b=document.createElement('button');b.className='d3';b.setAttribute('aria-label','Würfel');b.style.display='none';
   b.innerHTML=`<span class="sh"></span><span class="hp"><span class="cube">${[1,2,3,4,5,6].map(v=>`<span class="f" style="transform:${FACE_POS[v]}">${pipsHTML(v)}</span>`).join('')}</span></span>`;
