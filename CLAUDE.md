@@ -23,6 +23,10 @@ Keine geschützten Namen oder Logos verwenden: nicht Kniffel, UNO, Monopoly, Men
 - Die Augenzahl steht ab dem Wurf fest: Was man sieht, wird gezählt.
 - Die Ablage unter dem Würfelfeld ist am Zugbeginn leer, gehaltene Würfel behalten ihre Augen.
 
+## 3D
+- Schach läuft in echtem 3D (three.js, `src/30-3d-schach.js`). Das DOM-Brett bleibt als Fallback ohne WebGL.
+- Weitere Spiele sollen denselben Weg gehen: Spiellogik bleibt, nur die Darstellung wird durch eine three.js-Szene ersetzt.
+
 ## Bots
 - Jedes Spiel hat drei Stufen: leicht, mittel, schwer.
 - Bots dürfen die Seite nicht einfrieren (schwer ≤ ca. 1 s pro Zug).
