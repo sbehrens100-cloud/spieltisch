@@ -40,7 +40,7 @@ Stand: 2026-12-16, Branch `main`, Commit siehe `git log -1`.
 - Kein Server, kein Build-Tool außer `build.sh`.
 
 ## Bekannte Einschränkungen
-- Rallye: Grafik ist Low-Poly (Formen + Canvas-Texturen), nicht die Detailtiefe der Konzeptbilder; kein Sound; keine Touch-Steuerung (Tastatur + Maus nötig); nur eine Strecke; Wasserfall/Brücke aus den Bildern fehlen noch.
+- Rallye: Grafik ist stilisiertes Low-Poly mit Nachbearbeitung (Bloom, Grading), nicht die Render-Detailtiefe der Konzeptbilder; kein Sound; keine Touch-Steuerung (Tastatur + Maus nötig); nur eine Strecke; Steinbrücke aus Bild 1 fehlt noch. `window.__lowfx` schaltet Nachbearbeitung und Schatten ab.
 - Schach-Springer ist ein extrudierter Umriss, noch kantig.
 - 3D-Szenen sind im Headless-Test nur bis zu den ersten Zügen geprüft; vollständige Partien wurden über die DOM-Variante automatisch gespielt (alle 8 Spiele, ohne Fehler).
 - Labels (A–J, 1–10) fehlen in der 3D-Ansicht von Fleet Battle.
