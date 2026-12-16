@@ -13,3 +13,6 @@ Format: Datum · Wer · Was. Neueste Einträge oben.
 - feat: Spiele umbenannt (Dice Lounge, Race & Roll, Color Clash, Fleet Battle); Connect Four Lines und Match Pairs neu
 - feat: erste spielbare Version mit 6 Spielen, Bots in 3 Stufen, Lobby, Raum-Vorschau, Chat, Rallye-Konzept
 - chore: Repo angelegt, Alexander als Mitarbeiter eingeladen
+
+## 2026-12-16 · Claude
+- fix: Connect Four Lines 3D – Rahmen nicht mehr oben abgeschnitten, Frontlicht

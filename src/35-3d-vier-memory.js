@@ -1,11 +1,12 @@
 
 /* ===== Connect Four Lines in 3D: stehender Rahmen mit echten Löchern, fallende Scheiben ===== */
 function C4_3D(host,onPick){
- const S=Scene3D(host,{aspect:.8,r:13.5,el:.28,look:[0,2.6,0],yawMax:.5,shadow:7,onPick});const T=S.T;
+ const S=Scene3D(host,{aspect:.8,r:14,el:.3,look:[0,3.3,0],yawMax:.45,shadow:7,onPick});const T=S.T;
+ const front=new T.DirectionalLight(0xfff1dc,.9);front.position.set(2,6,12);S.scene.add(front);
  const CW=1,R=.42,W=7*CW+.6,H=6*CW+.6;
  // Tischschatten-Platte + Standfüße
  const base=new T.Mesh(new T.BoxGeometry(W+1.2,.3,1.6),S.mat(0x1f4a7e,{roughness:.5}));base.position.y=.15;S.shadowed(base);S.scene.add(base);
- const blue=S.mat(0x2d5f9e,{roughness:.45});
+ const blue=S.mat(0x3570b8,{roughness:.45});
  const plate=(z)=>{const sh=new T.Shape();sh.moveTo(-W/2,0);sh.lineTo(W/2,0);sh.lineTo(W/2,H);sh.lineTo(-W/2,H);sh.closePath();
   for(let c=0;c<7;c++)for(let r=0;r<6;r++){const p=new T.Path();p.absarc((c-3)*CW,(5-r)*CW+.8,R,0,Math.PI*2,true);sh.holes.push(p)}
   const m=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:2}),blue);m.position.set(0,.3,z);S.shadowed(m);S.scene.add(m);return m};
