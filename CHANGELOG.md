@@ -3,6 +3,10 @@
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
 ## 2026-12-16 (Nacht) · Claude
+- feat: **GLB-Karts** (`assets/karts/blitz|brecher|trickser.glb`, von Sebi/ChatGPT per trimesh erzeugt, Skript `konzept/generate_kart_assets.py`, Beschreibung `assets/karts/README.md`) werden mit `vendor/GLTFLoader.js` (three.js r160 examples, MIT, als Browser-Global gebündelt) geladen und ersetzen die prozeduralen Karts. Rad-Knoten `Wheel_FL/FR/RL/RR` bekommen Pivots (Lenken vorn, Rollen), `ExhaustSocket_L/R` tragen die Boost-Flammen, `AttackSocket_Rear` legt Öl/Minen/Rauch ab, `AttackSocket_Front` startet Raketen, Schild/Ulti hängen am Modell. Rosa/Kobalt nutzen Trickser-/Blitz-Modell mit umgefärbtem Lack. Fahrphysik, Attacken, Kollisionen, Balancing unverändert.
+- perf: Meshes gleichen Materials werden beim Import verschmolzen (≈120 → 40–49 Draw-Calls je Kart, ≈35–38k Dreiecke je Kart)
+- feat: Grafikprofile niedrig/mittel/hoch/ultra/auto (Fahrerwahl-Leiste, gespeichert): Pixelverhältnis, Schattenauflösung, Nachbearbeitung, Kantenglättung, Vegetationsdichte; „auto“ startet mit hoch und schaltet bei < 45 fps live herunter; fps-Anzeige unter dem Timer
+- chore: Headless-Tests laufen jetzt über `python3 -m http.server` (GLB-Laden braucht http), Platzhalter-Kart bleibt nur als Fallback bei Ladefehler
 - style: Rallye-Look aus den Konzeptbildern: Fahrerwahl ist jetzt Konzeptbild 4 mit Klickflächen; Münzen, Kisten, Pilze, Kristalle als freigestellte Sprites aus den Bildern (rembg); Schild, Rampe, Wasser, Wasserfall, Flaggen mit Original-Ausschnitten; Fels-/Blattdetail als Texturen; HUD mit Original-Attacken-Icons und Fahrer-Portraits; Spieler fährt das rote Hero-Kart
 - style: aus dem Beispielvideo übernommen: tiefere, nähere Verfolgerkamera, Tacho-Anzeige (km/h-Bogen), Speedlines bei Boost, weicher Reifenrauch und Funken als Sprites, rot-weiße Chevron-Banden an engen Kurven
 - fix: Bots fuhren nicht weiter, sobald der Spieler im Ziel war (alle standen); Karts im Ziel rollen jetzt langsam weiter, keine Punkte/Attacken mehr nach dem Ziel

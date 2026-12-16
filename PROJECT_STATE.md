@@ -32,6 +32,8 @@ Stand: 2026-12-16, Branch `main`, Commit siehe `git log -1`.
 - Fahrer (spielbar): Blitz (Boost, Ölspur, Schild · Ulti Überschall), Brecher (Rammstoß, Minen, Panzerung · Ulti Erdbeben = alle anderen 3 s gelähmt), Trickser (Rakete, Rauch, Sprung · Ulti Platztausch mit dem Führenden). Bots zusätzlich Rosa und Kobalt.
 - Strecke: geschlossener Catmull-Rom-Rundkurs (ca. 480 m), Abkürzung innen (Schotter, Kristalle, Holzrampe über den Fluss, +50 Punkte), Zaun mit Lücken an Ein-/Ausfahrt, Start-Ziel-Bogen, Bäume/Büsche/Felsen/Pilze/Flaggen, zwei Bergringe.
 - Bots folgen der Streckenlinie mit Spur-Versatz, nehmen je nach Stufe die Abkürzung, setzen Attacken situativ (Rakete/Rammstoß nach vorn, Öl/Minen/Rauch nach hinten), Gummiband zum Spieler, Rückwärts-Befreiung bei Blockade.
+- **Fahrzeuge:** GLB-Modelle in `assets/karts/` (Blitz Formel-Racer, Brecher Offroad-Truck, Trickser Sportkart; Front −Z, Y hoch, Ursprung Bodenmitte, ≈3,2 m lang). Loader: `vendor/GLTFLoader.js` (three r160, MIT). `prepareKart()` dreht Front auf +Z, baut Rad-Pivots, verschmilzt Meshes je Material, hängt Flammen an `ExhaustSocket_L/R`, nutzt `AttackSocket_Rear/Front`, `ShieldSocket`, `UltimateSocket`. Bots Rosa/Kobalt = umgefärbtes Trickser-/Blitz-Modell. `buildKart()` ist nur noch Fallback bei Ladefehler. Fahrer sind nicht geriggt (keine Animationen); Charaktere aus Bild 4 existieren nicht als 3D-Modelle.
+- **Grafikprofile** (`RQUAL` in `src/40-rennen.js`): niedrig (0,6× Pixel, keine Schatten/Post), mittel (1×, 1024er Schatten), hoch (1,5×, 2048), ultra (2×, 4096). „auto“ = hoch mit Live-Abstufung unter 45 fps. Live umschaltbar: Pixelverhältnis, Post, Schatten; Vegetationsdichte nur beim Start.
 - Test-Haken: `window.__rennen` (`sim(dt)`, `step(sek)`, `render()`, `karts`, `useAb`, `useUlt`, `addPts`) – damit laufen Headless-Tests ohne Echtzeit. `window.__lowfx=true` vor dem Start schaltet Schatten/AA ab (auch `store r_lowfx`).
 
 ## Technik
@@ -40,7 +42,8 @@ Stand: 2026-12-16, Branch `main`, Commit siehe `git log -1`.
 - Kein Server, kein Build-Tool außer `build.sh`.
 
 ## Bekannte Einschränkungen
-- Rallye: Grafik ist stilisiertes Low-Poly mit Nachbearbeitung (Bloom, Grading), nicht die Render-Detailtiefe der Konzeptbilder; kein Sound; keine Touch-Steuerung (Tastatur + Maus nötig); nur eine Strecke; Steinbrücke aus Bild 1 fehlt noch. `window.__lowfx` schaltet Nachbearbeitung und Schatten ab.
+- Rallye: Umgebung ist stilisiertes Low-Poly mit Sprites/Texturen aus den Konzeptbildern und Nachbearbeitung; nicht die Render-Detailtiefe der Konzeptbilder. Kein Sound, keine Touch-Steuerung, nur die Wald/Canyon-Strecke (Küste, Stadion, Kristallhöhle als eigene Strecken fehlen), Steinbrücke fehlt, keine Wind-Animation, kein LOD/Instancing für Bäume (≈170 Bäume, 400 Büsche als Einzel-Meshes), kein Drift-Boost-System (Driften = Lenken bei Tempo, ohne eigene Mechanik), Fahrer nicht animiert, Fahrerwahl = Konzeptbild 4 mit Klickflächen (keine 3D-Garage). `window.__lowfx=true` = Profil niedrig.
+- Performance (gemessen): Sebis Rechner (Windows, Chrome, Desktop-GPU) 120–160 fps bei Profil hoch mit 5 GLB-Karts; Headless-Software-Rendering 3–6 fps (nur für Funktionstests, über `__rennen.step`).
 - Schach-Springer ist ein extrudierter Umriss, noch kantig.
 - 3D-Szenen sind im Headless-Test nur bis zu den ersten Zügen geprüft; vollständige Partien wurden über die DOM-Variante automatisch gespielt (alle 8 Spiele, ohne Fehler).
 - Labels (A–J, 1–10) fehlen in der 3D-Ansicht von Fleet Battle.

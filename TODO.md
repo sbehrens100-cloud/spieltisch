@@ -19,7 +19,8 @@
 11. Monetarisierung: dezente Werbung, Premium ohne Werbung, Kosmetik (Würfel- und Tisch-Designs)
 12. Rallye: Touch-Steuerung (Lenk-/Gas-Buttons, Attacke per Tipp)
 13. Rallye: Sound (Motor, Münzen, Treffer, Ulti)
-14. Rallye: Grafik näher an die Konzeptbilder (Wasserfall, Brücke, Zuschauerränge, detailliertere Karts/Fahrer, Fahrer-Portraits im HUD)
+14. Rallye: Grafik näher an die Konzeptbilder – offen aus dem Master-Auftrag: Steinbrücke, Wind-Animation der Bäume, LOD/Instancing für Vegetation, Drift-Boost-Mechanik mit Reifenspuren, geriggte/animierte Fahrer (Siegesanimation, Lenkbewegung), 3D-Garage mit den GLB-Karts, Normal-/Roughness-Maps für Asphalt/Fels, KTX2/Draco-Kompression
+14b. Rallye: weitere Strecken aus dem Master-Auftrag – Küste (Bild 2), Stadion (Bild 3), Kristallhöhle (Bild 5)
 15. Rallye: zweite Strecke, Zeitfahren, Online-Rennen (braucht Server)
 
 ## Bekannte Fehler
