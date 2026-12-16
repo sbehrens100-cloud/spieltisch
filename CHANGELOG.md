@@ -3,6 +3,9 @@
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
 ## 2026-12-16 (Abend) · Claude
+- feat: Color Clash in 3D (Filzmatte, Stapel, Handfächer, verdeckte Gegnerkarten)
+- fix: Kamera passt sich dem Fenster an (schmale Fenster: weiter weg, Brett bleibt ganz im Bild; Handy: Brett unter den Panels)
+- style: Tisch-Textur in 2k, Anisotropie, weicheres Lampenlicht
 - feat: 3D-Szene im Vollbild – der Holztisch ist Teil der WebGL-Szene (Textur, Lampenlicht, Nebel), kein Canvas-Rand mehr, UI liegt darüber
 - feat: Tic Tac Toe in 3D (Holzbrett, X/O aus Holz, Bots leicht/mittel/schwer mit Minimax)
 - refactor: Schach nutzt die gemeinsame Scene3D-Basis; zentrales clearScenes() beim Verlassen eines Spiels

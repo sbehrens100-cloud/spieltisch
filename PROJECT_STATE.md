@@ -7,7 +7,7 @@ Stand: 2026-12-16, Branch `main`, Commit siehe `git log -1`.
 |---|---|---|---|
 | Dice Lounge | spielbar, 1–3 Bots | CSS-3D-Würfel aus dem Lederbecher, Foto-Kulisse (Tisch, Klemmbrett, Becher, Lampe, Snacks) | leicht / mittel / schwer (schwer: Monte-Carlo-Halten) |
 | Race & Roll | spielbar, 3 Bots | WebGL: Holzkegel, 3D-Würfel, Hüpf-Animation, Rauswurf-Overlay | 3 Stufen |
-| Color Clash | spielbar, 1–3 Bots | CSS-Karten (noch nicht WebGL) | 3 Stufen |
+| Color Clash | spielbar, 1–3 Bots | WebGL: Filzmatte, Stapel, Handfächer, Gegnerkarten verdeckt | 3 Stufen |
 | Schach | spielbar | WebGL: Staunton-Figuren, Schatten, Zug-Animation, Kamera drehbar | Minimax + Quiescence (Tiefe 1/2/3) |
 | Mühle | spielbar | WebGL: Holzsteine, Rillenbrett | Alpha-Beta (Tiefe 2 / 4–5) |
 | Fleet Battle | spielbar | WebGL: zwei Meere, Schiffsmodelle, Treffer-Flammen, Aufdecken am Ende | Zufall / Parität+Jagd / Wahrscheinlichkeitskarte |

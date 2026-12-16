@@ -8,7 +8,7 @@ GAMEFN.maumau=(root,{diff,bots},api)=>{
  const P=[{...me,hand:[]},...bots.map(b=>({...b,bot:true,hand:[]}))];
  let deck=shuffle(SUITS.flatMap(([s])=>RANKS.map(r=>({s,r})))),pile=[],cur=0,wish=null,pend=0,drewThis=false,busy=false,mauOk=false,over=false;
  P.forEach(p=>p.hand=deck.splice(0,5));pile.push(deck.pop());
- root.innerHTML=`<div class="felt mm"><div class="opps" id="mo"></div><div class="status" id="ms"><i></i><span></span></div>
+ root.innerHTML=`<div class="c3d" id="k3d"></div><div class="felt mm" id="mm2d"><div class="opps" id="mo"></div><div class="status" id="ms"><i></i><span></span></div>
   <div class="table-mid"><button class="card back" id="mdraw" aria-label="Karte ziehen"></button><div id="mtop"></div><div id="mwish"></div></div>
   <div class="wpctl"><button class="btn sm paper hidden" id="mkeep">Behalten & weiter</button><button class="btn hidden" id="mmau">Mau!</button></div>
   <div class="hand" id="mh"></div></div>`;
@@ -23,7 +23,9 @@ GAMEFN.maumau=(root,{diff,bots},api)=>{
   const mine=!p.bot&&!busy&&!over;
   $('#mh',root).innerHTML=P[0].hand.map((c,i)=>cardHTML(c,mine&&ok(c)&&(!drewThis||i===P[0].hand.length-1)?'ok':'no').replace('<button','<button data-i="'+i+'"')).join('');
   $$('#mh .card.ok',root).forEach(b=>b.onclick=()=>humanPlay(+b.dataset.i));
-  $('#mdraw',root).disabled=!mine||drewThis;$('#mkeep',root).classList.toggle('hidden',!(mine&&drewThis))}
+  $('#mdraw',root).disabled=!mine||drewThis;$('#mkeep',root).classList.toggle('hidden',!(mine&&drewThis));
+  if(k3d){const okMask=P[0].hand.map((c,i)=>mine&&ok(c)&&(!drewThis||i===P[0].hand.length-1));k3d.update(P,cur,top(),okMask,drewThis,pend,wish);
+   $('#ms',root).parentNode.querySelector('.table-mid').classList.add('hidden');$('#mh',root).classList.add('hidden');$('#mo',root).classList.add('hidden')}}
  function sortHand(){const o='hkpx';P[0].hand.sort((a,b)=>o.indexOf(a.s)-o.indexOf(b.s)||RANKS.indexOf(a.r)-RANKS.indexOf(b.r))}
  async function play(pi,i,ws){const p=P[pi],c=p.hand.splice(i,1)[0];pile.push(c);wish=null;
   if(c.r==='B'){wish=ws;addMsg(null,`${p.name} wünscht sich ${SN[ws]}.`,1)}
@@ -55,5 +57,6 @@ GAMEFN.maumau=(root,{diff,bots},api)=>{
   if(!ch){if(pend){const n=pend;pend=0;for(let k=0;k<n;k++)draw1(p);addMsg(null,`${p.name} zieht ${n} Karten.`,1);render();return advance(false)}
    draw1(p);render();await sleep(500);ch=botChoose(p);if(!ch||ch[0]!==p.hand.length-1){return advance(false)}}
   await play(cur,ch[0],ch[1])}
+ let k3d=null;if(webglOK()){try{k3d=Cards3D($('#k3d',root),pk=>{if(pk.draw)$('#mdraw',root).click();else{const b=$(`#mh .card[data-i="${pk.i}"]`,root);if(b&&b.classList.contains('ok'))humanPlay(pk.i)}});$('#mm2d',root).classList.add('flat')}catch(e){console.warn('3D aus',e);k3d=null;$('#k3d',root).remove()}}
  sortHand();render();
 };

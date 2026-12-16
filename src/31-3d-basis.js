@@ -11,16 +11,17 @@ function Scene3D(host,o){
  const scene=new T.Scene();const cam=new T.PerspectiveCamera(o.fov||34,W/H,.1,200);
  let yaw=0,pitch=0;const R=o.r||13,EL=o.el||.7,look=(o.look||[0,0,0]).slice(),ym=o.yawMax==null?.5:o.yawMax;
  // Im Vollbild: Brett links von der Seitenleiste und unter der Kopfzeile platzieren
- function frame(){if(!full)return;const panel=innerWidth>960?.11:0,top=o.top!=null?o.top:.1;cam.setViewOffset(W,H,-W*panel,H*top,W,H)}
- function placeCam(){const e=EL+pitch;cam.position.set(Math.sin(yaw)*R*Math.cos(e)+look[0],R*Math.sin(e)+look[1],Math.cos(yaw)*R*Math.cos(e)+look[2]);cam.lookAt(...look)}placeCam();frame();
+ function frame(){if(!full)return;const panel=innerWidth>960?.11:0,top=innerWidth<700?-.2:(o.top!=null?o.top:.1);cam.setViewOffset(W,H,-W*panel,H*top,W,H)}
+ const fit=()=>{if(!full)return 1;const a=W/H,base=o.baseAspect||1.5;return a>=base?1:Math.pow(base/a,a<.8?.5:.75)};
+ function placeCam(){const e=EL+pitch,Rf=R*fit();cam.position.set(Math.sin(yaw)*Rf*Math.cos(e)+look[0],Rf*Math.sin(e)+look[1],Math.cos(yaw)*Rf*Math.cos(e)+look[2]);cam.lookAt(...look)}placeCam();frame();
  scene.add(new T.HemisphereLight(0xfff1dc,0x3a2414,.75));
  const key=new T.DirectionalLight(0xffe6c0,2.0);key.position.set(-6,10,5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);const sz=o.shadow||7;
  Object.assign(key.shadow.camera,{left:-sz,right:sz,top:sz,bottom:-sz,near:1,far:40});key.shadow.bias=-.0006;key.shadow.radius=4;scene.add(key);
  const fill=new T.DirectionalLight(0xcfe3ff,.45);fill.position.set(6,5,-5);scene.add(fill);
  // Der Tisch selbst ist Teil der Szene: große Holzplatte mit Foto-Textur, Lampenlicht, Dunkelheit zum Rand
- if(full){const tex=new T.TextureLoader().load('assets/tisch.jpg',()=>{dirty=true});tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;tex.repeat.set(3,3);tex.anisotropy=8;
-  const table=new T.Mesh(new T.PlaneGeometry(140,140),new T.MeshStandardMaterial({map:tex,roughness:.7,metalness:.05}));table.rotation.x=-Math.PI/2;table.position.y=-(o.tableDrop||.55);table.receiveShadow=true;scene.add(table);
-  const lamp=new T.PointLight(0xffc98a,60,60,1.6);lamp.position.set(-10,9,-4);scene.add(lamp);scene.fog=new T.FogExp2(0x1a0d05,.018)}
+ if(full){const tex=new T.TextureLoader().load('assets/tisch-2k.jpg',()=>{dirty=true});tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;tex.repeat.set(4,4);tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;
+  const table=new T.Mesh(new T.PlaneGeometry(120,120),new T.MeshStandardMaterial({map:tex,color:0xffffff,roughness:.62,metalness:.03}));table.rotation.x=-Math.PI/2;table.position.y=-(o.tableDrop||.55);table.receiveShadow=true;scene.add(table);
+  const lamp=new T.PointLight(0xffd9a6,45,70,1.5);lamp.position.set(-9,10,-3);scene.add(lamp);scene.fog=new T.FogExp2(0x2a170b,.014)}
  const pick=[],tweens=[];let dirty=true,alive=true;
  function tween(obj,to,ms,ease,done){tweens.push({obj,from:{x:obj.position.x,y:obj.position.y,z:obj.position.z},to,ms,t0:performance.now(),ease:ease||(k=>1-Math.pow(1-k,3)),done,arc:to.arc||0})}
  const anims=[];
@@ -35,7 +36,7 @@ function Scene3D(host,o){
  el.addEventListener('pointerup',e=>{const m=moved;down=null;if(m||!o.onPick)return;const r=el.getBoundingClientRect();v.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(v,cam);
   const hit=ray.intersectObjects(pick,true)[0];if(!hit)return;let ob=hit.object;while(ob&&ob.userData.pick==null)ob=ob.parent;if(ob)o.onPick(ob.userData.pick,hit)});
  el.addEventListener('pointerleave',()=>{down=null});
- const onResize=()=>{[W,H]=size();if(!W)return;renderer.setSize(W,H,false);cam.aspect=W/H;frame();cam.updateProjectionMatrix();dirty=true};
+ const onResize=()=>{[W,H]=size();if(!W)return;renderer.setSize(W,H,false);cam.aspect=W/H;frame();placeCam();cam.updateProjectionMatrix();dirty=true};
  const ro=new ResizeObserver(onResize);ro.observe(host);addEventListener('resize',onResize);
  const mat=(c,x={})=>new T.MeshStandardMaterial({color:c,roughness:.5,...x});
  const shadowed=obj=>{obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return obj};
