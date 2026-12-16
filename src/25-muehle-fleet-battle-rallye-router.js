@@ -69,7 +69,7 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
  const L='ABCDEFGHIJ';
  function grid(el,bd,own){let h='<span></span>'+[...Array(10)].map((_,i)=>`<span class="lbl">${i+1}</span>`).join('');
   for(let r=0;r<10;r++){h+=`<span class="lbl">${L[r]}</span>`;for(let c=0;c<10;c++){const i=r*10+c,s=bd.shot[i],sh=bd.occ[i],sunk=sh>=0&&bd.ships[sh].hits===bd.ships[sh].len;
-   const cls=s?(sh>=0?(sunk?'sunk':'hit'):'miss'):(own&&sh>=0?'ship':'');h+=`<button class="cell ${cls} ${!own&&!s&&phase==='play'?'t':''}" data-i="${i}" aria-label="${L[r]}${c+1}"></button>`}}
+   const cls=s?(sh>=0?(sunk?'sunk':'hit'):'miss'):((own||over)&&sh>=0?'ship':'');h+=`<button class="cell ${cls} ${!own&&!s&&phase==='play'?'t':''}" data-i="${i}" aria-label="${L[r]}${c+1}"></button>`}}
   el.innerHTML=h}
  function fleet(el,bd){el.innerHTML=bd.ships.map(s=>`<span class="${s.hits===s.len?'dead':''}">${s.name} (${s.len})</span>`).join('')}
  function render(){grid($('#gf',root),foe,false);grid($('#gm',root),mine,true);fleet($('#ff',root),foe);fleet($('#fm',root),mine);

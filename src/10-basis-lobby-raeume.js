@@ -177,7 +177,7 @@ function startGame(id,diff,bots,roomName){gameToken++;const tok=gameToken;
  setChatPlayers(bots);addMsg(null,`Neues Spiel: ${g.name} gegen ${bots.map(b=>b.name).join(', ')}.`,1);say(pick(bots),'greet',.8);scrollTo(0,0);
  const api={alive:()=>tok===gameToken,
   end:(won,text)=>{if(tok!==gameToken)return;setTimeout(()=>{if(tok!==gameToken)return;bots.forEach(b=>Math.random()<.6&&say(b,won?'lose':'win'));
-   modal(`<h2>${won?'Gewonnen!':won===null?'Unentschieden':'Verloren'}</h2><p>${text}</p><div class="row"><button class="btn paper" id="el">Zur Lobby</button><button class="btn" id="ea">Nochmal</button></div>`,b=>{$('#el',b).onclick=()=>{closeModal();location.hash='lobby';lobby()};$('#ea',b).onclick=()=>{closeModal();startGame(id,diff,bots,roomName)}});if(won)stamp('Gewonnen!')},700)}};
+   modal(`<h2>${won?'Gewonnen!':won===null?'Unentschieden':'Verloren'}</h2><p>${text}</p><div class="row"><button class="btn ghost" style="color:var(--ink)" id="ev">Brett ansehen</button><button class="btn paper" id="el">Zur Lobby</button><button class="btn" id="ea">Nochmal</button></div>`,b=>{$('#ev',b).onclick=closeModal;$('#el',b).onclick=()=>{closeModal();location.hash='lobby';lobby()};$('#ea',b).onclick=()=>{closeModal();startGame(id,diff,bots,roomName)}});if(won)stamp('Gewonnen!')},700)}};
  GAMEFN[id]($('#game'),{diff,bots},api);
 }
 const RULES={
