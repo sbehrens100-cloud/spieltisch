@@ -3,6 +3,7 @@
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
 ## 2026-12-16 (Nacht) · Claude
+- chore: Repo öffentlich, GitHub Pages aktiv → https://sbehrens100-cloud.github.io/spieltisch/ (geprüft: Lobby und Rallye laufen, ca. 120 fps auf Sebis Rechner)
 - feat: **Spieltisch Rallye ist jetzt ein spielbares 3D-Kart-Rennen** (`src/40-rennen.js`, `src/07-rennen.html`): Fahrerwahl (Blitz/Brecher/Trickser mit 3D-Vorschau), Rundkurs mit Abkürzung + Rampe + Fluss, Verfolgerkamera, W/A/S/D, 4 Bots in 3 Stufen, 3 Runden, Münzen/Kisten/Stunts/Abkürzung als Punkte, 3 Attacken + Ulti pro Fahrer (1/2/3 + Maus, 4 = Ulti), Raketen mit Maus-Ziel, Öl/Minen/Rauch/Schild/Panzerung/Boost/Sprung, Ultis Überschall/Erdbeben/Platztausch, HUD (Position, Runde/Zeit, Punkte, Slots mit Cooldown, Ulti-Ring, Minimap, Rangliste), Ergebnis-Dialog
 - chore: alte Rallye-Konzeptseite (SVG) entfernt; Lobby-Kachel und Reiter zeigen auf das Spiel; Konzeptbilder in `konzept/`
 - fix: `build.sh` hatte `05-3d-szene.html` doppelt eingebunden

@@ -1,5 +1,7 @@
 # Spieltisch
 
+**Spielen:** https://sbehrens100-cloud.github.io/spieltisch/
+
 Online-Klassiker am Holztisch: Brett- und Kartenspiele gegen Bots (leicht / mittel / schwer), später auch online gegeneinander.
 
 ## Starten

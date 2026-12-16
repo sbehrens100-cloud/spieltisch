@@ -2,6 +2,8 @@
 
 Stand: 2026-12-16, Branch `main`, Commit siehe `git log -1`.
 
+**Live:** https://sbehrens100-cloud.github.io/spieltisch/ (GitHub Pages aus `main`, Ordner `/`; Repo ist seit 16.12.2026 öffentlich). Jeder Push auf `main` geht nach ca. 1 Minute live.
+
 ## Was läuft
 | Spiel | Status | Darstellung | Bots |
 |---|---|---|---|
