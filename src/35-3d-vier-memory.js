@@ -1,7 +1,7 @@
 
 /* ===== Connect Four Lines in 3D: stehender Rahmen mit echten Löchern, fallende Scheiben ===== */
 function C4_3D(host,onPick){
- const S=Scene3D(host,{r:19,el:.32,look:[0,3.0,0],top:-.2,yawMax:.5,shadow:7,onPick});const T=S.T;
+ const S=Scene3D(host,{r:20.5,el:.32,look:[0,3.0,0],top:-.17,yawMax:.5,shadow:7,onPick});const T=S.T;
  const front=new T.DirectionalLight(0xfff1dc,.9);front.position.set(2,6,12);S.scene.add(front);
  const CW=1,R=.42,W=7*CW+.6,H=6*CW+.6;
  // Tischschatten-Platte + Standfüße

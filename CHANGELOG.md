@@ -3,6 +3,9 @@
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
 ## 2026-12-16 (Abend) · Claude
+- feat: Kamera fest (kein Ziehen mehr) – jedes Brett ist ohne Kamerabewegung komplett sichtbar, geprüft bei 1100×950, 1600×900 und 390×844
+- style: wärmeres, helleres Licht (Lampe als Spot, Rim-/Fülllicht, Umgebungsreflexe per PMREM, weicherer Nebel), helleres Holz wieder
+- fix: Color Clash und Connect Four Lines bei 16:9 nicht mehr am unteren Rand abgeschnitten
 - feat: Color Clash in 3D (Filzmatte, Stapel, Handfächer, verdeckte Gegnerkarten)
 - fix: Kamera passt sich dem Fenster an (schmale Fenster: weiter weg, Brett bleibt ganz im Bild; Handy: Brett unter den Panels)
 - style: Tisch-Textur in 2k, Anisotropie, weicheres Lampenlicht

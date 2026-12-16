@@ -1,7 +1,7 @@
 
 /* ===== Color Clash in 3D: Filzmatte, Stapel, eigene Hand im Fächer, Gegner mit verdeckten Karten ===== */
 function Cards3D(host,onPick){
- const S=Scene3D(host,{r:18,el:.95,look:[0,0,.7],yawMax:.35,pitchMax:.12,shadow:9,top:-.12,onPick});const T=S.T;
+ const S=Scene3D(host,{r:20,el:.95,look:[0,0,.5],yawMax:.35,pitchMax:.12,shadow:9,top:-.1,onPick});const T=S.T;
  const CW=1.5,CH=2.1;
  // Filzmatte
  const mat=new T.Mesh(new T.BoxGeometry(14,.06,9.5),S.mat(0x1f4d32,{roughness:.9}));mat.position.y=-.03;mat.receiveShadow=true;S.scene.add(mat);
