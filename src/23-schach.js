@@ -51,7 +51,7 @@ GAMEFN.schach=(root,{diff,bots},api)=>{
  root.innerHTML=`<div class="ch-wrap"><div class="cboard" id="cb"></div><aside class="panel side"><div class="status" id="cs"><i></i><span></span></div>
   <div class="players" style="flex-direction:column"><span class="pl">${av(bot)}${esc(bot.name)} <small>Schwarz</small></span><div class="caps" id="capB"></div><span class="pl">${av(me)}${esc(me.name)} <small>Weiß</small></span><div class="caps" id="capW"></div></div>
   <button class="btn ghost" id="undo">Zug zurück</button><div class="log" id="clog"></div></aside></div>`;
- const glyph=p=>`<span class="${isW(p)?'pw':'pb'}">${GL[p.toLowerCase()]}&#xFE0E;</span>`;
+ const glyph=p=>chessSVG(p);
  const files='abcdefgh';const nameSq=i=>files[i&7]+(8-(i>>3));
  function render(){const L=sel>=0?chLegal(s).filter(m=>m.f===sel):[];const chk=inCheck(s)?kingSq(s.b,s.w):-1;
   $('#cb',root).innerHTML=s.b.map((p,i)=>{const r=i>>3,c=i&7,tg=L.find(m=>m.t===i);return `<button class="sq ${(r+c)%2?'d':'l'} ${i===sel?'sel':''} ${last&&(i===last.f||i===last.t)?'last':''} ${i===chk?'chk':''}" data-i="${i}" aria-label="${nameSq(i)}">${p?glyph(p):''}${tg?(p||tg.ep?'<span class="ring"></span>':'<span class="dot"></span>'):''}${c===0?`<span class="co" style="top:1px;bottom:auto">${8-r}</span>`:''}${r===7?`<span class="co" style="left:auto;right:3px">${files[c]}</span>`:''}</button>`}).join('');

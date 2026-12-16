@@ -35,6 +35,7 @@ Der Code liegt in Teilen in `src/`. Nach jeder Änderung `./build.sh` ausführen
 | `src/04-dice-lounge-3d.html` | Dice Lounge: Klemmbrett, Filzbrett, 3D-Würfel, Requisiten |
 | `src/05-3d-szene.html` | 3D-Szene: Bretter liegen geneigt auf dem Tisch, Connect Four steht, Figuren stehen aufrecht |
 | `assets/` | Generierte Fotos (Holztisch, Klemmbrett, Becher, Lampe, Snacks) – nur Kulisse, alles Bewegliche ist Code |
+| `src/06-figuren.js` | Gedrechselte Schachfiguren als SVG (eigene Silhouetten, Holz-Look) |
 | `src/10-basis-lobby-raeume.js` | Hilfsfunktionen, Chat, Login, Lobby, Raum-Vorschau, Regeln |
 | `src/20-…` bis `src/25-…` | je ein oder zwei Spiele mit ihren Bots |
 
