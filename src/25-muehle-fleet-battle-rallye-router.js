@@ -20,7 +20,7 @@ function mSearch(st,pl,d,a,b){if(mLost(st,pl))return -10000-d;if(mLost(st,3-pl))
  const ms=mMoves(st,pl);ms.sort((x,y)=>(y.r>=0)-(x.r>=0));let best=-1e9;for(const m of ms){const v=-mSearch(mApply(st,m,pl),3-pl,d-1,-b,-a);if(v>best)best=v;if(v>a)a=v;if(a>=b)break}return best}
 GAMEFN.muehle=(root,{diff,bots},api)=>{
  const bot=bots[0];let st={B:Array(24).fill(0),hand:{1:9,2:9}},cur=1,sel=-1,removing=false,pendMove=null,over=false,moves=0;
- root.innerHTML=`<div class="ch-wrap"><div class="mboard"><svg viewBox="-0.6 -0.6 7.2 7.2" id="msv"></svg></div><aside class="panel side"><div class="status" id="mst"><i></i><span></span></div><div class="players" style="flex-direction:column" id="mpl"></div><div class="log" id="mlog"></div></aside></div>`;
+ root.innerHTML=`<div class="ch-wrap"><div><div class="c3d" id="m3d"></div><div class="mboard" id="mb2d"><svg viewBox="-0.6 -0.6 7.2 7.2" id="msv"></svg></div></div><aside class="panel side"><div class="status" id="mst"><i></i><span></span></div><div class="players" style="flex-direction:column" id="mpl"></div><div class="log" id="mlog"></div></aside></div>`;
  function log(t){const d=document.createElement('div');d.textContent=t;$('#mlog',root).prepend(d)}
  function render(hl){const sv=$('#msv',root);let h='<g fill="none" stroke="#3b2414" stroke-width=".07"><rect x="0" y="0" width="6" height="6"/><rect x="1" y="1" width="4" height="4"/><rect x="2" y="2" width="2" height="2"/><path d="M3 0v2M3 4v2M0 3h2M4 3h2"/></g>';
   const can=new Set();if(!over&&cur===1){if(removing)mRemovable(pendMove.B,2).forEach(i=>can.add(i));else if(st.hand[1]>0)st.B.forEach((v,i)=>!v&&can.add(i));else if(sel>=0)mMoves(st,1).filter(m=>m.f===sel).forEach(m=>can.add(m.t));else mMoves(st,1).forEach(m=>can.add(m.f))}
@@ -31,6 +31,7 @@ GAMEFN.muehle=(root,{diff,bots},api)=>{
    h+=`<circle class="mpt" data-i="${i}" cx="${x}" cy="${y}" r=".45" fill="transparent"/>`});
   sv.innerHTML=`<defs><radialGradient id="sw" cx=".35" cy=".3"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#d9ccb0"/></radialGradient><radialGradient id="sb" cx=".35" cy=".3"><stop offset="0" stop-color="#6b4a33"/><stop offset="1" stop-color="#1e120a"/></radialGradient></defs>`+h;
   $$('.mpt',sv).forEach(c=>c.onclick=()=>click(+c.dataset.i));
+  if(m3d)m3d.update(B,sel,[...can],removing,hl||null);
   const info=p=>`${p===1?esc(me.name):esc(bot.name)} <small>${st.B.filter(v=>v===p).length} auf dem Brett · ${st.hand[p]} in der Hand</small>`;
   $('#mpl',root).innerHTML=`<span class="pl ${cur===1?'cur':''}">${av(me)}${info(1)}</span><span class="pl ${cur===2?'cur':''}">${av(bot)}${info(2)}</span>`;
   $('#mst span',root).textContent=over?'Spiel vorbei':cur===2?`${bot.name} ist am Zug…`:removing?'Mühle! Nimm einen Stein':st.hand[1]>0?'Setze einen Stein':st.B.filter(v=>v===1).length===3?'Springen erlaubt!':'Ziehe einen Stein'}
@@ -51,6 +52,8 @@ GAMEFN.muehle=(root,{diff,bots},api)=>{
   if(diff==='easy'){m=Math.random()<.5&&ms.some(x=>x.r>=0)?pick(ms.filter(x=>x.r>=0)):pick(ms)}
   else{const d=diff==='medium'?2:(st.hand[2]>0?4:5);let bs=-1e9;for(const x of shuffle(ms)){const v=-mSearch(mApply(st,x,2),1,d-1,-1e9,1e9);if(v>bs){bs=v;m=x}}}
   finish(m,2)}
+ let m3d=null;if(webglOK()){try{m3d=Mill3D($('#m3d',root),i=>click(i));$('#mb2d',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);m3d=null;$('#m3d',root).remove()}}
+ const mo3=new MutationObserver(()=>{if(!root.isConnected){m3d&&m3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
  render();
 };
 
@@ -65,7 +68,7 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
  const bot=bots[0];let mine=bsPlace(),foe=bsPlace(),phase='setup',busy=false,over=false;
  const ai={hits:[]};
  root.innerHTML=`<div class="center" style="margin-bottom:14px"><div class="status" id="bst"><i></i><span></span></div><div class="wpctl" id="bsc"><button class="btn paper" id="bsr">Neu verteilen</button><button class="btn" id="bsg">Los geht’s!</button></div></div>
- <div class="bs"><section><h3>${esc(bot.name)}s Meer</h3><div class="grid10" id="gf"></div><div class="fleet" id="ff"></div></section><section><h3>Dein Meer</h3><div class="grid10" id="gm"></div><div class="fleet" id="fm"></div></section></div>`;
+ <div class="c3d wide" id="f3d"></div><div class="bs" id="bs2d"><section><h3>${esc(bot.name)}s Meer</h3><div class="grid10" id="gf"></div><div class="fleet" id="ff"></div></section><section><h3>Dein Meer</h3><div class="grid10" id="gm"></div><div class="fleet" id="fm"></div></section></div>`;
  const L='ABCDEFGHIJ';
  function grid(el,bd,own){let h='<span></span>'+[...Array(10)].map((_,i)=>`<span class="lbl">${i+1}</span>`).join('');
   for(let r=0;r<10;r++){h+=`<span class="lbl">${L[r]}</span>`;for(let c=0;c<10;c++){const i=r*10+c,s=bd.shot[i],sh=bd.occ[i],sunk=sh>=0&&bd.ships[sh].hits===bd.ships[sh].len;
@@ -75,7 +78,8 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
  function render(){grid($('#gf',root),foe,false);grid($('#gm',root),mine,true);fleet($('#ff',root),foe);fleet($('#fm',root),mine);
   $('#bst span',root).textContent=over?'Spiel vorbei':phase==='setup'?'Stelle deine Flotte auf':busy?`${bot.name} zielt…`:'Du bist dran – schieß!';
   $('#bsc',root).classList.toggle('hidden',phase!=='setup');
-  if(phase==='play'&&!busy&&!over)$$('#gf .cell.t',root).forEach(b=>b.onclick=()=>shoot(+b.dataset.i))}
+  if(phase==='play'&&!busy&&!over)$$('#gf .cell.t',root).forEach(b=>b.onclick=()=>shoot(+b.dataset.i));
+  if(f3d)f3d.update(foe,mine,over)}
  function splash(gridId,i){const c=$(`#${gridId} .cell[data-i="${i}"]`,root);if(c){const s=document.createElement('span');s.className='splash';c.append(s);setTimeout(()=>s.remove(),650)}}
  async function fire(bd,i,gridId,byHuman){bd.shot[i]=1;const sh=bd.occ[i];
   if(sh<0){render();splash(gridId,i);return 'miss'}
@@ -102,6 +106,8 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
   while(api.alive()&&!over){await sleep(750);const i=aiPick();const r=await fire(mine,i,'gm',false);if(!api.alive())return;
    if(allSunk(mine)){over=true;render();api.end(false,`${esc(bot.name)} hat deine ganze Flotte versenkt.`);return}if(r==='miss')break}
   busy=false}
+ let f3d=null;if(webglOK()){try{f3d=Fleet3D($('#f3d',root),pk=>{if(phase==='play'&&!pk.side)shoot(pk.i)});$('#bs2d',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);f3d=null;$('#f3d',root).remove()}}
+ const mo3=new MutationObserver(()=>{if(!root.isConnected){f3d&&f3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
  $('#bsr',root).onclick=()=>{mine=bsPlace();render()};
  $('#bsg',root).onclick=()=>{phase='play';render();addMsg(null,'Die Schlacht beginnt!',1)};
  render();

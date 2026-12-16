@@ -9,7 +9,7 @@ GAMEFN.ludo=(root,{diff,bots},api)=>{
  setChatPlayers(P.slice(1));
  let cur=0,die=0,tries=0,phase='roll',busy=false;
  const pct=([x,y])=>[4+(x+.5)/11*92,4+(y+.5)/11*92];
- root.innerHTML=`<div class="ludo-wrap"><div class="lboard" id="lb"></div><aside class="panel side"><div class="status" id="ls"><i></i><span></span></div><div class="players" id="lpl" style="flex-direction:column"></div><button class="btn" id="lroll">Würfeln</button><div class="log" id="llog"></div></aside></div>`;
+ root.innerHTML=`<div class="ludo-wrap"><div><div class="c3d" id="l3d"></div><div class="lboard" id="lb"></div></div><aside class="panel side"><div class="status" id="ls"><i></i><span></span></div><div class="players" id="lpl" style="flex-direction:column"></div><button class="btn" id="lroll">Würfeln</button><div class="log" id="llog"></div></aside></div>`;
  const B=$('#lb',root);
  let h='';
  LPATH.forEach((c,i)=>{const [l,t]=pct(c);const st=[0,10,20,30].indexOf(i);h+=`<div class="lcell" style="left:${l}%;top:${t}%;${st>=0?`background:${LCOL[st]};`:''}"></div>`});
@@ -19,7 +19,10 @@ GAMEFN.ludo=(root,{diff,bots},api)=>{
  const pieceEls=P.map((p,pi)=>p.pcs.map((_,k)=>{const e=document.createElement('button');e.className='lpiece';e.innerHTML=pawnSVG(p.color);e.setAttribute('aria-label',`Figur ${p.name} ${k+1}`);e.onclick=()=>humanPick(pi,k);B.append(e);return e}));
  const absSq=(pi,rel)=>(pi*10+rel)%40;
  function coord(pi,k){const r=P[pi].pcs[k];if(r<0)return LHOME[pi][k];if(r>=40)return LGOAL[pi][r-40];return LPATH[absSq(pi,r)]}
- function posAll(){P.forEach((p,pi)=>p.pcs.forEach((_,k)=>{const [l,t]=pct(coord(pi,k));const e=pieceEls[pi][k];e.style.left=l+'%';e.style.top=t+'%'}))}
+ let l3d=null;if(webglOK()){try{l3d=Ludo3D($('#l3d',root),pk=>{if(pk.die)$('#lroll',root).click();else humanPick(pk.pi,pk.k)});$('#lb',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);l3d=null;$('#l3d',root).remove()}}
+ const mo3=new MutationObserver(()=>{if(!root.isConnected){l3d&&l3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
+ function sync3d(instant){if(!l3d)return;const can=new Set();if(phase==='pick'&&!P[cur].bot)legal(cur,die).forEach(m=>can.add(cur*4+m.k));l3d.update(P,can,die,cur,instant)}
+ function posAll(instant){P.forEach((p,pi)=>p.pcs.forEach((_,k)=>{const [l,t]=pct(coord(pi,k));const e=pieceEls[pi][k];e.style.left=l+'%';e.style.top=t+'%'}));sync3d(instant)}
  function log(t){const d=document.createElement('div');d.textContent=t;$('#llog',root).prepend(d)}
  function legal(pi,d){const p=P[pi],mv=[];const own=r=>p.pcs.includes(r);
   p.pcs.forEach((r,k)=>{if(r<0){if(d===6&&!own(0))mv.push({k,to:0,exit:true})}else if(r<44){const n=r+d;if(n>43||own(n))return;if(n>=40){for(let s=Math.max(r+1,40);s<n;s++)if(own(s))return}mv.push({k,to:n})}});
@@ -31,7 +34,7 @@ GAMEFN.ludo=(root,{diff,bots},api)=>{
   $('#lpl',root).innerHTML=P.map((q,j)=>`<span class="pl ${j===cur?'cur':''}">${av(q)}${esc(q.name)} <small>${q.pcs.filter(r=>r>=40).length}/4 im Ziel</small></span>`).join('');
   const rb=$('#lroll',root);rb.disabled=p.bot||phase!=='roll'||busy;rb.textContent=tries>0&&!p.bot?`Würfeln (Versuch ${tries+1}/3)`:'Würfeln';
   $('#ldie',root).classList.toggle('can',!p.bot&&phase==='roll'&&!busy)}
- async function rollDie(){busy=true;draw();const e=$('#ldie .die',root);die=1+rnd(6);setPips(e,die);e.classList.remove('roll');e.offsetWidth;e.classList.add('roll');await sleep(550);busy=false;return die}
+ async function rollDie(){busy=true;draw();const e=$('#ldie .die',root);die=1+rnd(6);setPips(e,die);e.classList.remove('roll');e.offsetWidth;e.classList.add('roll');sync3d();await sleep(550);busy=false;return die}
  async function turn(){if(!api.alive())return;const p=P[cur];draw();
   if(p.bot){await sleep(650);await rollDie();if(!api.alive())return;await afterRoll()}}
  async function afterRoll(){const p=P[cur];const mv=legal(cur,die);log(`${p.name} würfelt ${die}`);
@@ -39,10 +42,10 @@ GAMEFN.ludo=(root,{diff,bots},api)=>{
    if(!p.pcs.some(r=>r>=0&&r<40)&&tries<2&&die!==6){tries++;phase='roll';draw();if(p.bot){await sleep(500);await rollDie();return afterRoll()}return}
    await sleep(600);return endTurn(false)}
   if(p.bot){await sleep(450);return doMove(botPick(mv))}
-  phase='pick';mv.forEach(m=>pieceEls[cur][m.k].classList.add('can'));draw();
+  phase='pick';mv.forEach(m=>pieceEls[cur][m.k].classList.add('can'));draw();sync3d();
   if(mv.length===1){await sleep(500);if(phase==='pick'&&P[cur]===p)doMove(mv[0])}}
  function humanPick(pi,k){if(pi!==cur||phase!=='pick'||P[cur].bot)return;const m=legal(cur,die).find(m=>m.k===k);if(m)doMove(m)}
- async function doMove(m){phase='move';$$('.lpiece.can',root).forEach(e=>e.classList.remove('can'));draw();const p=P[cur];
+ async function doMove(m){phase='move';$$('.lpiece.can',root).forEach(e=>e.classList.remove('can'));draw();sync3d();const p=P[cur];
   if(m.exit){p.pcs[m.k]=0;posAll();await sleep(200)}else{while(p.pcs[m.k]<m.to){p.pcs[m.k]++;posAll();await sleep(170)}}
   const v=victimAt(cur,p.pcs[m.k]);
   if(v){const [q,k]=v;await fxKick(p.color,P[q].color);if(!api.alive())return;P[q].pcs[k]=-1;posAll();log(`${p.name} wirft ${P[q].name} raus!`);
@@ -59,5 +62,5 @@ GAMEFN.ludo=(root,{diff,bots},api)=>{
    s+=Math.random()*2;if(s>bs){bs=s;best=m}}return best}
  $('#lroll',root).onclick=async()=>{if(P[cur].bot||phase!=='roll'||busy)return;await rollDie();afterRoll()};
  $('#ldie',root).onclick=()=>$('#lroll',root).click();
- posAll();turn();
+ posAll(true);turn();
 };

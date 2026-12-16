@@ -35,6 +35,8 @@ Der Code liegt in Teilen in `src/`. Nach jeder Änderung `./build.sh` ausführen
 | `src/04-dice-lounge-3d.html` | Dice Lounge: Klemmbrett, Filzbrett, 3D-Würfel, Requisiten |
 | `src/05-3d-szene.html` | 3D-Szene: Bretter liegen geneigt auf dem Tisch, Connect Four steht, Figuren stehen aufrecht |
 | `src/30-3d-schach.js` | Echtes 3D-Schach mit three.js (WebGL): Lathe-Figuren, Licht, Schatten, Klick per Raycast, Ziehen dreht die Kamera |
+| `src/31-3d-basis.js` | Gemeinsame 3D-Basis: Szene, Licht, Kamera, Klick (Raycast), Tweens, Würfel, Spielkegel |
+| `src/32-3d-ludo.js`, `33-3d-schiffe.js`, `34-3d-muehle.js`, `35-3d-vier-memory.js` | 3D-Darstellung von Race & Roll, Fleet Battle (Schiffsmodelle), Mühle, Connect Four Lines, Match Pairs |
 | `vendor/three.min.js` | three.js r160 (UMD) |
 | `assets/` | Generierte Fotos (Holztisch, Klemmbrett, Becher, Lampe, Snacks) – nur Kulisse, alles Bewegliche ist Code |
 | `src/06-figuren.js` | Gedrechselte Schachfiguren als SVG (eigene Silhouetten, Holz-Look) |

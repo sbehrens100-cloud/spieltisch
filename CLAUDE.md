@@ -24,8 +24,9 @@ Keine geschützten Namen oder Logos verwenden: nicht Kniffel, UNO, Monopoly, Men
 - Die Ablage unter dem Würfelfeld ist am Zugbeginn leer, gehaltene Würfel behalten ihre Augen.
 
 ## 3D
-- Schach läuft in echtem 3D (three.js, `src/30-3d-schach.js`). Das DOM-Brett bleibt als Fallback ohne WebGL.
-- Weitere Spiele sollen denselben Weg gehen: Spiellogik bleibt, nur die Darstellung wird durch eine three.js-Szene ersetzt.
+- Schach, Race & Roll, Fleet Battle, Mühle, Connect Four Lines und Match Pairs laufen in echtem 3D (three.js, `src/3x-3d-*.js`). Das DOM-Brett bleibt jeweils als Fallback ohne WebGL und trägt weiter die Spiellogik.
+- Muster: Spiel ruft nach jedem `render()` `xxx3d.update(...)` auf; Klicks kommen per Raycast zurück in die bestehende Klick-Funktion.
+- Dice Lounge (CSS-3D-Würfel) und Color Clash (Karten) sind noch nicht in WebGL.
 
 ## Bots
 - Jedes Spiel hat drei Stufen: leicht, mittel, schwer.

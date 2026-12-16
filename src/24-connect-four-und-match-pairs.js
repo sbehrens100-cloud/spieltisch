@@ -12,9 +12,12 @@ function c4Search(B,p,d,a,b){const o=3-p,moves=[3,2,4,1,5,0,6].filter(c=>c4Drop(
 GAMEFN.vier=(root,{diff,bots},api)=>{
  const bot=bots[0];const B=Array(C4W*C4H).fill(0);let cur=1,busy=false,over=false,lastI=-1;
  root.innerHTML=`<div class="center"><div class="status" id="vs"><i></i><span></span></div><div class="players"><span class="pl">${av({...me,color:'#b8352b'})}${esc(me.name)} <small>Rot</small></span><span class="pl">${av({...bot,color:'#d9a520'})}${esc(bot.name)} <small>Gelb</small></span></div>
- <div class="c4" id="c4"></div></div>`;
+ <div class="c3d" id="v3d"></div><div class="c4" id="c4"></div></div>`;
+ let v3d=null;if(webglOK()){try{v3d=C4_3D($('#v3d',root),c=>{if(!over&&!busy&&cur===1)move(c,1)});$('#c4',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);v3d=null;$('#v3d',root).remove()}}
+ const mo3=new MutationObserver(()=>{if(!root.isConnected){v3d&&v3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
  function render(hl){$('#c4',root).innerHTML=Array.from({length:C4W},(_,c)=>`<button class="c4col" data-c="${c}" aria-label="Spalte ${c+1}" ${over||busy||cur!==1||c4Drop(B,c)<0?'disabled':''}>${Array.from({length:C4H},(_,r)=>{const v=B[r*C4W+c];return `<span class="c4h">${v?`<i class="c4d ${v===1?'r':'y'} ${hl&&hl.includes(r*C4W+c)?'win':''} ${r*C4W+c===lastI?'new':''}" style="--r:${r}"></i>`:''}</span>`}).join('')}</button>`).join('');
   $$('.c4col',root).forEach(b=>b.onclick=()=>move(+b.dataset.c,1));
+  if(v3d)v3d.update(B,lastI,hl||null);
   $('#vs span',root).textContent=over?'Spiel vorbei':cur===1?'Du bist am Zug!':`${bot.name} überlegt…`}
  function move(c,p){if(over||(p===1&&(busy||cur!==1)))return;const r=c4Drop(B,c);if(r<0)return;B[r*C4W+c]=p;lastI=r*C4W+c;const w=c4Win(B,p);
   if(w){over=true;render(w);stamp('Vier in einer Reihe!');api.end(p===1,p===1?'Vier in einer Reihe – gewonnen!':`${esc(bot.name)} hat vier in einer Reihe.`);return}
@@ -34,9 +37,12 @@ GAMEFN.memory=(root,{diff,bots},api)=>{
  const P=[{...me,pts:0},...bots.map(b=>({...b,bot:true,pts:0}))];let cur=0,busy=false,open=[],over=false;
  const cards=shuffle([...MP_SYM,...MP_SYM].map((s,i)=>({s,gone:false,up:false})));const seen=new Map();
  const memChance={easy:.25,medium:.6,hard:.95}[diff];
- root.innerHTML=`<div class="center"><div class="status" id="ps"><i></i><span></span></div><div class="players" id="ppl"></div><div class="mpg" id="mpg"></div></div>`;
+ root.innerHTML=`<div class="center"><div class="status" id="ps"><i></i><span></span></div><div class="players" id="ppl"></div><div class="c3d" id="p3d"></div><div class="mpg" id="mpg"></div></div>`;
+ let p3d=null;if(webglOK()){try{p3d=Pairs3D($('#p3d',root),i=>{if(!P[cur].bot&&!busy)flip(i)});$('#mpg',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);p3d=null;$('#p3d',root).remove()}}
+ const mo3=new MutationObserver(()=>{if(!root.isConnected){p3d&&p3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
  function render(){$('#mpg',root).innerHTML=cards.map((c,i)=>`<button class="mpc ${c.up||c.gone?'up':''} ${c.gone?'gone':''}" data-i="${i}" aria-label="Karte ${i+1}" ${c.gone?'disabled':''}><span class="bk"></span><span class="fr">${c.s}</span></button>`).join('');
   $$('.mpc',root).forEach(b=>b.onclick=()=>{if(!P[cur].bot&&!busy)flip(+b.dataset.i)});
+  if(p3d)p3d.update(cards);
   $('#ppl',root).innerHTML=P.map((q,j)=>`<span class="pl ${j===cur?'cur':''}">${av(q)}${esc(q.name)} <small>${q.pts} Paare</small></span>`).join('');
   $('#ps span',root).textContent=over?'Spiel vorbei':P[cur].bot?`${P[cur].name} ist am Zug…`:'Decke zwei Karten auf!'}
  function remember(i){if(Math.random()<memChance)seen.set(i,cards[i].s)}

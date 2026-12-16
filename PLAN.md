@@ -20,7 +20,9 @@
 ## Nächste Schritte
 - [x] Dice Lounge grafisch aufgewertet: 3D-Würfel rollen aus dem Becher, Gehalten-Zone, Holzmaserung, Klemmbrett, Kaffee/Füller/Brezeln
 - [x] Dice Lounge mit Foto-Kulisse (Tisch, Klemmbrett, Becher, Lampe, Snacks) + Parallax
-- [ ] Gleichen Look auf die anderen Spiele übertragen (je Spiel ca. 4–6 Credits für Brett/Karten)
+- [x] Echtes 3D (WebGL) für Schach, Race & Roll, Fleet Battle, Mühle, Connect Four Lines, Match Pairs
+- [ ] Dice Lounge und Color Clash ebenfalls in WebGL
+- [ ] Schach-Springer schöner modellieren
 - [ ] Namen final festlegen
 - [ ] Feedback zur Spielbarkeit sammeln (Design, Regeln, Bot-Stärke)
 - [ ] Property Empire (eigenes Spielbrett, eigene Straßennamen)

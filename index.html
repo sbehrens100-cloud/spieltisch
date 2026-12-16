@@ -423,7 +423,9 @@ button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.lboard,.cboard,.mboard,.grid10,.mpg,.c4,.mm{transform:none}}
 </style>
 <style>
-.c3d{width:min(100%,640px,calc(100vh - 150px));margin:0 auto;filter:drop-shadow(0 30px 30px rgba(0,0,0,.55))}
+.c3d{width:min(100%,640px,calc(100vh - 150px));margin:0 auto;}
+.c3d.wide{width:min(100%,1100px);}
+.c3d{filter:drop-shadow(0 30px 30px rgba(0,0,0,.55))}
 .c3d:empty{display:none}
 </style>
 
@@ -460,7 +462,9 @@ button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.lboard,.cboard,.mboard,.grid10,.mpg,.c4,.mm{transform:none}}
 </style>
 <style>
-.c3d{width:min(100%,640px,calc(100vh - 150px));margin:0 auto;filter:drop-shadow(0 30px 30px rgba(0,0,0,.55))}
+.c3d{width:min(100%,640px,calc(100vh - 150px));margin:0 auto;}
+.c3d.wide{width:min(100%,1100px);}
+.c3d{filter:drop-shadow(0 30px 30px rgba(0,0,0,.55))}
 .c3d:empty{display:none}
 </style>
 <script src="vendor/three.min.js"></script>
@@ -685,13 +689,13 @@ function chessSVG(p){const w=isW(p),t=p.toLowerCase(),g=w?'url(#cwW)':'url(#cwB)
 /* ===== Echtes 3D-Schach mit three.js (WebGL): gedrechselte Figuren, Licht, Schatten ===== */
 function webglOK(){try{const c=document.createElement('canvas');return !!(window.THREE&&(c.getContext('webgl2')||c.getContext('webgl')))}catch(e){return false}}
 function Chess3D(host,onSquare){
- const T=THREE,W=host.clientWidth||600,H=Math.round(W*0.82);
+ const T=THREE,W=host.clientWidth||600,H=Math.round(W*0.9);
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(W,H);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
  renderer.domElement.style.cssText='display:block;width:100%;height:auto;border-radius:12px;cursor:pointer;touch-action:manipulation';host.append(renderer.domElement);
  const scene=new T.Scene();
  const cam=new T.PerspectiveCamera(34,W/H,.1,100);let yaw=0,pitch=0;
- function placeCam(){const r=13.2,el=.8+pitch;cam.position.set(Math.sin(yaw)*r*Math.cos(el),r*Math.sin(el),Math.cos(yaw)*r*Math.cos(el));cam.lookAt(0,.2,.3)}placeCam();
+ function placeCam(){const r=14.6,el=.66+pitch;cam.position.set(Math.sin(yaw)*r*Math.cos(el),r*Math.sin(el),Math.cos(yaw)*r*Math.cos(el));cam.lookAt(0,.3,.2)}placeCam();
  // Licht: warme Tischlampe von oben links + weiches Umgebungslicht
  scene.add(new T.HemisphereLight(0xfff1dc,0x3a2414,.75));
  const key=new T.DirectionalLight(0xffe6c0,2.1);key.position.set(-5,9,4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
@@ -700,34 +704,40 @@ function Chess3D(host,onSquare){
  // Brett
  const S=1,half=4;const frame=new T.Mesh(new T.BoxGeometry(8*S+1.1,.5,8*S+1.1),new T.MeshStandardMaterial({color:0x4a2c17,roughness:.55,metalness:.05}));frame.position.y=-.26;frame.receiveShadow=true;frame.castShadow=true;scene.add(frame);
  const edge=new T.Mesh(new T.BoxGeometry(8*S+.3,.52,8*S+.3),new T.MeshStandardMaterial({color:0x2b190c,roughness:.6}));edge.position.y=-.255;scene.add(edge);
- const mL=new T.MeshStandardMaterial({color:0xecd8b2,roughness:.5}),mD=new T.MeshStandardMaterial({color:0x9c6a3c,roughness:.5});
+ const mL=new T.MeshStandardMaterial({color:0xf0e3c6,roughness:.45}),mD=new T.MeshStandardMaterial({color:0x5c4330,roughness:.5});
  const squares=[];for(let i=0;i<64;i++){const r=i>>3,c=i&7;const m=new T.Mesh(new T.BoxGeometry(S,.06,S),((r+c)%2?mD:mL).clone());m.position.set((c-3.5)*S,0,(r-3.5)*S);m.receiveShadow=true;m.userData.i=i;m.userData.base=m.material.color.clone();scene.add(m);squares.push(m)}
- // Figuren-Geometrie (Lathe aus den Profilen, Springer extrudiert)
- const geo={};const PH=1.5,PR=.46;const prof=(t)=>CH_PROFILE[t].map(([x,y])=>new T.Vector2((x-50)/40*PR,(118-y)/118*PH));
- for(const t of 'prbqk'){geo[t]=new T.LatheGeometry(prof(t),40)}
- {const sh=new T.Shape();
-  // Springer: Umriss aus dem SVG-Pfad in Punkte wandeln
-  const pts=[[30,118],[72,118],[74,108],[64,102],[64,90],[68,82],[74,74],[82,66],[84,56],[80,46],[76,30],[68,36],[62,24],[54,32],[42,36],[30,46],[28,58],[30,68],[40,62],[44,68],[36,78],[34,88],[36,102],[28,108]];
-  pts.forEach(([x,y],i)=>{const X=(x-50)/40*PR,Y=(118-y)/118*PH;i?sh.lineTo(X,Y):sh.moveTo(X,Y)});sh.closePath();
-  const g=new T.ExtrudeGeometry(sh,{depth:.22,bevelEnabled:true,bevelThickness:.05,bevelSize:.04,bevelSegments:3});g.translate(0,0,-.11);geo.n=g;
-  const base=new T.LatheGeometry([new T.Vector2(0,0),new T.Vector2(.4,0),new T.Vector2(.42,.1),new T.Vector2(.3,.16),new T.Vector2(0,.16)],32);geo.nb=base}
- const matW=new T.MeshStandardMaterial({color:0xf3e6c8,roughness:.38,metalness:.05}),matB=new T.MeshStandardMaterial({color:0x3a2416,roughness:.42,metalness:.08});
+ // Staunton-Figuren: Drehprofile (Radius 0..40, Höhe 118=Fuß .. 0=Spitze)
+ const ST={
+  p:[[0,118],[30,118],[32,112],[27,106],[22,100],[17,96],[13,82],[11,70],[19,64],[19,58],[11,54],[0,52]],
+  r:[[0,118],[32,118],[34,112],[28,106],[22,100],[17,92],[15,60],[18,54],[26,50],[26,30],[19,30],[19,40],[0,40]],
+  b:[[0,118],[32,118],[34,112],[28,106],[22,100],[17,96],[13,78],[11,66],[19,60],[19,54],[11,50],[16,42],[16,30],[10,18],[0,14]],
+  q:[[0,118],[34,118],[36,112],[30,106],[24,100],[19,96],[15,76],[13,62],[21,56],[21,50],[13,46],[17,36],[22,26],[18,22],[0,22]],
+  k:[[0,118],[34,118],[36,112],[30,106],[24,100],[19,96],[15,76],[13,62],[21,56],[21,50],[13,46],[17,36],[22,28],[14,24],[0,24]]};
+ const PH=1.62/118,PR=.5/40,Y=y=>(118-y)*PH,R=r=>r*PR;
+ const geo={};for(const t in ST)geo[t]=new T.LatheGeometry(ST[t].map(([x,y])=>new T.Vector2(R(x),Y(y))),48);
+ {const sh=new T.Shape();const pts=[[30,118],[70,118],[72,108],[62,100],[62,92],[66,82],[72,70],[76,58],[74,46],[70,36],[66,28],[60,20],[56,30],[50,24],[46,34],[40,42],[34,52],[30,62],[28,70],[32,74],[40,72],[44,78],[40,88],[38,100],[28,108]];
+  pts.forEach(([x,y],i)=>{const X=R(x-50),Yv=Y(y);i?sh.lineTo(X,Yv):sh.moveTo(X,Yv)});sh.closePath();
+  const g=new T.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:true,bevelThickness:.06,bevelSize:.05,bevelSegments:4});g.translate(0,0,-.1);geo.n=g;
+  geo.nb=new T.LatheGeometry([[0,118],[32,118],[34,112],[28,106],[22,100],[0,100]].map(([x,y])=>new T.Vector2(R(x),Y(y))),48)}
+ const matW=new T.MeshPhysicalMaterial({color:0xeadbb8,roughness:.42,clearcoat:.5,clearcoatRoughness:.3}),matB=new T.MeshPhysicalMaterial({color:0x5a3a24,roughness:.45,clearcoat:.5,clearcoatRoughness:.3});
  const pieces=new T.Group();scene.add(pieces);
  const pos=i=>[((i&7)-3.5)*S,0,((i>>3)-3.5)*S];
- function mkPiece(p){const t=p.toLowerCase(),w=isW(p),m=w?matW:matB;let obj;
-  if(t==='n'){obj=new T.Group();const b=new T.Mesh(geo.nb,m);const h=new T.Mesh(geo.n,m);h.rotation.y=w?-Math.PI/2:Math.PI/2;obj.add(b,h);obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}
-  else{obj=new T.Group();const body=new T.Mesh(geo[t],m);obj.add(body);const Y=y=>(118-y)/118*PH,R=r=>r/40*PR;
-   if(t==='p')obj.add(sph(R(11.5),Y(36)));if(t==='b')obj.add(sph(R(5.5),Y(12)));if(t==='q'){obj.add(sph(R(6.5),Y(12)));for(let k=0;k<5;k++){const a=k/5*Math.PI*2;const b=sph(R(4),Y(24));b.position.x=Math.cos(a)*R(14);b.position.z=Math.sin(a)*R(14);obj.add(b)}}
-   if(t==='k'){const c1=new T.Mesh(new T.BoxGeometry(R(5),R(20),R(5)),m),c2=new T.Mesh(new T.BoxGeometry(R(16),R(5),R(5)),m);c1.position.y=Y(12);c2.position.y=Y(11);obj.add(c1,c2)}
-   obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})
-   function sph(r,y){const q=new T.Mesh(new T.SphereGeometry(r,24,16),m);q.position.y=y;return q}}
-  return obj}
+ function mkPiece(p){const t=p.toLowerCase(),w=isW(p),m=w?matW:matB;const obj=new T.Group();
+  const sph=(r,y,x=0,z=0)=>{const q=new T.Mesh(new T.SphereGeometry(r,28,18),m);q.position.set(x,y,z);return q};
+  if(t==='n'){const h=new T.Mesh(geo.n,m);h.rotation.y=w?-Math.PI/2:Math.PI/2;obj.add(new T.Mesh(geo.nb,m),h);obj.add(sph(R(2.2),Y(38),w?-R(8):R(8),w?-R(12):R(12)))}
+  else{obj.add(new T.Mesh(geo[t],m));
+   if(t==='p')obj.add(sph(R(11.5),Y(42)));
+   if(t==='r'){for(let k=0;k<6;k++){const a=k/6*Math.PI*2;const b=new T.Mesh(new T.BoxGeometry(R(8),R(9),R(8)),m);b.position.set(Math.cos(a)*R(22),Y(34),Math.sin(a)*R(22));b.rotation.y=-a;obj.add(b)}}
+   if(t==='b'){obj.add(sph(R(5),Y(8)));const cut=new T.Mesh(new T.BoxGeometry(R(3),R(14),R(40)),new T.MeshStandardMaterial({color:w?0x8a7452:0x0e0804,roughness:.6}));cut.position.y=Y(32);cut.rotation.y=.6;cut.scale.z=.5;obj.add(cut)}
+   if(t==='q'){obj.add(sph(R(6.5),Y(12)));for(let k=0;k<8;k++){const a=k/8*Math.PI*2;obj.add(sph(R(3.4),Y(24),Math.cos(a)*R(18),Math.sin(a)*R(18)))}}
+   if(t==='k'){const c1=new T.Mesh(new T.BoxGeometry(R(5),R(22),R(5)),m),c2=new T.Mesh(new T.BoxGeometry(R(16),R(5),R(5)),m);c1.position.y=Y(12);c2.position.y=Y(11);obj.add(c1,c2)}}
+  obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return obj}
  const dots=new T.Group();scene.add(dots);const dotGeo=new T.CylinderGeometry(.13,.13,.04,24),ringGeo=new T.TorusGeometry(.4,.04,12,40),dotMat=new T.MeshStandardMaterial({color:0x2f6b3f,roughness:.5,transparent:true,opacity:.85});
  let anim=null,dirty=true;
  function update(b,sel,last,chk,targets){
   pieces.clear();b.forEach((p,i)=>{if(!p)return;const o=mkPiece(p);const [x,y,z]=pos(i);o.position.set(x,y,z);o.userData.i=i;pieces.add(o);
    if(last&&i===last.t&&!last.done){const [fx,,fz]=pos(last.f);o.position.set(fx,0,fz);anim={o,fx,fz,tx:x,tz:z,t0:performance.now()};last.done=true}});
-  squares.forEach((m,i)=>{const c=m.userData.base.clone();if(last&&(i===last.f||i===last.t))c.lerp(new T.Color(0xd9b46a),.45);if(i===sel)c.lerp(new T.Color(0x3f8a52),.5);if(i===chk)c.lerp(new T.Color(0xd63a2a),.6);m.material.color.copy(c)});
+  squares.forEach((m,i)=>{const c=m.userData.base.clone();if(last&&(i===last.f||i===last.t))c.lerp(new T.Color(0xe8732e),.6);if(i===sel)c.lerp(new T.Color(0x3f8a52),.5);if(i===chk)c.lerp(new T.Color(0xd63a2a),.6);m.material.color.copy(c)});
   dots.clear();(targets||[]).forEach(({t,cap})=>{const [x,,z]=pos(t);const d=new T.Mesh(cap?ringGeo:dotGeo,dotMat);if(cap)d.rotation.x=Math.PI/2;d.position.set(x,cap?.05:.05,z);dots.add(d)});
   dirty=true}
  function loop(){requestAnimationFrame(loop);if(anim){const k=Math.min(1,(performance.now()-anim.t0)/260),e=1-Math.pow(1-k,3);anim.o.position.set(anim.fx+(anim.tx-anim.fx)*e,Math.sin(k*Math.PI)*.35,anim.fz+(anim.tz-anim.fz)*e);dirty=true;if(k>=1)anim=null}
@@ -737,12 +747,180 @@ function Chess3D(host,onSquare){
  const ray=new T.Raycaster(),v=new T.Vector2();let down=null,moved=false;
  const el=renderer.domElement;
  el.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,yaw,pitch];moved=false});
- el.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down[0],dy=e.clientY-down[1];if(Math.abs(dx)+Math.abs(dy)>6){moved=true;yaw=Math.max(-.6,Math.min(.6,down[2]+dx*.005));pitch=Math.max(-.25,Math.min(.3,down[3]-dy*.004));placeCam();dirty=true}});
+ el.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down[0],dy=e.clientY-down[1];if(Math.abs(dx)+Math.abs(dy)>6){moved=true;yaw=Math.max(-.4,Math.min(.4,down[2]+dx*.005));pitch=Math.max(-.25,Math.min(.3,down[3]-dy*.004));placeCam();dirty=true}});
  el.addEventListener('pointerup',e=>{const wasMoved=moved;down=null;if(wasMoved)return;const r=el.getBoundingClientRect();v.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(v,cam);
   const hit=ray.intersectObjects([...squares,...pieces.children],true)[0];if(!hit)return;let o=hit.object;while(o&&o.userData.i==null)o=o.parent;if(o)onSquare(o.userData.i)});
  el.addEventListener('pointerleave',()=>{down=null});
- const ro=new ResizeObserver(()=>{const w=host.clientWidth;if(!w)return;const h=Math.round(w*.82);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true});ro.observe(host);
+ const ro=new ResizeObserver(()=>{const w=host.clientWidth;if(!w)return;const h=Math.round(w*.9);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true});ro.observe(host);
  return {update,destroy(){ro.disconnect();renderer.dispose();el.remove()}}
+}
+
+/* ===== Gemeinsame 3D-Basis (three.js): Szene, Licht, Kamera, Klick, Tweens ===== */
+function Scene3D(host,o){
+ const T=THREE,W=host.clientWidth||600,asp=o.aspect||.8,H=Math.round(W*asp);
+ const renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(W,H,false);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+ const el=renderer.domElement;el.style.cssText='display:block;width:100%;height:auto;border-radius:12px;cursor:pointer;touch-action:manipulation';host.append(el);
+ const scene=new T.Scene();const cam=new T.PerspectiveCamera(o.fov||34,W/H,.1,100);
+ let yaw=0,pitch=0;const R=o.r||13,EL=o.el||.7,look=o.look||[0,0,0],ym=o.yawMax==null?.5:o.yawMax;
+ function placeCam(){const e=EL+pitch;cam.position.set(Math.sin(yaw)*R*Math.cos(e)+look[0],R*Math.sin(e)+look[1],Math.cos(yaw)*R*Math.cos(e)+look[2]);cam.lookAt(...look)}placeCam();
+ scene.add(new T.HemisphereLight(0xfff1dc,0x3a2414,.75));
+ const key=new T.DirectionalLight(0xffe6c0,2.0);key.position.set(-6,10,5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);const sz=o.shadow||7;
+ Object.assign(key.shadow.camera,{left:-sz,right:sz,top:sz,bottom:-sz,near:1,far:40});key.shadow.bias=-.0006;key.shadow.radius=4;scene.add(key);
+ const fill=new T.DirectionalLight(0xcfe3ff,.45);fill.position.set(6,5,-5);scene.add(fill);
+ const pick=[],tweens=[];let dirty=true,alive=true;
+ function tween(obj,to,ms,ease,done){tweens.push({obj,from:{x:obj.position.x,y:obj.position.y,z:obj.position.z},to,ms,t0:performance.now(),ease:ease||(k=>1-Math.pow(1-k,3)),done,arc:to.arc||0})}
+ const anims=[];
+ function loop(){if(!alive)return;requestAnimationFrame(loop);const now=performance.now();
+  for(let i=tweens.length-1;i>=0;i--){const t=tweens[i],k=Math.min(1,(now-t.t0)/t.ms),e=t.ease(k);t.obj.position.set(t.from.x+(t.to.x-t.from.x)*e,t.from.y+(t.to.y-t.from.y)*e+Math.sin(k*Math.PI)*t.arc,t.from.z+(t.to.z-t.from.z)*e);dirty=true;if(k>=1){tweens.splice(i,1);t.done&&t.done()}}
+  anims.forEach(f=>{if(f(now))dirty=true});
+  if(dirty){renderer.render(scene,cam);dirty=false}}
+ loop();
+ const ray=new T.Raycaster(),v=new T.Vector2();let down=null,moved=false;
+ el.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,yaw,pitch];moved=false});
+ el.addEventListener('pointermove',e=>{if(!down||!ym)return;const dx=e.clientX-down[0],dy=e.clientY-down[1];if(Math.abs(dx)+Math.abs(dy)>6){moved=true;yaw=Math.max(-ym,Math.min(ym,down[2]+dx*.005));pitch=Math.max(-.2,Math.min(.3,down[3]-dy*.004));placeCam();dirty=true}});
+ el.addEventListener('pointerup',e=>{const m=moved;down=null;if(m||!o.onPick)return;const r=el.getBoundingClientRect();v.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(v,cam);
+  const hit=ray.intersectObjects(pick,true)[0];if(!hit)return;let ob=hit.object;while(ob&&ob.userData.pick==null)ob=ob.parent;if(ob)o.onPick(ob.userData.pick,hit)});
+ el.addEventListener('pointerleave',()=>{down=null});
+ const ro=new ResizeObserver(()=>{const w=host.clientWidth;if(!w)return;const h=Math.round(w*asp);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true});ro.observe(host);
+ const mat=(c,x={})=>new T.MeshStandardMaterial({color:c,roughness:.5,...x});
+ const shadowed=obj=>{obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return obj};
+ const ring=(r,c)=>{const m=new T.Mesh(new T.TorusGeometry(r,.035,10,40),mat(c,{emissive:c,emissiveIntensity:.35}));m.rotation.x=Math.PI/2;return m};
+ const disc=(r,c)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,.04,28),mat(c,{emissive:c,emissiveIntensity:.3,transparent:true,opacity:.9}));return m};
+ return {T,scene,cam,renderer,el,pick,tween,anims,mat,shadowed,ring,disc,dirty:()=>{dirty=true},destroy(){alive=false;ro.disconnect();renderer.dispose();el.remove()}}
+}
+// Holzbrett mit Rand
+function woodBoard(S,w,d,top,h,color){const T=S.T;const g=new T.Group();const base=new T.Mesh(new T.BoxGeometry(w,h,d),S.mat(color||0x4a2c17,{roughness:.55}));base.position.y=-h/2;g.add(base);
+ const t=new T.Mesh(new T.BoxGeometry(w-.3,.06,d-.3),S.mat(top,{roughness:.5}));t.position.y=0;g.add(t);return S.shadowed(g)}
+// Spielkegel (Mensch-ärgere-dich-nicht-Figur)
+function pawnGeo(T,scale=1){const pts=[[0,0],[.3,0],[.32,.04],[.22,.12],[.14,.3],[.12,.46],[.2,.52],[.2,.56],[.1,.6],[.15,.68],[.18,.78],[.1,.9],[0,.94]].map(([x,y])=>new T.Vector2(x*scale,y*scale));return new T.LatheGeometry(pts,36)}
+// Würfel mit Augen
+function dieMesh(S,size,colorFace){const T=S.T,g=new T.Group();const box=new T.Mesh(new T.BoxGeometry(size,size,size,4,4,4),S.mat(colorFace||0xf6efe0,{roughness:.35}));g.add(box);
+ const pip=S.mat(0x111111,{roughness:.6});const P={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+ const faces=[[1,[0,0,1]],[6,[0,0,-1]],[2,[0,1,0]],[5,[0,-1,0]],[3,[1,0,0]],[4,[-1,0,0]]];
+ faces.forEach(([n,[x,y,z]])=>{P[n].forEach(([a,b])=>{const m=new T.Mesh(new T.CylinderGeometry(size*.075,size*.075,.02,16),pip);const o=size*.25;
+  if(z){m.rotation.x=Math.PI/2;m.position.set(a*o,b*o,z*size/2)}else if(y){m.position.set(a*o,y*size/2,b*o)}else{m.rotation.z=Math.PI/2;m.position.set(x*size/2,a*o,b*o)}g.add(m)})});
+ return S.shadowed(g)}
+// Rotation, damit Augenzahl n oben liegt
+const DIE_UP={1:[-Math.PI/2,0,0],6:[Math.PI/2,0,0],2:[0,0,0],5:[Math.PI,0,0],3:[0,0,Math.PI/2],4:[0,0,-Math.PI/2]};
+
+/* ===== Race & Roll in 3D ===== */
+function Ludo3D(host,onPick){
+ const S=Scene3D(host,{aspect:.9,r:21,el:.84,look:[0,0,.2],yawMax:.4,shadow:8,onPick});const T=S.T;
+ const C=1,ofs=5;const xz=([x,y])=>[(x-ofs)*C,(y-ofs)*C];
+ S.scene.add(woodBoard(S,12.2,12.2,0xe6d5b0,.5,0x5a3a22));
+ const COL=LCOL.map(c=>new T.Color(c));
+ const cell=(x,z,c,emiss)=>{const m=new T.Mesh(new T.CylinderGeometry(.4,.4,.05,32),S.mat(c,{roughness:.45}));m.position.set(x,.05,z);m.receiveShadow=true;m.castShadow=true;S.scene.add(m);return m};
+ LPATH.forEach((p,i)=>{const [x,z]=xz(p);const st=[0,10,20,30].indexOf(i);cell(x,z,st>=0?COL[st]:0xfffaf0)});
+ LGOAL.forEach((g,pi)=>g.forEach(p=>{const [x,z]=xz(p);cell(x,z,COL[pi].clone().lerp(new T.Color(0xffffff),.15))}));
+ LHOME.forEach((g,pi)=>{const mx=Math.min(...g.map(c=>c[0])),my=Math.min(...g.map(c=>c[1]));const [x,z]=xz([mx+.5,my+.5]);
+  const pad=new T.Mesh(new T.BoxGeometry(2.6,.04,2.6),S.mat(COL[pi].clone().lerp(new T.Color(0xe6d5b0),.55)));pad.position.set(x,.04,z);pad.receiveShadow=true;S.scene.add(pad);g.forEach(p=>{const [a,b]=xz(p);cell(a,b,COL[pi])})});
+ const pg=pawnGeo(T,1.05);const pawns=[];
+ for(let pi=0;pi<4;pi++)for(let k=0;k<4;k++){const m=new T.Mesh(pg,new T.MeshPhysicalMaterial({color:COL[pi],roughness:.35,clearcoat:.6,clearcoatRoughness:.25}));S.shadowed(m);m.userData.pick={pi,k};const rg=S.ring(.42,0x7fd196);rg.visible=false;rg.position.y=.03;m.add(rg);m.userData.ring=rg;S.scene.add(m);S.pick.push(m);pawns.push(m)}
+ const die=dieMesh(S,.7);die.position.set(0,.45,0);die.userData.pick={die:true};S.scene.add(die);S.pick.push(die);
+ let bob=0;S.anims.push(now=>{let any=false;pawns.forEach(m=>{if(m.userData.can){m.position.y=.08+Math.abs(Math.sin(now/260))*.18;any=true}});return any});
+ let spin=null;S.anims.push(now=>{if(!spin)return false;const k=Math.min(1,(now-spin.t0)/520);die.rotation.set(spin.a[0]+(1-k)*8,spin.a[1]+(1-k)*6,spin.a[2]);die.position.y=.45+Math.sin(k*Math.PI)*.9;if(k>=1){die.rotation.set(...spin.a);spin=null}return true});
+ let coords=null;
+ function update(P,canSet,dieVal,cur,instant){coords=coords||P.map(()=>[]);
+  P.forEach((p,pi)=>p.pcs.forEach((r,k)=>{const m=pawns[pi*4+k];let c;if(r<0)c=LHOME[pi][k];else if(r>=40)c=LGOAL[pi][r-40];else c=LPATH[(pi*10+r)%40];const [x,z]=xz(c);
+   const can=!!(canSet&&canSet.has(pi*4+k));m.userData.can=can;m.userData.ring.visible=can;if(!can)m.position.y=.08;
+   if(instant||(Math.abs(m.position.x-x)<.001&&Math.abs(m.position.z-z)<.001))m.position.set(x,.08,z);else S.tween(m,{x,y:.08,z,arc:.45},170)}));
+  if(dieVal&&dieVal!==update.last){update.last=dieVal;spin={a:DIE_UP[dieVal],t0:performance.now()}}
+  S.dirty()}
+ return {update,rollFx(){},destroy:S.destroy}
+}
+
+/* ===== Fleet Battle in 3D: zwei Meere auf dem Tisch, echte Schiffsmodelle ===== */
+function shipMesh(S,len,name){const T=S.T,g=new T.Group();const grey=S.mat(0x7d868c,{roughness:.55,metalness:.25}),dark=S.mat(0x4b5358,{roughness:.6,metalness:.3}),deck=S.mat(0x9aa3a8,{roughness:.7});
+ const L=len*.96,W=.56;
+ const hull=new T.Shape();hull.moveTo(-L/2,-W/2);hull.lineTo(L/2-.45,-W/2);hull.quadraticCurveTo(L/2,0,L/2-.45,W/2);hull.lineTo(-L/2,W/2);hull.lineTo(-L/2,-W/2);
+ const h=new T.Mesh(new T.ExtrudeGeometry(hull,{depth:.22,bevelEnabled:true,bevelThickness:.04,bevelSize:.05,bevelSegments:2}),grey);h.rotation.x=-Math.PI/2;h.position.y=.02;g.add(h);
+ const d=new T.Mesh(new T.BoxGeometry(L-.5,.04,W-.14),deck);d.position.set(-.1,.27,0);g.add(d);
+ if(len>=3){const b=new T.Mesh(new T.BoxGeometry(len>=5?1.1:.7,.28,W-.24),grey);b.position.set(-.1,.42,0);g.add(b);const br=new T.Mesh(new T.BoxGeometry(.4,.2,W-.3),dark);br.position.set(-.1,.65,0);g.add(br)}
+ if(len>=4){const f=new T.Mesh(new T.CylinderGeometry(.07,.09,.4,14),dark);f.position.set(-.55,.75,0);g.add(f)}
+ if(len>=5){const f2=new T.Mesh(new T.CylinderGeometry(.07,.09,.35,14),dark);f2.position.set(.35,.72,0);g.add(f2)}
+ const turret=(x)=>{const t=new T.Mesh(new T.CylinderGeometry(.14,.16,.12,18),dark);t.position.set(x,.35,0);g.add(t);const gun=new T.Mesh(new T.CylinderGeometry(.025,.025,.4,8),dark);gun.rotation.z=Math.PI/2;gun.position.set(x+.25,.38,0);g.add(gun)};
+ if(len>=4)turret(L/2-.7);if(len>=5)turret(-L/2+.5);if(len===3)turret(L/2-.6);
+ if(len===2){const c=new T.Mesh(new T.BoxGeometry(.4,.18,.3),dark);c.position.set(-.1,.37,0);g.add(c)}
+ const mast=new T.Mesh(new T.CylinderGeometry(.015,.02,.5,6),dark);mast.position.set(-.1,.95,0);g.add(mast);
+ return S.shadowed(g)}
+function Fleet3D(host,onPick){
+ const S=Scene3D(host,{aspect:.52,r:22.5,el:.9,look:[0,0,.6],yawMax:.25,shadow:14,fov:36,onPick});const T=S.T;
+ const GAP=12.2,C=1;const x0=(side)=>(side?GAP/2:-GAP/2)-4.5;const cellXZ=(side,i)=>[x0(side)+(i%10)*C,(Math.floor(i/10)-4.5)*C];
+ const water=S.mat(0x1f5a86,{roughness:.25,metalness:.15});const frameMat=S.mat(0x4a2c17,{roughness:.55});
+ const boards=[0,1].map(side=>{const g=new T.Group();const fr=new T.Mesh(new T.BoxGeometry(11.2,.5,11.2),frameMat);fr.position.set(x0(side)+4.5,-.26,0);S.shadowed(fr);g.add(fr);
+  const sea=new T.Mesh(new T.BoxGeometry(10.3,.08,10.3),water);sea.position.set(x0(side)+4.5,0,0);sea.receiveShadow=true;g.add(sea);
+  const lines=new T.Group();for(let k=0;k<=10;k++){const a=new T.Mesh(new T.BoxGeometry(10.3,.02,.04),S.mat(0x8fc3e8,{transparent:true,opacity:.4}));a.position.set(x0(side)+4.5,.06,k-5);lines.add(a);const b=new T.Mesh(new T.BoxGeometry(.04,.02,10.3),S.mat(0x8fc3e8,{transparent:true,opacity:.4}));b.position.set(x0(side)+k-.5,.06,0);lines.add(b)}g.add(lines);
+  const cells=[];for(let i=0;i<100;i++){const [x,z]=cellXZ(side,i);const m=new T.Mesh(new T.BoxGeometry(C,.02,C),S.mat(0x1f5a86,{transparent:true,opacity:0}));m.position.set(x,.05,z);m.userData.pick={side,i};g.add(m);cells.push(m);if(!side)S.pick.push(m)}
+  S.scene.add(g);return {g,cells,marks:new T.Group(),ships:new T.Group()}});
+ boards.forEach(b=>{S.scene.add(b.marks,b.ships)});
+ const pegR=S.mat(0xd63a2a,{emissive:0xff3b1f,emissiveIntensity:.6}),pegW=S.mat(0xf3ead6,{roughness:.6});
+ function ships(side,bd,reveal){const b=boards[side];b.ships.clear();bd.ships.forEach(s=>{const sunk=s.hits===s.len;if(!reveal&&!sunk)return;const m=shipMesh(S,s.len,s.name);const first=s.cells[0],last=s.cells[s.cells.length-1];const [x1,z1]=cellXZ(side,first),[x2,z2]=cellXZ(side,last);m.position.set((x1+x2)/2,sunk?-.12:0,(z1+z2)/2);if(!s.h)m.rotation.y=Math.PI/2;if(sunk){m.rotation.z=(s.h?1:0)*.25;m.rotation.x=(s.h?0:1)*.25;m.traverse(o=>{if(o.isMesh)o.material=S.mat(0x3a3f43,{roughness:.8})})}b.ships.add(m)})}
+ function marks(side,bd){const b=boards[side];b.marks.clear();bd.shot.forEach((s,i)=>{if(!s)return;const [x,z]=cellXZ(side,i);const hit=bd.occ[i]>=0;const m=new T.Mesh(new T.CylinderGeometry(.12,.1,hit?.5:.25,14),hit?pegR:pegW);m.position.set(x,hit?.3:.15,z);m.castShadow=true;b.marks.add(m);
+  if(hit){const fl=new T.Mesh(new T.ConeGeometry(.16,.4,10),S.mat(0xff9a2e,{emissive:0xff6a00,emissiveIntensity:.9,transparent:true,opacity:.85}));fl.position.set(x,.75,z);fl.userData.flame=true;b.marks.add(fl)}})}
+ S.anims.push(now=>{let any=false;boards.forEach(b=>b.marks.children.forEach(m=>{if(m.userData.flame){m.scale.y=.8+Math.sin(now/90+m.position.x*7)*.25;any=true}}));return any});
+ function update(foe,mine,over){ships(0,foe,over);ships(1,mine,true);marks(0,foe);marks(1,mine);S.dirty()}
+ return {update,destroy:S.destroy}
+}
+
+/* ===== Mühle in 3D ===== */
+function Mill3D(host,onPick){
+ const S=Scene3D(host,{aspect:.86,r:15,el:.9,look:[0,0,.1],yawMax:.45,shadow:6,onPick});const T=S.T;
+ const sc=1.15,xz=i=>[(MXY[i][0]-3)*sc,(MXY[i][1]-3)*sc];
+ S.scene.add(woodBoard(S,8.6,8.6,0xd8b98a,.5,0x5a3a22));
+ const line=S.mat(0x3b2414,{roughness:.7});
+ const seg=(a,b)=>{const [x1,z1]=xz(a),[x2,z2]=xz(b);const L=Math.hypot(x2-x1,z2-z1);const m=new T.Mesh(new T.BoxGeometry(L,.03,.08),line);m.position.set((x1+x2)/2,.035,(z1+z2)/2);m.rotation.y=-Math.atan2(z2-z1,x2-x1);S.scene.add(m)};
+ for(let k=0;k<3;k++)for(let i=0;i<8;i++)seg(8*k+i,8*k+(i+1)%8);[[1,9],[9,17],[3,11],[11,19],[5,13],[13,21],[7,15],[15,23]].forEach(([a,b])=>seg(a,b));
+ const spots=[];for(let i=0;i<24;i++){const [x,z]=xz(i);const d=new T.Mesh(new T.CylinderGeometry(.16,.16,.04,24),line);d.position.set(x,.04,z);S.scene.add(d);
+  const hit=new T.Mesh(new T.CylinderGeometry(.5,.5,.3,16),S.mat(0xffffff,{transparent:true,opacity:0}));hit.position.set(x,.15,z);hit.userData.pick=i;S.scene.add(hit);S.pick.push(hit);spots.push(hit)}
+ const stoneGeo=new T.LatheGeometry([[0,0],[.34,0],[.4,.05],[.42,.14],[.38,.22],[.3,.26],[0,.27]].map(([x,y])=>new T.Vector2(x,y)),40);
+ const mW=new T.MeshPhysicalMaterial({color:0xf1e6d0,roughness:.35,clearcoat:.5}),mB=new T.MeshPhysicalMaterial({color:0x2a1a10,roughness:.4,clearcoat:.5});
+ const stones=new T.Group(),hl=new T.Group();S.scene.add(stones,hl);
+ function update(B,sel,can,removing,millCells){stones.clear();hl.clear();
+  B.forEach((v,i)=>{if(!v)return;const [x,z]=xz(i);const m=new T.Mesh(stoneGeo,v===1?mW:mB);m.position.set(x,.05,z);S.shadowed(m);stones.add(m);
+   if(i===sel){const r=S.ring(.5,0x3f8a52);r.position.set(x,.1,z);hl.add(r)}if(millCells&&millCells.includes(i)){const r=S.ring(.5,0xd9b46a);r.position.set(x,.1,z);hl.add(r)}});
+  (can||[]).forEach(i=>{const [x,z]=xz(i);if(B[i]){const r=S.ring(.5,removing?0xd63a2a:0x3f8a52);r.position.set(x,.1,z);hl.add(r)}else{const d=S.disc(.17,0x3f8a52);d.position.set(x,.07,z);hl.add(d)}});
+  S.dirty()}
+ return {update,destroy:S.destroy}
+}
+
+/* ===== Connect Four Lines in 3D: stehender Rahmen mit echten Löchern, fallende Scheiben ===== */
+function C4_3D(host,onPick){
+ const S=Scene3D(host,{aspect:.8,r:13.5,el:.28,look:[0,2.6,0],yawMax:.5,shadow:7,onPick});const T=S.T;
+ const CW=1,R=.42,W=7*CW+.6,H=6*CW+.6;
+ // Tischschatten-Platte + Standfüße
+ const base=new T.Mesh(new T.BoxGeometry(W+1.2,.3,1.6),S.mat(0x1f4a7e,{roughness:.5}));base.position.y=.15;S.shadowed(base);S.scene.add(base);
+ const blue=S.mat(0x2d5f9e,{roughness:.45});
+ const plate=(z)=>{const sh=new T.Shape();sh.moveTo(-W/2,0);sh.lineTo(W/2,0);sh.lineTo(W/2,H);sh.lineTo(-W/2,H);sh.closePath();
+  for(let c=0;c<7;c++)for(let r=0;r<6;r++){const p=new T.Path();p.absarc((c-3)*CW,(5-r)*CW+.8,R,0,Math.PI*2,true);sh.holes.push(p)}
+  const m=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:2}),blue);m.position.set(0,.3,z);S.shadowed(m);S.scene.add(m);return m};
+ plate(.18);plate(-.3);
+ // Seitenwände + Trennstege
+ const side=(x)=>{const m=new T.Mesh(new T.BoxGeometry(.14,H,.6),blue);m.position.set(x,.3+H/2,0);S.shadowed(m);S.scene.add(m)};side(-W/2+.07);side(W/2-.07);
+ for(let c=1;c<7;c++){const m=new T.Mesh(new T.BoxGeometry(.06,H-.2,.46),S.mat(0x244d80));m.position.set((c-3.5)*CW,.3+H/2,0);S.scene.add(m)}
+ // Klickbare Spalten
+ for(let c=0;c<7;c++){const m=new T.Mesh(new T.BoxGeometry(CW,H+1,1.2),S.mat(0xffffff,{transparent:true,opacity:0}));m.position.set((c-3)*CW,.3+H/2+.5,0);m.userData.pick=c;S.scene.add(m);S.pick.push(m)}
+ const discGeo=new T.CylinderGeometry(R-.04,R-.04,.34,36);const mR=new T.MeshPhysicalMaterial({color:0xd8402f,roughness:.35,clearcoat:.6,emissive:0x5a1208,emissiveIntensity:.25}),mY=new T.MeshPhysicalMaterial({color:0xf0c04a,roughness:.35,clearcoat:.6,emissive:0x5a4208,emissiveIntensity:.25});
+ const discs=new T.Group();S.scene.add(discs);const placed=new Map();
+ const pos=(r,c)=>[(c-3)*CW,(5-r)*CW+.8+.3,0];
+ function update(B,lastI,win){B.forEach((v,i)=>{if(!v)return;const r=Math.floor(i/7),c=i%7;let d=placed.get(i);if(!d){d=new T.Mesh(discGeo,v===1?mR:mY);d.rotation.x=Math.PI/2;S.shadowed(d);const [x,y,z]=pos(r,c);if(i===lastI){d.position.set(x,H+1.2,z);S.tween(d,{x,y,z},420,k=>k*k)}else d.position.set(x,y,z);discs.add(d);placed.set(i,d)}
+   if(win&&win.includes(i)){d.material=d.material.clone();d.material.emissive=new T.Color(0xffffff);d.material.emissiveIntensity=.45}});
+  if(!B.some(Boolean)){discs.clear();placed.clear()}S.dirty()}
+ return {update,destroy:S.destroy}
+}
+
+/* ===== Match Pairs in 3D: Karten liegen auf dem Tisch und drehen sich um ===== */
+function Pairs3D(host,onPick){
+ const S=Scene3D(host,{aspect:.8,r:15,el:.95,look:[0,0,.4],yawMax:.35,shadow:8,onPick});const T=S.T;
+ const COLS=6,CW=1.35,CH=1.8,GX=1.55,GY=2.0;
+ const faceTex=s=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#fffaf0';g.fillRect(0,0,256,256);g.strokeStyle='#d9c49a';g.lineWidth=10;g.strokeRect(14,14,228,228);g.font='140px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s,128,140);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
+ const backTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#2f6b3f';g.fillRect(0,0,256,256);g.strokeStyle='#285c36';g.lineWidth=8;for(let i=-256;i<512;i+=24){g.beginPath();g.moveTo(i,0);g.lineTo(i+256,256);g.stroke()}g.strokeStyle='#f3ead6';g.lineWidth=12;g.strokeRect(16,16,224,224);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();
+ const edge=S.mat(0xe8dcc0,{roughness:.7});const cards=[];let built=false;
+ function build(list){list.forEach((c,i)=>{const mats=[edge,edge,new T.MeshStandardMaterial({map:faceTex(c.s),roughness:.6}),new T.MeshStandardMaterial({map:backTex,roughness:.6}),edge,edge];
+   const m=new T.Mesh(new T.BoxGeometry(CW,.06,CH),mats);const col=i%COLS,row=Math.floor(i/COLS);m.position.set((col-(COLS-1)/2)*GX,.03,(row-1.5)*GY);m.rotation.x=0;m.rotation.z=Math.PI;m.userData.pick=i;S.shadowed(m);S.scene.add(m);S.pick.push(m);cards.push(m)});built=true}
+ S.anims.push(now=>{let any=false;cards.forEach(m=>{const tgt=m.userData.up?0:Math.PI;const d=tgt-m.rotation.z;if(Math.abs(d)>.01){m.rotation.z+=d*.18;m.position.y=.03+Math.abs(Math.sin(m.rotation.z))*.5;any=true}else{m.rotation.z=tgt;m.position.y=.03}});return any});
+ function update(list){if(!built)build(list);list.forEach((c,i)=>{const m=cards[i];m.userData.up=c.up||c.gone;m.visible=!c.gone;});S.dirty()}
+ return {update,destroy:S.destroy}
 }
 
 /* ===== Würfel (gemeinsam) ===== */
@@ -871,7 +1049,7 @@ GAMEFN.ludo=(root,{diff,bots},api)=>{
  setChatPlayers(P.slice(1));
  let cur=0,die=0,tries=0,phase='roll',busy=false;
  const pct=([x,y])=>[4+(x+.5)/11*92,4+(y+.5)/11*92];
- root.innerHTML=`<div class="ludo-wrap"><div class="lboard" id="lb"></div><aside class="panel side"><div class="status" id="ls"><i></i><span></span></div><div class="players" id="lpl" style="flex-direction:column"></div><button class="btn" id="lroll">Würfeln</button><div class="log" id="llog"></div></aside></div>`;
+ root.innerHTML=`<div class="ludo-wrap"><div><div class="c3d" id="l3d"></div><div class="lboard" id="lb"></div></div><aside class="panel side"><div class="status" id="ls"><i></i><span></span></div><div class="players" id="lpl" style="flex-direction:column"></div><button class="btn" id="lroll">Würfeln</button><div class="log" id="llog"></div></aside></div>`;
  const B=$('#lb',root);
  let h='';
  LPATH.forEach((c,i)=>{const [l,t]=pct(c);const st=[0,10,20,30].indexOf(i);h+=`<div class="lcell" style="left:${l}%;top:${t}%;${st>=0?`background:${LCOL[st]};`:''}"></div>`});
@@ -881,7 +1059,10 @@ GAMEFN.ludo=(root,{diff,bots},api)=>{
  const pieceEls=P.map((p,pi)=>p.pcs.map((_,k)=>{const e=document.createElement('button');e.className='lpiece';e.innerHTML=pawnSVG(p.color);e.setAttribute('aria-label',`Figur ${p.name} ${k+1}`);e.onclick=()=>humanPick(pi,k);B.append(e);return e}));
  const absSq=(pi,rel)=>(pi*10+rel)%40;
  function coord(pi,k){const r=P[pi].pcs[k];if(r<0)return LHOME[pi][k];if(r>=40)return LGOAL[pi][r-40];return LPATH[absSq(pi,r)]}
- function posAll(){P.forEach((p,pi)=>p.pcs.forEach((_,k)=>{const [l,t]=pct(coord(pi,k));const e=pieceEls[pi][k];e.style.left=l+'%';e.style.top=t+'%'}))}
+ let l3d=null;if(webglOK()){try{l3d=Ludo3D($('#l3d',root),pk=>{if(pk.die)$('#lroll',root).click();else humanPick(pk.pi,pk.k)});$('#lb',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);l3d=null;$('#l3d',root).remove()}}
+ const mo3=new MutationObserver(()=>{if(!root.isConnected){l3d&&l3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
+ function sync3d(instant){if(!l3d)return;const can=new Set();if(phase==='pick'&&!P[cur].bot)legal(cur,die).forEach(m=>can.add(cur*4+m.k));l3d.update(P,can,die,cur,instant)}
+ function posAll(instant){P.forEach((p,pi)=>p.pcs.forEach((_,k)=>{const [l,t]=pct(coord(pi,k));const e=pieceEls[pi][k];e.style.left=l+'%';e.style.top=t+'%'}));sync3d(instant)}
  function log(t){const d=document.createElement('div');d.textContent=t;$('#llog',root).prepend(d)}
  function legal(pi,d){const p=P[pi],mv=[];const own=r=>p.pcs.includes(r);
   p.pcs.forEach((r,k)=>{if(r<0){if(d===6&&!own(0))mv.push({k,to:0,exit:true})}else if(r<44){const n=r+d;if(n>43||own(n))return;if(n>=40){for(let s=Math.max(r+1,40);s<n;s++)if(own(s))return}mv.push({k,to:n})}});
@@ -893,7 +1074,7 @@ GAMEFN.ludo=(root,{diff,bots},api)=>{
   $('#lpl',root).innerHTML=P.map((q,j)=>`<span class="pl ${j===cur?'cur':''}">${av(q)}${esc(q.name)} <small>${q.pcs.filter(r=>r>=40).length}/4 im Ziel</small></span>`).join('');
   const rb=$('#lroll',root);rb.disabled=p.bot||phase!=='roll'||busy;rb.textContent=tries>0&&!p.bot?`Würfeln (Versuch ${tries+1}/3)`:'Würfeln';
   $('#ldie',root).classList.toggle('can',!p.bot&&phase==='roll'&&!busy)}
- async function rollDie(){busy=true;draw();const e=$('#ldie .die',root);die=1+rnd(6);setPips(e,die);e.classList.remove('roll');e.offsetWidth;e.classList.add('roll');await sleep(550);busy=false;return die}
+ async function rollDie(){busy=true;draw();const e=$('#ldie .die',root);die=1+rnd(6);setPips(e,die);e.classList.remove('roll');e.offsetWidth;e.classList.add('roll');sync3d();await sleep(550);busy=false;return die}
  async function turn(){if(!api.alive())return;const p=P[cur];draw();
   if(p.bot){await sleep(650);await rollDie();if(!api.alive())return;await afterRoll()}}
  async function afterRoll(){const p=P[cur];const mv=legal(cur,die);log(`${p.name} würfelt ${die}`);
@@ -901,10 +1082,10 @@ GAMEFN.ludo=(root,{diff,bots},api)=>{
    if(!p.pcs.some(r=>r>=0&&r<40)&&tries<2&&die!==6){tries++;phase='roll';draw();if(p.bot){await sleep(500);await rollDie();return afterRoll()}return}
    await sleep(600);return endTurn(false)}
   if(p.bot){await sleep(450);return doMove(botPick(mv))}
-  phase='pick';mv.forEach(m=>pieceEls[cur][m.k].classList.add('can'));draw();
+  phase='pick';mv.forEach(m=>pieceEls[cur][m.k].classList.add('can'));draw();sync3d();
   if(mv.length===1){await sleep(500);if(phase==='pick'&&P[cur]===p)doMove(mv[0])}}
  function humanPick(pi,k){if(pi!==cur||phase!=='pick'||P[cur].bot)return;const m=legal(cur,die).find(m=>m.k===k);if(m)doMove(m)}
- async function doMove(m){phase='move';$$('.lpiece.can',root).forEach(e=>e.classList.remove('can'));draw();const p=P[cur];
+ async function doMove(m){phase='move';$$('.lpiece.can',root).forEach(e=>e.classList.remove('can'));draw();sync3d();const p=P[cur];
   if(m.exit){p.pcs[m.k]=0;posAll();await sleep(200)}else{while(p.pcs[m.k]<m.to){p.pcs[m.k]++;posAll();await sleep(170)}}
   const v=victimAt(cur,p.pcs[m.k]);
   if(v){const [q,k]=v;await fxKick(p.color,P[q].color);if(!api.alive())return;P[q].pcs[k]=-1;posAll();log(`${p.name} wirft ${P[q].name} raus!`);
@@ -921,7 +1102,7 @@ GAMEFN.ludo=(root,{diff,bots},api)=>{
    s+=Math.random()*2;if(s>bs){bs=s;best=m}}return best}
  $('#lroll',root).onclick=async()=>{if(P[cur].bot||phase!=='roll'||busy)return;await rollDie();afterRoll()};
  $('#ldie',root).onclick=()=>$('#lroll',root).click();
- posAll();turn();
+ posAll(true);turn();
 };
 
 /* ===== Mau-Mau ===== */
@@ -1078,9 +1259,12 @@ function c4Search(B,p,d,a,b){const o=3-p,moves=[3,2,4,1,5,0,6].filter(c=>c4Drop(
 GAMEFN.vier=(root,{diff,bots},api)=>{
  const bot=bots[0];const B=Array(C4W*C4H).fill(0);let cur=1,busy=false,over=false,lastI=-1;
  root.innerHTML=`<div class="center"><div class="status" id="vs"><i></i><span></span></div><div class="players"><span class="pl">${av({...me,color:'#b8352b'})}${esc(me.name)} <small>Rot</small></span><span class="pl">${av({...bot,color:'#d9a520'})}${esc(bot.name)} <small>Gelb</small></span></div>
- <div class="c4" id="c4"></div></div>`;
+ <div class="c3d" id="v3d"></div><div class="c4" id="c4"></div></div>`;
+ let v3d=null;if(webglOK()){try{v3d=C4_3D($('#v3d',root),c=>{if(!over&&!busy&&cur===1)move(c,1)});$('#c4',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);v3d=null;$('#v3d',root).remove()}}
+ const mo3=new MutationObserver(()=>{if(!root.isConnected){v3d&&v3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
  function render(hl){$('#c4',root).innerHTML=Array.from({length:C4W},(_,c)=>`<button class="c4col" data-c="${c}" aria-label="Spalte ${c+1}" ${over||busy||cur!==1||c4Drop(B,c)<0?'disabled':''}>${Array.from({length:C4H},(_,r)=>{const v=B[r*C4W+c];return `<span class="c4h">${v?`<i class="c4d ${v===1?'r':'y'} ${hl&&hl.includes(r*C4W+c)?'win':''} ${r*C4W+c===lastI?'new':''}" style="--r:${r}"></i>`:''}</span>`}).join('')}</button>`).join('');
   $$('.c4col',root).forEach(b=>b.onclick=()=>move(+b.dataset.c,1));
+  if(v3d)v3d.update(B,lastI,hl||null);
   $('#vs span',root).textContent=over?'Spiel vorbei':cur===1?'Du bist am Zug!':`${bot.name} überlegt…`}
  function move(c,p){if(over||(p===1&&(busy||cur!==1)))return;const r=c4Drop(B,c);if(r<0)return;B[r*C4W+c]=p;lastI=r*C4W+c;const w=c4Win(B,p);
   if(w){over=true;render(w);stamp('Vier in einer Reihe!');api.end(p===1,p===1?'Vier in einer Reihe – gewonnen!':`${esc(bot.name)} hat vier in einer Reihe.`);return}
@@ -1100,9 +1284,12 @@ GAMEFN.memory=(root,{diff,bots},api)=>{
  const P=[{...me,pts:0},...bots.map(b=>({...b,bot:true,pts:0}))];let cur=0,busy=false,open=[],over=false;
  const cards=shuffle([...MP_SYM,...MP_SYM].map((s,i)=>({s,gone:false,up:false})));const seen=new Map();
  const memChance={easy:.25,medium:.6,hard:.95}[diff];
- root.innerHTML=`<div class="center"><div class="status" id="ps"><i></i><span></span></div><div class="players" id="ppl"></div><div class="mpg" id="mpg"></div></div>`;
+ root.innerHTML=`<div class="center"><div class="status" id="ps"><i></i><span></span></div><div class="players" id="ppl"></div><div class="c3d" id="p3d"></div><div class="mpg" id="mpg"></div></div>`;
+ let p3d=null;if(webglOK()){try{p3d=Pairs3D($('#p3d',root),i=>{if(!P[cur].bot&&!busy)flip(i)});$('#mpg',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);p3d=null;$('#p3d',root).remove()}}
+ const mo3=new MutationObserver(()=>{if(!root.isConnected){p3d&&p3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
  function render(){$('#mpg',root).innerHTML=cards.map((c,i)=>`<button class="mpc ${c.up||c.gone?'up':''} ${c.gone?'gone':''}" data-i="${i}" aria-label="Karte ${i+1}" ${c.gone?'disabled':''}><span class="bk"></span><span class="fr">${c.s}</span></button>`).join('');
   $$('.mpc',root).forEach(b=>b.onclick=()=>{if(!P[cur].bot&&!busy)flip(+b.dataset.i)});
+  if(p3d)p3d.update(cards);
   $('#ppl',root).innerHTML=P.map((q,j)=>`<span class="pl ${j===cur?'cur':''}">${av(q)}${esc(q.name)} <small>${q.pts} Paare</small></span>`).join('');
   $('#ps span',root).textContent=over?'Spiel vorbei':P[cur].bot?`${P[cur].name} ist am Zug…`:'Decke zwei Karten auf!'}
  function remember(i){if(Math.random()<memChance)seen.set(i,cards[i].s)}
@@ -1144,7 +1331,7 @@ function mSearch(st,pl,d,a,b){if(mLost(st,pl))return -10000-d;if(mLost(st,3-pl))
  const ms=mMoves(st,pl);ms.sort((x,y)=>(y.r>=0)-(x.r>=0));let best=-1e9;for(const m of ms){const v=-mSearch(mApply(st,m,pl),3-pl,d-1,-b,-a);if(v>best)best=v;if(v>a)a=v;if(a>=b)break}return best}
 GAMEFN.muehle=(root,{diff,bots},api)=>{
  const bot=bots[0];let st={B:Array(24).fill(0),hand:{1:9,2:9}},cur=1,sel=-1,removing=false,pendMove=null,over=false,moves=0;
- root.innerHTML=`<div class="ch-wrap"><div class="mboard"><svg viewBox="-0.6 -0.6 7.2 7.2" id="msv"></svg></div><aside class="panel side"><div class="status" id="mst"><i></i><span></span></div><div class="players" style="flex-direction:column" id="mpl"></div><div class="log" id="mlog"></div></aside></div>`;
+ root.innerHTML=`<div class="ch-wrap"><div><div class="c3d" id="m3d"></div><div class="mboard" id="mb2d"><svg viewBox="-0.6 -0.6 7.2 7.2" id="msv"></svg></div></div><aside class="panel side"><div class="status" id="mst"><i></i><span></span></div><div class="players" style="flex-direction:column" id="mpl"></div><div class="log" id="mlog"></div></aside></div>`;
  function log(t){const d=document.createElement('div');d.textContent=t;$('#mlog',root).prepend(d)}
  function render(hl){const sv=$('#msv',root);let h='<g fill="none" stroke="#3b2414" stroke-width=".07"><rect x="0" y="0" width="6" height="6"/><rect x="1" y="1" width="4" height="4"/><rect x="2" y="2" width="2" height="2"/><path d="M3 0v2M3 4v2M0 3h2M4 3h2"/></g>';
   const can=new Set();if(!over&&cur===1){if(removing)mRemovable(pendMove.B,2).forEach(i=>can.add(i));else if(st.hand[1]>0)st.B.forEach((v,i)=>!v&&can.add(i));else if(sel>=0)mMoves(st,1).filter(m=>m.f===sel).forEach(m=>can.add(m.t));else mMoves(st,1).forEach(m=>can.add(m.f))}
@@ -1155,6 +1342,7 @@ GAMEFN.muehle=(root,{diff,bots},api)=>{
    h+=`<circle class="mpt" data-i="${i}" cx="${x}" cy="${y}" r=".45" fill="transparent"/>`});
   sv.innerHTML=`<defs><radialGradient id="sw" cx=".35" cy=".3"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#d9ccb0"/></radialGradient><radialGradient id="sb" cx=".35" cy=".3"><stop offset="0" stop-color="#6b4a33"/><stop offset="1" stop-color="#1e120a"/></radialGradient></defs>`+h;
   $$('.mpt',sv).forEach(c=>c.onclick=()=>click(+c.dataset.i));
+  if(m3d)m3d.update(B,sel,[...can],removing,hl||null);
   const info=p=>`${p===1?esc(me.name):esc(bot.name)} <small>${st.B.filter(v=>v===p).length} auf dem Brett · ${st.hand[p]} in der Hand</small>`;
   $('#mpl',root).innerHTML=`<span class="pl ${cur===1?'cur':''}">${av(me)}${info(1)}</span><span class="pl ${cur===2?'cur':''}">${av(bot)}${info(2)}</span>`;
   $('#mst span',root).textContent=over?'Spiel vorbei':cur===2?`${bot.name} ist am Zug…`:removing?'Mühle! Nimm einen Stein':st.hand[1]>0?'Setze einen Stein':st.B.filter(v=>v===1).length===3?'Springen erlaubt!':'Ziehe einen Stein'}
@@ -1175,6 +1363,8 @@ GAMEFN.muehle=(root,{diff,bots},api)=>{
   if(diff==='easy'){m=Math.random()<.5&&ms.some(x=>x.r>=0)?pick(ms.filter(x=>x.r>=0)):pick(ms)}
   else{const d=diff==='medium'?2:(st.hand[2]>0?4:5);let bs=-1e9;for(const x of shuffle(ms)){const v=-mSearch(mApply(st,x,2),1,d-1,-1e9,1e9);if(v>bs){bs=v;m=x}}}
   finish(m,2)}
+ let m3d=null;if(webglOK()){try{m3d=Mill3D($('#m3d',root),i=>click(i));$('#mb2d',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);m3d=null;$('#m3d',root).remove()}}
+ const mo3=new MutationObserver(()=>{if(!root.isConnected){m3d&&m3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
  render();
 };
 
@@ -1189,7 +1379,7 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
  const bot=bots[0];let mine=bsPlace(),foe=bsPlace(),phase='setup',busy=false,over=false;
  const ai={hits:[]};
  root.innerHTML=`<div class="center" style="margin-bottom:14px"><div class="status" id="bst"><i></i><span></span></div><div class="wpctl" id="bsc"><button class="btn paper" id="bsr">Neu verteilen</button><button class="btn" id="bsg">Los geht’s!</button></div></div>
- <div class="bs"><section><h3>${esc(bot.name)}s Meer</h3><div class="grid10" id="gf"></div><div class="fleet" id="ff"></div></section><section><h3>Dein Meer</h3><div class="grid10" id="gm"></div><div class="fleet" id="fm"></div></section></div>`;
+ <div class="c3d wide" id="f3d"></div><div class="bs" id="bs2d"><section><h3>${esc(bot.name)}s Meer</h3><div class="grid10" id="gf"></div><div class="fleet" id="ff"></div></section><section><h3>Dein Meer</h3><div class="grid10" id="gm"></div><div class="fleet" id="fm"></div></section></div>`;
  const L='ABCDEFGHIJ';
  function grid(el,bd,own){let h='<span></span>'+[...Array(10)].map((_,i)=>`<span class="lbl">${i+1}</span>`).join('');
   for(let r=0;r<10;r++){h+=`<span class="lbl">${L[r]}</span>`;for(let c=0;c<10;c++){const i=r*10+c,s=bd.shot[i],sh=bd.occ[i],sunk=sh>=0&&bd.ships[sh].hits===bd.ships[sh].len;
@@ -1199,7 +1389,8 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
  function render(){grid($('#gf',root),foe,false);grid($('#gm',root),mine,true);fleet($('#ff',root),foe);fleet($('#fm',root),mine);
   $('#bst span',root).textContent=over?'Spiel vorbei':phase==='setup'?'Stelle deine Flotte auf':busy?`${bot.name} zielt…`:'Du bist dran – schieß!';
   $('#bsc',root).classList.toggle('hidden',phase!=='setup');
-  if(phase==='play'&&!busy&&!over)$$('#gf .cell.t',root).forEach(b=>b.onclick=()=>shoot(+b.dataset.i))}
+  if(phase==='play'&&!busy&&!over)$$('#gf .cell.t',root).forEach(b=>b.onclick=()=>shoot(+b.dataset.i));
+  if(f3d)f3d.update(foe,mine,over)}
  function splash(gridId,i){const c=$(`#${gridId} .cell[data-i="${i}"]`,root);if(c){const s=document.createElement('span');s.className='splash';c.append(s);setTimeout(()=>s.remove(),650)}}
  async function fire(bd,i,gridId,byHuman){bd.shot[i]=1;const sh=bd.occ[i];
   if(sh<0){render();splash(gridId,i);return 'miss'}
@@ -1226,6 +1417,8 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
   while(api.alive()&&!over){await sleep(750);const i=aiPick();const r=await fire(mine,i,'gm',false);if(!api.alive())return;
    if(allSunk(mine)){over=true;render();api.end(false,`${esc(bot.name)} hat deine ganze Flotte versenkt.`);return}if(r==='miss')break}
   busy=false}
+ let f3d=null;if(webglOK()){try{f3d=Fleet3D($('#f3d',root),pk=>{if(phase==='play'&&!pk.side)shoot(pk.i)});$('#bs2d',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);f3d=null;$('#f3d',root).remove()}}
+ const mo3=new MutationObserver(()=>{if(!root.isConnected){f3d&&f3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
  $('#bsr',root).onclick=()=>{mine=bsPlace();render()};
  $('#bsg',root).onclick=()=>{phase='play';render();addMsg(null,'Die Schlacht beginnt!',1)};
  render();
