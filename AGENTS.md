@@ -3,7 +3,7 @@
 Gilt für ChatGPT, Claude und jede andere KI, die an diesem Repo arbeitet. Das GitHub-Repository mit dieser Dokumentation ist das gemeinsame Projektgedächtnis, nicht der jeweilige Chat.
 
 ## 1. Projekt
-- Projektname: Spieltisch (Arbeitstitel; Spiele heißen Dice Lounge, Race & Roll, Color Clash, Schach, Mühle, Fleet Battle, Connect Four Lines, Match Pairs)
+- Projektname: Spieltisch (Arbeitstitel; Spiele heißen Dice Lounge, Race & Roll, Color Clash, Schach, Mühle, Fleet Battle, Connect Four Lines, Match Pairs, Tic Tac Toe)
 - Projektinhaber: Sebi; Mitentwickler: Alexander (arbeitet mit ChatGPT)
 - Typ: Browserbasierte Brett-, Karten- und Würfelspiele, gegen Bots, später online
 - Technik: HTML5, CSS3, Vanilla JavaScript, three.js (r160, `vendor/`) für 3D. Genehmigt von Sebi am 16.12.2026. Keine weiteren Bibliotheken ohne Zustimmung.

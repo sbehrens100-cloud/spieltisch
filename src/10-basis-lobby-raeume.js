@@ -85,6 +85,7 @@ const ART={
  schiffe:`<svg viewBox="0 0 200 120">${felt('#1f5172')}<g stroke="#ffffff22">${Array.from({length:11},(_,i)=>`<path d="M${i*20} 0v120M0 ${i*12}h200"/>`).join('')}</g><path d="M40 70h110l-14 18H52z" fill="#7b868d"/><rect x="80" y="55" width="40" height="15" fill="#8e989f"/><circle cx="150" cy="40" r="14" fill="#ff8a3d"/><circle cx="150" cy="40" r="7" fill="#ffd36b"/></svg>`,
  rallye:`<svg viewBox="0 0 200 120">${felt('#6b4526')}<path d="M10 90C40 20 90 110 120 50S190 30 190 90" fill="none" stroke="#efe3c8" stroke-width="18" stroke-linecap="round" opacity=".9"/><g transform="translate(95 62) rotate(-30)"><rect x="-14" y="-8" width="28" height="16" rx="5" fill="#b8352b"/><rect x="-4" y="-6" width="9" height="12" rx="2" fill="#fff8"/></g></svg>`,
  vier:`<svg viewBox="0 0 200 120">${felt('#2d5f9e')}${Array.from({length:18},(_,i)=>`<circle cx="${40+(i%6)*24}" cy="${25+Math.floor(i/6)*32}" r="9" fill="${[2,7,8,13,14,15].includes(i)?(i%2?'#d9a520':'#b8352b'):'#163f5e'}"/>`).join('')}</svg>`,
+ ttt:`<svg viewBox="0 0 200 120">${felt('#e0c9a0')}<g stroke="#3b2414" stroke-width="5"><path d="M78 15v90M122 15v90M45 45h110M45 75h110"/></g><g stroke="#b8352b" stroke-width="8" stroke-linecap="round"><path d="M52 22l16 16M68 22l-16 16M96 52l16 16M112 52l-16 16M140 82l16 16M156 82l-16 16"/></g><circle cx="144" cy="30" r="9" fill="none" stroke="#2d5f9e" stroke-width="7"/><circle cx="60" cy="90" r="9" fill="none" stroke="#2d5f9e" stroke-width="7"/></svg>`,
  dame:`<svg viewBox="0 0 200 120">${felt('#5a3a22')}${[[60,40,'#b8352b'],[100,40,'#b8352b'],[80,80,'#222'],[140,80,'#222']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="16" fill="${c}" stroke="#fff6" stroke-width="3"/>`).join('')}</svg>`,
  backgammon:`<svg viewBox="0 0 200 120">${felt('#c9a878')}${Array.from({length:8},(_,i)=>`<path d="M${20+i*22} 0l11 50 11-50z" fill="${i%2?'#6b4a2a':'#efe3c8'}"/><path d="M${20+i*22} 120l11-50 11 50z" fill="${i%2?'#efe3c8':'#6b4a2a'}"/>`).join('')}</svg>`,
  handel:`<svg viewBox="0 0 200 120">${felt('#d9c49a')}<rect x="30" y="15" width="140" height="90" fill="none" stroke="#6b4a2a" stroke-width="10"/><path d="M85 75v-22l15-12 15 12v22z" fill="#3f8a52"/><path d="M120 75v-15l9-8 9 8v15z" fill="#b8352b"/></svg>`,
@@ -100,7 +101,8 @@ const GAMES=[
  {id:'muehle',name:'Mühle',d:'Setzen, ziehen, springen – drei in einer Reihe.',max:2,fixed:2},
  {id:'schiffe',name:'Fleet Battle',d:'Finde die Flotte, bevor sie deine findet.',max:2,fixed:2},
  {id:'vier',name:'Connect Four Lines',d:'Steine einwerfen, vier in eine Reihe bringen.',max:2,fixed:2},
- {id:'memory',name:'Match Pairs',d:'Karten aufdecken, Paare finden, gut merken.',max:4}];
+ {id:'memory',name:'Match Pairs',d:'Karten aufdecken, Paare finden, gut merken.',max:4},
+ {id:'ttt',name:'Tic Tac Toe',d:'Drei in einer Reihe – schnell und klassisch.',max:2,fixed:2}];
 const SOON=[['handel','Property Empire'],['word','Word Masters'],['dame','Dame'],['backgammon','Backgammon'],['karten','Rommé & Skat'],['halma','Sternhalma']];
 const gname=id=>GAMES.find(g=>g.id===id).name;
 
@@ -111,7 +113,7 @@ let ROOMS=[
  {id:'r3',name:'Familien-Clash',game:'maumau',host:{name:'Mia',color:'#c8961c'},players:[{name:'Mia',color:'#c8961c'},{name:'Paul',color:'#2d5f9e'},{name:'Lea',color:'#b8352b'}],max:4},
  {id:'r4',name:'Würfelrunde',game:'wuerfel',host:{name:'Ben',color:'#2d5f9e'},players:[{name:'Ben',color:'#2d5f9e'},{name:'Ida',color:'#3f8a52'},{name:'Tim',color:'#c8961c'},{name:'Zoe',color:'#8a4fb0'}],max:4}];
 function lobby(scrollRooms){
- gameToken++;setChatPlayers([]);
+ gameToken++;clearScenes();setChatPlayers([]);
  app.innerHTML=`<div class="wrap">
  <section class="hero"><h1>Spielabend am Holztisch</h1><p>Such dir ein Spiel aus und spiel gegen Bots – leicht, mittel oder schwer. Oder schau dir an, wie Online-Räume später aussehen.</p></section>
  <div class="lob">
@@ -147,7 +149,7 @@ function createRoom(){let game='ludo',vis='public';
   $('#rg',b).value=game;$$('#rv button',b).forEach(x=>x.onclick=()=>{vis=x.dataset.v;$$('#rv button',b).forEach(y=>y.classList.toggle('on',y===x))});
   $('#rc',b).onclick=closeModal;$('#ro',b).onclick=()=>{const g=GAMES.find(x=>x.id===$('#rg',b).value);closeModal();
    waitRoom({id:'mine',name:$('#rn',b).value.trim()||'Mein Spieltisch',game:g.id,host:me,players:[],max:g.max,private:vis==='private'},true)}})}
-function waitRoom(r,host){gameToken++;const g=GAMES.find(x=>x.id===r.game);
+function waitRoom(r,host){gameToken++;clearScenes();const g=GAMES.find(x=>x.id===r.game);
  const seats=[...(host?[]:r.players.map(p=>({...p,demo:true}))),{...me,you:true}];let diff=store.get('diff','medium');
  const code=Math.random().toString(36).slice(2,6).toUpperCase();
  function draw(){setChatPlayers(seats.map(s=>s.you?me:s));
@@ -168,7 +170,7 @@ function waitRoom(r,host){gameToken++;const g=GAMES.find(x=>x.id===r.game);
 
 /* ===== Spiel-Rahmen ===== */
 const GAMEFN={};
-function startGame(id,diff,bots,roomName){gameToken++;const tok=gameToken;
+function startGame(id,diff,bots,roomName){gameToken++;clearScenes();const tok=gameToken;
  const g=GAMES.find(x=>x.id===id);
  app.innerHTML=`<div class="wrap"><div class="gbar"><button class="btn ghost sm" id="back">← Lobby</button><h2>${g.name}</h2><span class="tag">Bots: ${DIFF[diff]}</span>${roomName?`<span class="tag">${esc(roomName)}</span>`:''}<button class="btn ghost sm" id="rules">Regeln</button><button class="btn ghost sm" id="again">Neu starten</button></div><div id="game"></div></div>`;
  $('#back').onclick=()=>{location.hash='lobby';lobby()};
@@ -188,4 +190,5 @@ const RULES={
  muehle:`<ul><li>Erst setzt jeder abwechselnd 9 Steine.</li><li>Dann zieht man Steine auf ein benachbartes freies Feld.</li><li>Drei in einer Reihe = Mühle: Du nimmst einen gegnerischen Stein (nicht aus einer Mühle, solange es andere gibt).</li><li>Mit nur 3 Steinen darfst du springen. Wer weniger als 3 Steine hat oder nicht ziehen kann, verliert.</li></ul>`,
  vier:`<ul><li>Werft abwechselnd einen Stein in eine Spalte – er fällt nach unten.</li><li>Wer zuerst vier eigene Steine waagerecht, senkrecht oder diagonal in einer Reihe hat, gewinnt.</li><li>Ist das Brett voll, ist es unentschieden.</li></ul>`,
  memory:`<ul><li>Decke zwei Karten auf. Sind sie gleich, bekommst du das Paar und darfst weitermachen.</li><li>Sonst werden sie wieder umgedreht und der Nächste ist dran.</li><li>Bots merken sich Karten: leicht vergisst viel, schwer fast nichts.</li><li>Wer am Ende die meisten Paare hat, gewinnt.</li></ul>`,
+ ttt:`<ul><li>Du setzt X, der Bot setzt O, abwechselnd auf ein freies Feld.</li><li>Wer zuerst drei in einer Reihe hat (waagerecht, senkrecht, diagonal), gewinnt.</li><li>Sind alle Felder voll, ist es unentschieden. Der schwere Bot spielt perfekt – gegen ihn ist Remis das Beste.</li></ul>`,
  schiffe:`<ul><li>Jede Flotte: 5er, 4er, zwei 3er und ein 2er. Schiffe berühren sich nicht.</li><li>Tippe ein Feld im gegnerischen Meer an. Bei Treffer darfst du nochmal schießen.</li><li>Wer zuerst alle Schiffe versenkt, gewinnt.</li></ul>`};

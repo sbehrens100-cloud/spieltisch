@@ -114,7 +114,7 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
 };
 
 /* ===== Rallye-Konzept ===== */
-function rallye(){gameToken++;setChatPlayers([]);
+function rallye(){gameToken++;clearScenes();setChatPlayers([]);
  const car=(x,y,r,c,n)=>`<g transform="translate(${x} ${y}) rotate(${r})"><ellipse cx="0" cy="4" rx="30" ry="18" fill="rgba(0,0,0,.3)"/><rect x="-28" y="-16" width="56" height="32" rx="12" fill="${c}"/><rect x="-6" y="-12" width="20" height="24" rx="5" fill="#cfe6f5" opacity=".9"/><circle cx="-4" cy="0" r="7" fill="#f3d2b0"/><rect x="-24" y="-22" width="12" height="8" rx="3" fill="#222"/><rect x="12" y="-22" width="12" height="8" rx="3" fill="#222"/><rect x="-24" y="14" width="12" height="8" rx="3" fill="#222"/><rect x="12" y="14" width="12" height="8" rx="3" fill="#222"/><text x="-18" y="5" font-size="12" font-weight="800" fill="#fff">${n}</text></g>`;
  const box=(x,y)=>`<g transform="translate(${x} ${y}) rotate(12)"><rect x="-16" y="-16" width="32" height="32" rx="7" fill="#fff6d8" stroke="#d9b46a" stroke-width="3"/><text x="0" y="8" text-anchor="middle" font-size="22" font-weight="800" fill="#b8352b">?</text></g>`;
  app.innerHTML=`<div class="wrap"><div class="gbar"><button class="btn ghost sm" id="back">← Lobby</button><h2>Spieltisch Rallye</h2><span class="tag">Konzept</span></div>

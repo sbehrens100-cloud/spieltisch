@@ -1,7 +1,7 @@
 
 /* ===== Connect Four Lines in 3D: stehender Rahmen mit echten Löchern, fallende Scheiben ===== */
 function C4_3D(host,onPick){
- const S=Scene3D(host,{aspect:.8,r:14,el:.3,look:[0,3.3,0],yawMax:.45,shadow:7,onPick});const T=S.T;
+ const S=Scene3D(host,{r:19,el:.32,look:[0,3.0,0],top:-.2,yawMax:.5,shadow:7,onPick});const T=S.T;
  const front=new T.DirectionalLight(0xfff1dc,.9);front.position.set(2,6,12);S.scene.add(front);
  const CW=1,R=.42,W=7*CW+.6,H=6*CW+.6;
  // Tischschatten-Platte + Standfüße
@@ -27,7 +27,7 @@ function C4_3D(host,onPick){
 
 /* ===== Match Pairs in 3D: Karten liegen auf dem Tisch und drehen sich um ===== */
 function Pairs3D(host,onPick){
- const S=Scene3D(host,{aspect:.8,r:15,el:.95,look:[0,0,.4],yawMax:.35,shadow:8,onPick});const T=S.T;
+ const S=Scene3D(host,{r:20,el:.95,look:[0,0,.4],top:-.16,yawMax:.45,shadow:8,onPick});const T=S.T;
  const COLS=6,CW=1.35,CH=1.8,GX=1.55,GY=2.0;
  const faceTex=s=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#fffaf0';g.fillRect(0,0,256,256);g.strokeStyle='#d9c49a';g.lineWidth=10;g.strokeRect(14,14,228,228);g.font='140px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s,128,140);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
  const backTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#2f6b3f';g.fillRect(0,0,256,256);g.strokeStyle='#285c36';g.lineWidth=8;for(let i=-256;i<512;i+=24){g.beginPath();g.moveTo(i,0);g.lineTo(i+256,256);g.stroke()}g.strokeStyle='#f3ead6';g.lineWidth=12;g.strokeRect(16,16,224,224);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();

@@ -37,3 +37,19 @@
 .c3d{filter:drop-shadow(0 30px 30px rgba(0,0,0,.55))}
 .c3d:empty{display:none}
 </style>
+<style>
+.ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,360px);aspect-ratio:1;padding:10px;border-radius:14px;background:#e0c9a0;box-shadow:inset 0 0 0 8px #6b4a2a,0 14px 0 #3a2212,0 40px 50px rgba(0,0,0,.6);transform:rotateX(var(--tilt))}
+.tc{border:0;border-radius:8px;background:rgba(0,0,0,.08);font:700 48px 'Nunito Sans';color:#b8352b}
+.tc:nth-child(even){color:#2d5f9e}.tc.win{background:rgba(63,138,82,.4)}
+</style>
+<style>
+/* Vollbild-3D: der Tisch ist die Szene, UI liegt darüber */
+canvas.scene3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;cursor:pointer;touch-action:none}
+body.has3d::before{display:none}
+.scene-host{min-height:58vh}
+@media(max-width:860px){.scene-host{min-height:52vh}}
+header.top,.gbar,.side,.panel,#chat,#chatFab,#cams,#modal,#toast,#fx,.stamp,.wpctl,.dlrow,.status,.players,.dltop,.banner{position:relative;z-index:3}
+header.top{z-index:4}#chatFab,#chat{position:fixed}#modal,#fx,#toast{position:fixed}.stamp{position:fixed}
+main{pointer-events:none}main .gbar,main .side,main .panel,main button,main .players,main .status,main .dlrow,main .wpctl,main .dltop,main .banner,main .sheet,main .clipb,main .tray3d,main .mm,main .wait,main .lob,main .sec,main .hero,main .ral,main .c4,main .ttt,main .mpg,main .grid10,main .cboard,main .lboard,main .mboard{pointer-events:auto}
+body.has3d main .c3d{pointer-events:none}
+</style>

@@ -1,7 +1,7 @@
 
 /* ===== Mühle in 3D ===== */
 function Mill3D(host,onPick){
- const S=Scene3D(host,{aspect:.86,r:15,el:.9,look:[0,0,.1],yawMax:.45,shadow:6,onPick});const T=S.T;
+ const S=Scene3D(host,{r:17,el:.9,top:-.1,look:[0,0,.1],yawMax:.5,shadow:6,onPick});const T=S.T;
  const sc=1.15,xz=i=>[(MXY[i][0]-3)*sc,(MXY[i][1]-3)*sc];
  S.scene.add(woodBoard(S,8.6,8.6,0xd8b98a,.5,0x5a3a22));
  const line=S.mat(0x3b2414,{roughness:.7});

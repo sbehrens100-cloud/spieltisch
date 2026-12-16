@@ -1,17 +1,26 @@
 
 /* ===== Gemeinsame 3D-Basis (three.js): Szene, Licht, Kamera, Klick, Tweens ===== */
+const SCENES=[];function clearScenes(){while(SCENES.length)SCENES.pop().destroy()}
 function Scene3D(host,o){
- const T=THREE,W=host.clientWidth||600,asp=o.aspect||.8,H=Math.round(W*asp);
+ const T=THREE;const full=o.full!==false;const size=()=>full?[innerWidth,innerHeight]:[host.clientWidth||600,Math.round((host.clientWidth||600)*(o.aspect||.8))];
+ let [W,H]=size();
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(W,H,false);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
- const el=renderer.domElement;el.style.cssText='display:block;width:100%;height:auto;border-radius:12px;cursor:pointer;touch-action:manipulation';host.append(el);
- const scene=new T.Scene();const cam=new T.PerspectiveCamera(o.fov||34,W/H,.1,100);
- let yaw=0,pitch=0;const R=o.r||13,EL=o.el||.7,look=o.look||[0,0,0],ym=o.yawMax==null?.5:o.yawMax;
- function placeCam(){const e=EL+pitch;cam.position.set(Math.sin(yaw)*R*Math.cos(e)+look[0],R*Math.sin(e)+look[1],Math.cos(yaw)*R*Math.cos(e)+look[2]);cam.lookAt(...look)}placeCam();
+ const el=renderer.domElement;
+ if(full){el.className='scene3d';document.body.append(el);host.classList.add('scene-host');document.body.classList.add('has3d')}else{el.style.cssText='display:block;width:100%;height:auto;border-radius:12px;cursor:pointer;touch-action:manipulation';host.append(el)}
+ const scene=new T.Scene();const cam=new T.PerspectiveCamera(o.fov||34,W/H,.1,200);
+ let yaw=0,pitch=0;const R=o.r||13,EL=o.el||.7,look=(o.look||[0,0,0]).slice(),ym=o.yawMax==null?.5:o.yawMax;
+ // Im Vollbild: Brett links von der Seitenleiste und unter der Kopfzeile platzieren
+ function frame(){if(!full)return;const panel=innerWidth>960?.11:0,top=o.top!=null?o.top:.1;cam.setViewOffset(W,H,-W*panel,H*top,W,H)}
+ function placeCam(){const e=EL+pitch;cam.position.set(Math.sin(yaw)*R*Math.cos(e)+look[0],R*Math.sin(e)+look[1],Math.cos(yaw)*R*Math.cos(e)+look[2]);cam.lookAt(...look)}placeCam();frame();
  scene.add(new T.HemisphereLight(0xfff1dc,0x3a2414,.75));
  const key=new T.DirectionalLight(0xffe6c0,2.0);key.position.set(-6,10,5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);const sz=o.shadow||7;
  Object.assign(key.shadow.camera,{left:-sz,right:sz,top:sz,bottom:-sz,near:1,far:40});key.shadow.bias=-.0006;key.shadow.radius=4;scene.add(key);
  const fill=new T.DirectionalLight(0xcfe3ff,.45);fill.position.set(6,5,-5);scene.add(fill);
+ // Der Tisch selbst ist Teil der Szene: große Holzplatte mit Foto-Textur, Lampenlicht, Dunkelheit zum Rand
+ if(full){const tex=new T.TextureLoader().load('assets/tisch.jpg',()=>{dirty=true});tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;tex.repeat.set(3,3);tex.anisotropy=8;
+  const table=new T.Mesh(new T.PlaneGeometry(140,140),new T.MeshStandardMaterial({map:tex,roughness:.7,metalness:.05}));table.rotation.x=-Math.PI/2;table.position.y=-(o.tableDrop||.55);table.receiveShadow=true;scene.add(table);
+  const lamp=new T.PointLight(0xffc98a,60,60,1.6);lamp.position.set(-10,9,-4);scene.add(lamp);scene.fog=new T.FogExp2(0x1a0d05,.018)}
  const pick=[],tweens=[];let dirty=true,alive=true;
  function tween(obj,to,ms,ease,done){tweens.push({obj,from:{x:obj.position.x,y:obj.position.y,z:obj.position.z},to,ms,t0:performance.now(),ease:ease||(k=>1-Math.pow(1-k,3)),done,arc:to.arc||0})}
  const anims=[];
@@ -26,12 +35,13 @@ function Scene3D(host,o){
  el.addEventListener('pointerup',e=>{const m=moved;down=null;if(m||!o.onPick)return;const r=el.getBoundingClientRect();v.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(v,cam);
   const hit=ray.intersectObjects(pick,true)[0];if(!hit)return;let ob=hit.object;while(ob&&ob.userData.pick==null)ob=ob.parent;if(ob)o.onPick(ob.userData.pick,hit)});
  el.addEventListener('pointerleave',()=>{down=null});
- const ro=new ResizeObserver(()=>{const w=host.clientWidth;if(!w)return;const h=Math.round(w*asp);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true});ro.observe(host);
+ const onResize=()=>{[W,H]=size();if(!W)return;renderer.setSize(W,H,false);cam.aspect=W/H;frame();cam.updateProjectionMatrix();dirty=true};
+ const ro=new ResizeObserver(onResize);ro.observe(host);addEventListener('resize',onResize);
  const mat=(c,x={})=>new T.MeshStandardMaterial({color:c,roughness:.5,...x});
  const shadowed=obj=>{obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return obj};
  const ring=(r,c)=>{const m=new T.Mesh(new T.TorusGeometry(r,.035,10,40),mat(c,{emissive:c,emissiveIntensity:.35}));m.rotation.x=Math.PI/2;return m};
  const disc=(r,c)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,.04,28),mat(c,{emissive:c,emissiveIntensity:.3,transparent:true,opacity:.9}));return m};
- return {T,scene,cam,renderer,el,pick,tween,anims,mat,shadowed,ring,disc,dirty:()=>{dirty=true},destroy(){alive=false;ro.disconnect();renderer.dispose();el.remove()}}
+ const api={T,scene,cam,renderer,el,pick,tween,anims,mat,shadowed,ring,disc,dirty:()=>{dirty=true},destroy(){if(!alive)return;alive=false;const ix=SCENES.indexOf(api);if(ix>=0)SCENES.splice(ix,1);ro.disconnect();removeEventListener('resize',onResize);renderer.dispose();el.remove();host.classList.remove('scene-host');document.body.classList.remove('has3d')}};SCENES.push(api);return api
 }
 // Holzbrett mit Rand
 function woodBoard(S,w,d,top,h,color){const T=S.T;const g=new T.Group();const base=new T.Mesh(new T.BoxGeometry(w,h,d),S.mat(color||0x4a2c17,{roughness:.55}));base.position.y=-h/2;g.add(base);

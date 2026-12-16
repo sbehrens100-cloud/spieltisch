@@ -1,7 +1,7 @@
 
 /* ===== Race & Roll in 3D ===== */
 function Ludo3D(host,onPick){
- const S=Scene3D(host,{aspect:.9,r:21,el:.84,look:[0,0,.2],yawMax:.4,shadow:8,onPick});const T=S.T;
+ const S=Scene3D(host,{r:28,el:.86,top:-.08,look:[0,0,.2],yawMax:.5,shadow:8,onPick});const T=S.T;
  const C=1,ofs=5;const xz=([x,y])=>[(x-ofs)*C,(y-ofs)*C];
  S.scene.add(woodBoard(S,12.2,12.2,0xe6d5b0,.5,0x5a3a22));
  const COL=LCOL.map(c=>new T.Color(c));

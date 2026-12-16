@@ -428,6 +428,22 @@ button{font:inherit;cursor:pointer}
 .c3d{filter:drop-shadow(0 30px 30px rgba(0,0,0,.55))}
 .c3d:empty{display:none}
 </style>
+<style>
+.ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,360px);aspect-ratio:1;padding:10px;border-radius:14px;background:#e0c9a0;box-shadow:inset 0 0 0 8px #6b4a2a,0 14px 0 #3a2212,0 40px 50px rgba(0,0,0,.6);transform:rotateX(var(--tilt))}
+.tc{border:0;border-radius:8px;background:rgba(0,0,0,.08);font:700 48px 'Nunito Sans';color:#b8352b}
+.tc:nth-child(even){color:#2d5f9e}.tc.win{background:rgba(63,138,82,.4)}
+</style>
+<style>
+/* Vollbild-3D: der Tisch ist die Szene, UI liegt darüber */
+canvas.scene3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;cursor:pointer;touch-action:none}
+body.has3d::before{display:none}
+.scene-host{min-height:58vh}
+@media(max-width:860px){.scene-host{min-height:52vh}}
+header.top,.gbar,.side,.panel,#chat,#chatFab,#cams,#modal,#toast,#fx,.stamp,.wpctl,.dlrow,.status,.players,.dltop,.banner{position:relative;z-index:3}
+header.top{z-index:4}#chatFab,#chat{position:fixed}#modal,#fx,#toast{position:fixed}.stamp{position:fixed}
+main{pointer-events:none}main .gbar,main .side,main .panel,main button,main .players,main .status,main .dlrow,main .wpctl,main .dltop,main .banner,main .sheet,main .clipb,main .tray3d,main .mm,main .wait,main .lob,main .sec,main .hero,main .ral,main .c4,main .ttt,main .mpg,main .grid10,main .cboard,main .lboard,main .mboard{pointer-events:auto}
+body.has3d main .c3d{pointer-events:none}
+</style>
 
 <style>
 /* ===== 3D-Szene: Bretter liegen/stehen auf dem Tisch ===== */
@@ -466,6 +482,22 @@ button{font:inherit;cursor:pointer}
 .c3d.wide{width:min(100%,1100px);}
 .c3d{filter:drop-shadow(0 30px 30px rgba(0,0,0,.55))}
 .c3d:empty{display:none}
+</style>
+<style>
+.ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,360px);aspect-ratio:1;padding:10px;border-radius:14px;background:#e0c9a0;box-shadow:inset 0 0 0 8px #6b4a2a,0 14px 0 #3a2212,0 40px 50px rgba(0,0,0,.6);transform:rotateX(var(--tilt))}
+.tc{border:0;border-radius:8px;background:rgba(0,0,0,.08);font:700 48px 'Nunito Sans';color:#b8352b}
+.tc:nth-child(even){color:#2d5f9e}.tc.win{background:rgba(63,138,82,.4)}
+</style>
+<style>
+/* Vollbild-3D: der Tisch ist die Szene, UI liegt darüber */
+canvas.scene3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;cursor:pointer;touch-action:none}
+body.has3d::before{display:none}
+.scene-host{min-height:58vh}
+@media(max-width:860px){.scene-host{min-height:52vh}}
+header.top,.gbar,.side,.panel,#chat,#chatFab,#cams,#modal,#toast,#fx,.stamp,.wpctl,.dlrow,.status,.players,.dltop,.banner{position:relative;z-index:3}
+header.top{z-index:4}#chatFab,#chat{position:fixed}#modal,#fx,#toast{position:fixed}.stamp{position:fixed}
+main{pointer-events:none}main .gbar,main .side,main .panel,main button,main .players,main .status,main .dlrow,main .wpctl,main .dltop,main .banner,main .sheet,main .clipb,main .tray3d,main .mm,main .wait,main .lob,main .sec,main .hero,main .ral,main .c4,main .ttt,main .mpg,main .grid10,main .cboard,main .lboard,main .mboard{pointer-events:auto}
+body.has3d main .c3d{pointer-events:none}
 </style>
 <script src="vendor/three.min.js"></script>
 <script>
@@ -556,6 +588,7 @@ const ART={
  schiffe:`<svg viewBox="0 0 200 120">${felt('#1f5172')}<g stroke="#ffffff22">${Array.from({length:11},(_,i)=>`<path d="M${i*20} 0v120M0 ${i*12}h200"/>`).join('')}</g><path d="M40 70h110l-14 18H52z" fill="#7b868d"/><rect x="80" y="55" width="40" height="15" fill="#8e989f"/><circle cx="150" cy="40" r="14" fill="#ff8a3d"/><circle cx="150" cy="40" r="7" fill="#ffd36b"/></svg>`,
  rallye:`<svg viewBox="0 0 200 120">${felt('#6b4526')}<path d="M10 90C40 20 90 110 120 50S190 30 190 90" fill="none" stroke="#efe3c8" stroke-width="18" stroke-linecap="round" opacity=".9"/><g transform="translate(95 62) rotate(-30)"><rect x="-14" y="-8" width="28" height="16" rx="5" fill="#b8352b"/><rect x="-4" y="-6" width="9" height="12" rx="2" fill="#fff8"/></g></svg>`,
  vier:`<svg viewBox="0 0 200 120">${felt('#2d5f9e')}${Array.from({length:18},(_,i)=>`<circle cx="${40+(i%6)*24}" cy="${25+Math.floor(i/6)*32}" r="9" fill="${[2,7,8,13,14,15].includes(i)?(i%2?'#d9a520':'#b8352b'):'#163f5e'}"/>`).join('')}</svg>`,
+ ttt:`<svg viewBox="0 0 200 120">${felt('#e0c9a0')}<g stroke="#3b2414" stroke-width="5"><path d="M78 15v90M122 15v90M45 45h110M45 75h110"/></g><g stroke="#b8352b" stroke-width="8" stroke-linecap="round"><path d="M52 22l16 16M68 22l-16 16M96 52l16 16M112 52l-16 16M140 82l16 16M156 82l-16 16"/></g><circle cx="144" cy="30" r="9" fill="none" stroke="#2d5f9e" stroke-width="7"/><circle cx="60" cy="90" r="9" fill="none" stroke="#2d5f9e" stroke-width="7"/></svg>`,
  dame:`<svg viewBox="0 0 200 120">${felt('#5a3a22')}${[[60,40,'#b8352b'],[100,40,'#b8352b'],[80,80,'#222'],[140,80,'#222']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="16" fill="${c}" stroke="#fff6" stroke-width="3"/>`).join('')}</svg>`,
  backgammon:`<svg viewBox="0 0 200 120">${felt('#c9a878')}${Array.from({length:8},(_,i)=>`<path d="M${20+i*22} 0l11 50 11-50z" fill="${i%2?'#6b4a2a':'#efe3c8'}"/><path d="M${20+i*22} 120l11-50 11 50z" fill="${i%2?'#efe3c8':'#6b4a2a'}"/>`).join('')}</svg>`,
  handel:`<svg viewBox="0 0 200 120">${felt('#d9c49a')}<rect x="30" y="15" width="140" height="90" fill="none" stroke="#6b4a2a" stroke-width="10"/><path d="M85 75v-22l15-12 15 12v22z" fill="#3f8a52"/><path d="M120 75v-15l9-8 9 8v15z" fill="#b8352b"/></svg>`,
@@ -571,7 +604,8 @@ const GAMES=[
  {id:'muehle',name:'Mühle',d:'Setzen, ziehen, springen – drei in einer Reihe.',max:2,fixed:2},
  {id:'schiffe',name:'Fleet Battle',d:'Finde die Flotte, bevor sie deine findet.',max:2,fixed:2},
  {id:'vier',name:'Connect Four Lines',d:'Steine einwerfen, vier in eine Reihe bringen.',max:2,fixed:2},
- {id:'memory',name:'Match Pairs',d:'Karten aufdecken, Paare finden, gut merken.',max:4}];
+ {id:'memory',name:'Match Pairs',d:'Karten aufdecken, Paare finden, gut merken.',max:4},
+ {id:'ttt',name:'Tic Tac Toe',d:'Drei in einer Reihe – schnell und klassisch.',max:2,fixed:2}];
 const SOON=[['handel','Property Empire'],['word','Word Masters'],['dame','Dame'],['backgammon','Backgammon'],['karten','Rommé & Skat'],['halma','Sternhalma']];
 const gname=id=>GAMES.find(g=>g.id===id).name;
 
@@ -582,7 +616,7 @@ let ROOMS=[
  {id:'r3',name:'Familien-Clash',game:'maumau',host:{name:'Mia',color:'#c8961c'},players:[{name:'Mia',color:'#c8961c'},{name:'Paul',color:'#2d5f9e'},{name:'Lea',color:'#b8352b'}],max:4},
  {id:'r4',name:'Würfelrunde',game:'wuerfel',host:{name:'Ben',color:'#2d5f9e'},players:[{name:'Ben',color:'#2d5f9e'},{name:'Ida',color:'#3f8a52'},{name:'Tim',color:'#c8961c'},{name:'Zoe',color:'#8a4fb0'}],max:4}];
 function lobby(scrollRooms){
- gameToken++;setChatPlayers([]);
+ gameToken++;clearScenes();setChatPlayers([]);
  app.innerHTML=`<div class="wrap">
  <section class="hero"><h1>Spielabend am Holztisch</h1><p>Such dir ein Spiel aus und spiel gegen Bots – leicht, mittel oder schwer. Oder schau dir an, wie Online-Räume später aussehen.</p></section>
  <div class="lob">
@@ -618,7 +652,7 @@ function createRoom(){let game='ludo',vis='public';
   $('#rg',b).value=game;$$('#rv button',b).forEach(x=>x.onclick=()=>{vis=x.dataset.v;$$('#rv button',b).forEach(y=>y.classList.toggle('on',y===x))});
   $('#rc',b).onclick=closeModal;$('#ro',b).onclick=()=>{const g=GAMES.find(x=>x.id===$('#rg',b).value);closeModal();
    waitRoom({id:'mine',name:$('#rn',b).value.trim()||'Mein Spieltisch',game:g.id,host:me,players:[],max:g.max,private:vis==='private'},true)}})}
-function waitRoom(r,host){gameToken++;const g=GAMES.find(x=>x.id===r.game);
+function waitRoom(r,host){gameToken++;clearScenes();const g=GAMES.find(x=>x.id===r.game);
  const seats=[...(host?[]:r.players.map(p=>({...p,demo:true}))),{...me,you:true}];let diff=store.get('diff','medium');
  const code=Math.random().toString(36).slice(2,6).toUpperCase();
  function draw(){setChatPlayers(seats.map(s=>s.you?me:s));
@@ -639,7 +673,7 @@ function waitRoom(r,host){gameToken++;const g=GAMES.find(x=>x.id===r.game);
 
 /* ===== Spiel-Rahmen ===== */
 const GAMEFN={};
-function startGame(id,diff,bots,roomName){gameToken++;const tok=gameToken;
+function startGame(id,diff,bots,roomName){gameToken++;clearScenes();const tok=gameToken;
  const g=GAMES.find(x=>x.id===id);
  app.innerHTML=`<div class="wrap"><div class="gbar"><button class="btn ghost sm" id="back">← Lobby</button><h2>${g.name}</h2><span class="tag">Bots: ${DIFF[diff]}</span>${roomName?`<span class="tag">${esc(roomName)}</span>`:''}<button class="btn ghost sm" id="rules">Regeln</button><button class="btn ghost sm" id="again">Neu starten</button></div><div id="game"></div></div>`;
  $('#back').onclick=()=>{location.hash='lobby';lobby()};
@@ -659,6 +693,7 @@ const RULES={
  muehle:`<ul><li>Erst setzt jeder abwechselnd 9 Steine.</li><li>Dann zieht man Steine auf ein benachbartes freies Feld.</li><li>Drei in einer Reihe = Mühle: Du nimmst einen gegnerischen Stein (nicht aus einer Mühle, solange es andere gibt).</li><li>Mit nur 3 Steinen darfst du springen. Wer weniger als 3 Steine hat oder nicht ziehen kann, verliert.</li></ul>`,
  vier:`<ul><li>Werft abwechselnd einen Stein in eine Spalte – er fällt nach unten.</li><li>Wer zuerst vier eigene Steine waagerecht, senkrecht oder diagonal in einer Reihe hat, gewinnt.</li><li>Ist das Brett voll, ist es unentschieden.</li></ul>`,
  memory:`<ul><li>Decke zwei Karten auf. Sind sie gleich, bekommst du das Paar und darfst weitermachen.</li><li>Sonst werden sie wieder umgedreht und der Nächste ist dran.</li><li>Bots merken sich Karten: leicht vergisst viel, schwer fast nichts.</li><li>Wer am Ende die meisten Paare hat, gewinnt.</li></ul>`,
+ ttt:`<ul><li>Du setzt X, der Bot setzt O, abwechselnd auf ein freies Feld.</li><li>Wer zuerst drei in einer Reihe hat (waagerecht, senkrecht, diagonal), gewinnt.</li><li>Sind alle Felder voll, ist es unentschieden. Der schwere Bot spielt perfekt – gegen ihn ist Remis das Beste.</li></ul>`,
  schiffe:`<ul><li>Jede Flotte: 5er, 4er, zwei 3er und ein 2er. Schiffe berühren sich nicht.</li><li>Tippe ein Feld im gegnerischen Meer an. Bei Treffer darfst du nochmal schießen.</li><li>Wer zuerst alle Schiffe versenkt, gewinnt.</li></ul>`};
 
 /* ===== Gedrechselte Schachfiguren als SVG (eigene Silhouetten, Holz-Look) ===== */
@@ -686,26 +721,74 @@ function chessSVG(p){const w=isW(p),t=p.toLowerCase(),g=w?'url(#cwW)':'url(#cwB)
   k:`<path d="M50 2v20M41 10h18" stroke="${w?'#5a4830':'#000'}" stroke-width="6" stroke-linecap="round"/><path d="M50 2v20M41 10h18" stroke="${tg}" stroke-width="3.5" stroke-linecap="round"/>`,n:``}[t];
  return `<svg viewBox="0 0 100 124" class="cp">${CHESS_DEFS}<ellipse cx="52" cy="119" rx="24" ry="5" fill="rgba(0,0,0,.45)"/>${body}${top}<path d="M${t==='n'?'36':'50'} 112 Q50 108 ${t==='n'?'66':'82'} 112" fill="none" stroke="rgba(255,255,255,${w?'.6':'.25'})" stroke-width="2"/></svg>`}
 
+/* ===== Gemeinsame 3D-Basis (three.js): Szene, Licht, Kamera, Klick, Tweens ===== */
+const SCENES=[];function clearScenes(){while(SCENES.length)SCENES.pop().destroy()}
+function Scene3D(host,o){
+ const T=THREE;const full=o.full!==false;const size=()=>full?[innerWidth,innerHeight]:[host.clientWidth||600,Math.round((host.clientWidth||600)*(o.aspect||.8))];
+ let [W,H]=size();
+ const renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(W,H,false);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+ const el=renderer.domElement;
+ if(full){el.className='scene3d';document.body.append(el);host.classList.add('scene-host');document.body.classList.add('has3d')}else{el.style.cssText='display:block;width:100%;height:auto;border-radius:12px;cursor:pointer;touch-action:manipulation';host.append(el)}
+ const scene=new T.Scene();const cam=new T.PerspectiveCamera(o.fov||34,W/H,.1,200);
+ let yaw=0,pitch=0;const R=o.r||13,EL=o.el||.7,look=(o.look||[0,0,0]).slice(),ym=o.yawMax==null?.5:o.yawMax;
+ // Im Vollbild: Brett links von der Seitenleiste und unter der Kopfzeile platzieren
+ function frame(){if(!full)return;const panel=innerWidth>960?.11:0,top=o.top!=null?o.top:.1;cam.setViewOffset(W,H,-W*panel,H*top,W,H)}
+ function placeCam(){const e=EL+pitch;cam.position.set(Math.sin(yaw)*R*Math.cos(e)+look[0],R*Math.sin(e)+look[1],Math.cos(yaw)*R*Math.cos(e)+look[2]);cam.lookAt(...look)}placeCam();frame();
+ scene.add(new T.HemisphereLight(0xfff1dc,0x3a2414,.75));
+ const key=new T.DirectionalLight(0xffe6c0,2.0);key.position.set(-6,10,5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);const sz=o.shadow||7;
+ Object.assign(key.shadow.camera,{left:-sz,right:sz,top:sz,bottom:-sz,near:1,far:40});key.shadow.bias=-.0006;key.shadow.radius=4;scene.add(key);
+ const fill=new T.DirectionalLight(0xcfe3ff,.45);fill.position.set(6,5,-5);scene.add(fill);
+ // Der Tisch selbst ist Teil der Szene: große Holzplatte mit Foto-Textur, Lampenlicht, Dunkelheit zum Rand
+ if(full){const tex=new T.TextureLoader().load('assets/tisch.jpg',()=>{dirty=true});tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;tex.repeat.set(3,3);tex.anisotropy=8;
+  const table=new T.Mesh(new T.PlaneGeometry(140,140),new T.MeshStandardMaterial({map:tex,roughness:.7,metalness:.05}));table.rotation.x=-Math.PI/2;table.position.y=-(o.tableDrop||.55);table.receiveShadow=true;scene.add(table);
+  const lamp=new T.PointLight(0xffc98a,60,60,1.6);lamp.position.set(-10,9,-4);scene.add(lamp);scene.fog=new T.FogExp2(0x1a0d05,.018)}
+ const pick=[],tweens=[];let dirty=true,alive=true;
+ function tween(obj,to,ms,ease,done){tweens.push({obj,from:{x:obj.position.x,y:obj.position.y,z:obj.position.z},to,ms,t0:performance.now(),ease:ease||(k=>1-Math.pow(1-k,3)),done,arc:to.arc||0})}
+ const anims=[];
+ function loop(){if(!alive)return;requestAnimationFrame(loop);const now=performance.now();
+  for(let i=tweens.length-1;i>=0;i--){const t=tweens[i],k=Math.min(1,(now-t.t0)/t.ms),e=t.ease(k);t.obj.position.set(t.from.x+(t.to.x-t.from.x)*e,t.from.y+(t.to.y-t.from.y)*e+Math.sin(k*Math.PI)*t.arc,t.from.z+(t.to.z-t.from.z)*e);dirty=true;if(k>=1){tweens.splice(i,1);t.done&&t.done()}}
+  anims.forEach(f=>{if(f(now))dirty=true});
+  if(dirty){renderer.render(scene,cam);dirty=false}}
+ loop();
+ const ray=new T.Raycaster(),v=new T.Vector2();let down=null,moved=false;
+ el.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,yaw,pitch];moved=false});
+ el.addEventListener('pointermove',e=>{if(!down||!ym)return;const dx=e.clientX-down[0],dy=e.clientY-down[1];if(Math.abs(dx)+Math.abs(dy)>6){moved=true;yaw=Math.max(-ym,Math.min(ym,down[2]+dx*.005));pitch=Math.max(-(o.pitchMax||.2),Math.min(o.pitchMax||.3,down[3]-dy*.004));placeCam();dirty=true}});
+ el.addEventListener('pointerup',e=>{const m=moved;down=null;if(m||!o.onPick)return;const r=el.getBoundingClientRect();v.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(v,cam);
+  const hit=ray.intersectObjects(pick,true)[0];if(!hit)return;let ob=hit.object;while(ob&&ob.userData.pick==null)ob=ob.parent;if(ob)o.onPick(ob.userData.pick,hit)});
+ el.addEventListener('pointerleave',()=>{down=null});
+ const onResize=()=>{[W,H]=size();if(!W)return;renderer.setSize(W,H,false);cam.aspect=W/H;frame();cam.updateProjectionMatrix();dirty=true};
+ const ro=new ResizeObserver(onResize);ro.observe(host);addEventListener('resize',onResize);
+ const mat=(c,x={})=>new T.MeshStandardMaterial({color:c,roughness:.5,...x});
+ const shadowed=obj=>{obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return obj};
+ const ring=(r,c)=>{const m=new T.Mesh(new T.TorusGeometry(r,.035,10,40),mat(c,{emissive:c,emissiveIntensity:.35}));m.rotation.x=Math.PI/2;return m};
+ const disc=(r,c)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,.04,28),mat(c,{emissive:c,emissiveIntensity:.3,transparent:true,opacity:.9}));return m};
+ const api={T,scene,cam,renderer,el,pick,tween,anims,mat,shadowed,ring,disc,dirty:()=>{dirty=true},destroy(){if(!alive)return;alive=false;const ix=SCENES.indexOf(api);if(ix>=0)SCENES.splice(ix,1);ro.disconnect();removeEventListener('resize',onResize);renderer.dispose();el.remove();host.classList.remove('scene-host');document.body.classList.remove('has3d')}};SCENES.push(api);return api
+}
+// Holzbrett mit Rand
+function woodBoard(S,w,d,top,h,color){const T=S.T;const g=new T.Group();const base=new T.Mesh(new T.BoxGeometry(w,h,d),S.mat(color||0x4a2c17,{roughness:.55}));base.position.y=-h/2;g.add(base);
+ const t=new T.Mesh(new T.BoxGeometry(w-.3,.06,d-.3),S.mat(top,{roughness:.5}));t.position.y=0;g.add(t);return S.shadowed(g)}
+// Spielkegel (Mensch-ärgere-dich-nicht-Figur)
+function pawnGeo(T,scale=1){const pts=[[0,0],[.3,0],[.32,.04],[.22,.12],[.14,.3],[.12,.46],[.2,.52],[.2,.56],[.1,.6],[.15,.68],[.18,.78],[.1,.9],[0,.94]].map(([x,y])=>new T.Vector2(x*scale,y*scale));return new T.LatheGeometry(pts,36)}
+// Würfel mit Augen
+function dieMesh(S,size,colorFace){const T=S.T,g=new T.Group();const box=new T.Mesh(new T.BoxGeometry(size,size,size,4,4,4),S.mat(colorFace||0xf6efe0,{roughness:.35}));g.add(box);
+ const pip=S.mat(0x111111,{roughness:.6});const P={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+ const faces=[[1,[0,0,1]],[6,[0,0,-1]],[2,[0,1,0]],[5,[0,-1,0]],[3,[1,0,0]],[4,[-1,0,0]]];
+ faces.forEach(([n,[x,y,z]])=>{P[n].forEach(([a,b])=>{const m=new T.Mesh(new T.CylinderGeometry(size*.075,size*.075,.02,16),pip);const o=size*.25;
+  if(z){m.rotation.x=Math.PI/2;m.position.set(a*o,b*o,z*size/2)}else if(y){m.position.set(a*o,y*size/2,b*o)}else{m.rotation.z=Math.PI/2;m.position.set(x*size/2,a*o,b*o)}g.add(m)})});
+ return S.shadowed(g)}
+// Rotation, damit Augenzahl n oben liegt
+const DIE_UP={1:[-Math.PI/2,0,0],6:[Math.PI/2,0,0],2:[0,0,0],5:[Math.PI,0,0],3:[0,0,Math.PI/2],4:[0,0,-Math.PI/2]};
+
 /* ===== Echtes 3D-Schach mit three.js (WebGL): gedrechselte Figuren, Licht, Schatten ===== */
 function webglOK(){try{const c=document.createElement('canvas');return !!(window.THREE&&(c.getContext('webgl2')||c.getContext('webgl')))}catch(e){return false}}
 function Chess3D(host,onSquare){
- const T=THREE,W=host.clientWidth||600,H=Math.round(W*0.9);
- const renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(W,H);
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
- renderer.domElement.style.cssText='display:block;width:100%;height:auto;border-radius:12px;cursor:pointer;touch-action:manipulation';host.append(renderer.domElement);
- const scene=new T.Scene();
- const cam=new T.PerspectiveCamera(34,W/H,.1,100);let yaw=0,pitch=0;
- function placeCam(){const r=14.6,el=.66+pitch;cam.position.set(Math.sin(yaw)*r*Math.cos(el),r*Math.sin(el),Math.cos(yaw)*r*Math.cos(el));cam.lookAt(0,.3,.2)}placeCam();
- // Licht: warme Tischlampe von oben links + weiches Umgebungslicht
- scene.add(new T.HemisphereLight(0xfff1dc,0x3a2414,.75));
- const key=new T.DirectionalLight(0xffe6c0,2.1);key.position.set(-5,9,4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
- Object.assign(key.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:1,far:30});key.shadow.bias=-.0006;key.shadow.radius=4;scene.add(key);
- const fill=new T.DirectionalLight(0xcfe3ff,.5);fill.position.set(6,5,-5);scene.add(fill);
+ const SC=Scene3D(host,{r:19,el:.7,top:-.1,look:[0,.3,.2],yawMax:.6,pitchMax:.3,shadow:6,onPick:i=>onSquare(i)});const T=SC.T,scene=SC.scene;
  // Brett
  const S=1,half=4;const frame=new T.Mesh(new T.BoxGeometry(8*S+1.1,.5,8*S+1.1),new T.MeshStandardMaterial({color:0x4a2c17,roughness:.55,metalness:.05}));frame.position.y=-.26;frame.receiveShadow=true;frame.castShadow=true;scene.add(frame);
  const edge=new T.Mesh(new T.BoxGeometry(8*S+.3,.52,8*S+.3),new T.MeshStandardMaterial({color:0x2b190c,roughness:.6}));edge.position.y=-.255;scene.add(edge);
  const mL=new T.MeshStandardMaterial({color:0xf0e3c6,roughness:.45}),mD=new T.MeshStandardMaterial({color:0x5c4330,roughness:.5});
- const squares=[];for(let i=0;i<64;i++){const r=i>>3,c=i&7;const m=new T.Mesh(new T.BoxGeometry(S,.06,S),((r+c)%2?mD:mL).clone());m.position.set((c-3.5)*S,0,(r-3.5)*S);m.receiveShadow=true;m.userData.i=i;m.userData.base=m.material.color.clone();scene.add(m);squares.push(m)}
+ const squares=[];for(let i=0;i<64;i++){const r=i>>3,c=i&7;const m=new T.Mesh(new T.BoxGeometry(S,.06,S),((r+c)%2?mD:mL).clone());m.position.set((c-3.5)*S,0,(r-3.5)*S);m.receiveShadow=true;m.userData.pick=i;m.userData.base=m.material.color.clone();scene.add(m);squares.push(m);SC.pick.push(m)}
  // Staunton-Figuren: Drehprofile (Radius 0..40, Höhe 118=Fuß .. 0=Spitze)
  const ST={
   p:[[0,118],[30,118],[32,112],[27,106],[22,100],[17,96],[13,82],[11,70],[19,64],[19,58],[11,54],[0,52]],
@@ -733,80 +816,19 @@ function Chess3D(host,onSquare){
    if(t==='k'){const c1=new T.Mesh(new T.BoxGeometry(R(5),R(22),R(5)),m),c2=new T.Mesh(new T.BoxGeometry(R(16),R(5),R(5)),m);c1.position.y=Y(12);c2.position.y=Y(11);obj.add(c1,c2)}}
   obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return obj}
  const dots=new T.Group();scene.add(dots);const dotGeo=new T.CylinderGeometry(.13,.13,.04,24),ringGeo=new T.TorusGeometry(.4,.04,12,40),dotMat=new T.MeshStandardMaterial({color:0x2f6b3f,roughness:.5,transparent:true,opacity:.85});
- let anim=null,dirty=true;
  function update(b,sel,last,chk,targets){
-  pieces.clear();b.forEach((p,i)=>{if(!p)return;const o=mkPiece(p);const [x,y,z]=pos(i);o.position.set(x,y,z);o.userData.i=i;pieces.add(o);
-   if(last&&i===last.t&&!last.done){const [fx,,fz]=pos(last.f);o.position.set(fx,0,fz);anim={o,fx,fz,tx:x,tz:z,t0:performance.now()};last.done=true}});
+  pieces.clear();b.forEach((p,i)=>{if(!p)return;const o=mkPiece(p);const [x,y,z]=pos(i);o.position.set(x,y,z);o.userData.pick=i;pieces.add(o);
+   if(last&&i===last.t&&!last.done){const [fx,,fz]=pos(last.f);o.position.set(fx,0,fz);SC.tween(o,{x,y:0,z,arc:.35},260);last.done=true}});
   squares.forEach((m,i)=>{const c=m.userData.base.clone();if(last&&(i===last.f||i===last.t))c.lerp(new T.Color(0xe8732e),.6);if(i===sel)c.lerp(new T.Color(0x3f8a52),.5);if(i===chk)c.lerp(new T.Color(0xd63a2a),.6);m.material.color.copy(c)});
   dots.clear();(targets||[]).forEach(({t,cap})=>{const [x,,z]=pos(t);const d=new T.Mesh(cap?ringGeo:dotGeo,dotMat);if(cap)d.rotation.x=Math.PI/2;d.position.set(x,cap?.05:.05,z);dots.add(d)});
-  dirty=true}
- function loop(){requestAnimationFrame(loop);if(anim){const k=Math.min(1,(performance.now()-anim.t0)/260),e=1-Math.pow(1-k,3);anim.o.position.set(anim.fx+(anim.tx-anim.fx)*e,Math.sin(k*Math.PI)*.35,anim.fz+(anim.tz-anim.fz)*e);dirty=true;if(k>=1)anim=null}
-  if(dirty){renderer.render(scene,cam);dirty=false}}
- loop();
- // Klick -> Feld (Raycast); leichtes Drehen per Ziehen
- const ray=new T.Raycaster(),v=new T.Vector2();let down=null,moved=false;
- const el=renderer.domElement;
- el.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,yaw,pitch];moved=false});
- el.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down[0],dy=e.clientY-down[1];if(Math.abs(dx)+Math.abs(dy)>6){moved=true;yaw=Math.max(-.4,Math.min(.4,down[2]+dx*.005));pitch=Math.max(-.25,Math.min(.3,down[3]-dy*.004));placeCam();dirty=true}});
- el.addEventListener('pointerup',e=>{const wasMoved=moved;down=null;if(wasMoved)return;const r=el.getBoundingClientRect();v.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(v,cam);
-  const hit=ray.intersectObjects([...squares,...pieces.children],true)[0];if(!hit)return;let o=hit.object;while(o&&o.userData.i==null)o=o.parent;if(o)onSquare(o.userData.i)});
- el.addEventListener('pointerleave',()=>{down=null});
- const ro=new ResizeObserver(()=>{const w=host.clientWidth;if(!w)return;const h=Math.round(w*.9);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true});ro.observe(host);
- return {update,destroy(){ro.disconnect();renderer.dispose();el.remove()}}
+  SC.dirty()}
+ SC.pick.push(pieces);
+ return {update,destroy:SC.destroy}
 }
-
-/* ===== Gemeinsame 3D-Basis (three.js): Szene, Licht, Kamera, Klick, Tweens ===== */
-function Scene3D(host,o){
- const T=THREE,W=host.clientWidth||600,asp=o.aspect||.8,H=Math.round(W*asp);
- const renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(W,H,false);
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
- const el=renderer.domElement;el.style.cssText='display:block;width:100%;height:auto;border-radius:12px;cursor:pointer;touch-action:manipulation';host.append(el);
- const scene=new T.Scene();const cam=new T.PerspectiveCamera(o.fov||34,W/H,.1,100);
- let yaw=0,pitch=0;const R=o.r||13,EL=o.el||.7,look=o.look||[0,0,0],ym=o.yawMax==null?.5:o.yawMax;
- function placeCam(){const e=EL+pitch;cam.position.set(Math.sin(yaw)*R*Math.cos(e)+look[0],R*Math.sin(e)+look[1],Math.cos(yaw)*R*Math.cos(e)+look[2]);cam.lookAt(...look)}placeCam();
- scene.add(new T.HemisphereLight(0xfff1dc,0x3a2414,.75));
- const key=new T.DirectionalLight(0xffe6c0,2.0);key.position.set(-6,10,5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);const sz=o.shadow||7;
- Object.assign(key.shadow.camera,{left:-sz,right:sz,top:sz,bottom:-sz,near:1,far:40});key.shadow.bias=-.0006;key.shadow.radius=4;scene.add(key);
- const fill=new T.DirectionalLight(0xcfe3ff,.45);fill.position.set(6,5,-5);scene.add(fill);
- const pick=[],tweens=[];let dirty=true,alive=true;
- function tween(obj,to,ms,ease,done){tweens.push({obj,from:{x:obj.position.x,y:obj.position.y,z:obj.position.z},to,ms,t0:performance.now(),ease:ease||(k=>1-Math.pow(1-k,3)),done,arc:to.arc||0})}
- const anims=[];
- function loop(){if(!alive)return;requestAnimationFrame(loop);const now=performance.now();
-  for(let i=tweens.length-1;i>=0;i--){const t=tweens[i],k=Math.min(1,(now-t.t0)/t.ms),e=t.ease(k);t.obj.position.set(t.from.x+(t.to.x-t.from.x)*e,t.from.y+(t.to.y-t.from.y)*e+Math.sin(k*Math.PI)*t.arc,t.from.z+(t.to.z-t.from.z)*e);dirty=true;if(k>=1){tweens.splice(i,1);t.done&&t.done()}}
-  anims.forEach(f=>{if(f(now))dirty=true});
-  if(dirty){renderer.render(scene,cam);dirty=false}}
- loop();
- const ray=new T.Raycaster(),v=new T.Vector2();let down=null,moved=false;
- el.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,yaw,pitch];moved=false});
- el.addEventListener('pointermove',e=>{if(!down||!ym)return;const dx=e.clientX-down[0],dy=e.clientY-down[1];if(Math.abs(dx)+Math.abs(dy)>6){moved=true;yaw=Math.max(-ym,Math.min(ym,down[2]+dx*.005));pitch=Math.max(-(o.pitchMax||.2),Math.min(o.pitchMax||.3,down[3]-dy*.004));placeCam();dirty=true}});
- el.addEventListener('pointerup',e=>{const m=moved;down=null;if(m||!o.onPick)return;const r=el.getBoundingClientRect();v.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(v,cam);
-  const hit=ray.intersectObjects(pick,true)[0];if(!hit)return;let ob=hit.object;while(ob&&ob.userData.pick==null)ob=ob.parent;if(ob)o.onPick(ob.userData.pick,hit)});
- el.addEventListener('pointerleave',()=>{down=null});
- const ro=new ResizeObserver(()=>{const w=host.clientWidth;if(!w)return;const h=Math.round(w*asp);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true});ro.observe(host);
- const mat=(c,x={})=>new T.MeshStandardMaterial({color:c,roughness:.5,...x});
- const shadowed=obj=>{obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return obj};
- const ring=(r,c)=>{const m=new T.Mesh(new T.TorusGeometry(r,.035,10,40),mat(c,{emissive:c,emissiveIntensity:.35}));m.rotation.x=Math.PI/2;return m};
- const disc=(r,c)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,.04,28),mat(c,{emissive:c,emissiveIntensity:.3,transparent:true,opacity:.9}));return m};
- return {T,scene,cam,renderer,el,pick,tween,anims,mat,shadowed,ring,disc,dirty:()=>{dirty=true},destroy(){alive=false;ro.disconnect();renderer.dispose();el.remove()}}
-}
-// Holzbrett mit Rand
-function woodBoard(S,w,d,top,h,color){const T=S.T;const g=new T.Group();const base=new T.Mesh(new T.BoxGeometry(w,h,d),S.mat(color||0x4a2c17,{roughness:.55}));base.position.y=-h/2;g.add(base);
- const t=new T.Mesh(new T.BoxGeometry(w-.3,.06,d-.3),S.mat(top,{roughness:.5}));t.position.y=0;g.add(t);return S.shadowed(g)}
-// Spielkegel (Mensch-ärgere-dich-nicht-Figur)
-function pawnGeo(T,scale=1){const pts=[[0,0],[.3,0],[.32,.04],[.22,.12],[.14,.3],[.12,.46],[.2,.52],[.2,.56],[.1,.6],[.15,.68],[.18,.78],[.1,.9],[0,.94]].map(([x,y])=>new T.Vector2(x*scale,y*scale));return new T.LatheGeometry(pts,36)}
-// Würfel mit Augen
-function dieMesh(S,size,colorFace){const T=S.T,g=new T.Group();const box=new T.Mesh(new T.BoxGeometry(size,size,size,4,4,4),S.mat(colorFace||0xf6efe0,{roughness:.35}));g.add(box);
- const pip=S.mat(0x111111,{roughness:.6});const P={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
- const faces=[[1,[0,0,1]],[6,[0,0,-1]],[2,[0,1,0]],[5,[0,-1,0]],[3,[1,0,0]],[4,[-1,0,0]]];
- faces.forEach(([n,[x,y,z]])=>{P[n].forEach(([a,b])=>{const m=new T.Mesh(new T.CylinderGeometry(size*.075,size*.075,.02,16),pip);const o=size*.25;
-  if(z){m.rotation.x=Math.PI/2;m.position.set(a*o,b*o,z*size/2)}else if(y){m.position.set(a*o,y*size/2,b*o)}else{m.rotation.z=Math.PI/2;m.position.set(x*size/2,a*o,b*o)}g.add(m)})});
- return S.shadowed(g)}
-// Rotation, damit Augenzahl n oben liegt
-const DIE_UP={1:[-Math.PI/2,0,0],6:[Math.PI/2,0,0],2:[0,0,0],5:[Math.PI,0,0],3:[0,0,Math.PI/2],4:[0,0,-Math.PI/2]};
 
 /* ===== Race & Roll in 3D ===== */
 function Ludo3D(host,onPick){
- const S=Scene3D(host,{aspect:.9,r:21,el:.84,look:[0,0,.2],yawMax:.4,shadow:8,onPick});const T=S.T;
+ const S=Scene3D(host,{r:28,el:.86,top:-.08,look:[0,0,.2],yawMax:.5,shadow:8,onPick});const T=S.T;
  const C=1,ofs=5;const xz=([x,y])=>[(x-ofs)*C,(y-ofs)*C];
  S.scene.add(woodBoard(S,12.2,12.2,0xe6d5b0,.5,0x5a3a22));
  const COL=LCOL.map(c=>new T.Color(c));
@@ -845,9 +867,9 @@ function shipMesh(S,len,name){const T=S.T,g=new T.Group();const grey=S.mat(0x7d8
  const mast=new T.Mesh(new T.CylinderGeometry(.015,.02,.5,6),dark);mast.position.set(-.1,.95,0);g.add(mast);
  return S.shadowed(g)}
 function Fleet3D(host,onPick){
- const S=Scene3D(host,{aspect:.55,r:24.5,el:.9,look:[0,0,1.2],yawMax:.12,pitchMax:.08,shadow:14,fov:36,onPick});const T=S.T;
+ const S=Scene3D(host,{r:35,el:.95,top:-.14,look:[0,0,.5],yawMax:.3,pitchMax:.15,shadow:14,fov:36,onPick});const T=S.T;
  const GAP=12.2,C=1;const x0=(side)=>(side?GAP/2:-GAP/2)-4.5;const cellXZ=(side,i)=>[x0(side)+(i%10)*C,(Math.floor(i/10)-4.5)*C];
- const water=S.mat(0x1f5a86,{roughness:.25,metalness:.15});const frameMat=S.mat(0x4a2c17,{roughness:.55});
+ const water=S.mat(0x1f5a86,{roughness:.55,metalness:.05});const frameMat=S.mat(0x4a2c17,{roughness:.55});
  const boards=[0,1].map(side=>{const g=new T.Group();const fr=new T.Mesh(new T.BoxGeometry(11.2,.5,11.2),frameMat);fr.position.set(x0(side)+4.5,-.26,0);S.shadowed(fr);g.add(fr);
   const sea=new T.Mesh(new T.BoxGeometry(10.3,.08,10.3),water);sea.position.set(x0(side)+4.5,0,0);sea.receiveShadow=true;g.add(sea);
   const lines=new T.Group();for(let k=0;k<=10;k++){const a=new T.Mesh(new T.BoxGeometry(10.3,.02,.04),S.mat(0x8fc3e8,{transparent:true,opacity:.4}));a.position.set(x0(side)+4.5,.06,k-5);lines.add(a);const b=new T.Mesh(new T.BoxGeometry(.04,.02,10.3),S.mat(0x8fc3e8,{transparent:true,opacity:.4}));b.position.set(x0(side)+k-.5,.06,0);lines.add(b)}g.add(lines);
@@ -865,7 +887,7 @@ function Fleet3D(host,onPick){
 
 /* ===== Mühle in 3D ===== */
 function Mill3D(host,onPick){
- const S=Scene3D(host,{aspect:.86,r:15,el:.9,look:[0,0,.1],yawMax:.45,shadow:6,onPick});const T=S.T;
+ const S=Scene3D(host,{r:17,el:.9,top:-.1,look:[0,0,.1],yawMax:.5,shadow:6,onPick});const T=S.T;
  const sc=1.15,xz=i=>[(MXY[i][0]-3)*sc,(MXY[i][1]-3)*sc];
  S.scene.add(woodBoard(S,8.6,8.6,0xd8b98a,.5,0x5a3a22));
  const line=S.mat(0x3b2414,{roughness:.7});
@@ -886,7 +908,7 @@ function Mill3D(host,onPick){
 
 /* ===== Connect Four Lines in 3D: stehender Rahmen mit echten Löchern, fallende Scheiben ===== */
 function C4_3D(host,onPick){
- const S=Scene3D(host,{aspect:.8,r:14,el:.3,look:[0,3.3,0],yawMax:.45,shadow:7,onPick});const T=S.T;
+ const S=Scene3D(host,{r:19,el:.32,look:[0,3.0,0],top:-.2,yawMax:.5,shadow:7,onPick});const T=S.T;
  const front=new T.DirectionalLight(0xfff1dc,.9);front.position.set(2,6,12);S.scene.add(front);
  const CW=1,R=.42,W=7*CW+.6,H=6*CW+.6;
  // Tischschatten-Platte + Standfüße
@@ -912,7 +934,7 @@ function C4_3D(host,onPick){
 
 /* ===== Match Pairs in 3D: Karten liegen auf dem Tisch und drehen sich um ===== */
 function Pairs3D(host,onPick){
- const S=Scene3D(host,{aspect:.8,r:15,el:.95,look:[0,0,.4],yawMax:.35,shadow:8,onPick});const T=S.T;
+ const S=Scene3D(host,{r:20,el:.95,look:[0,0,.4],top:-.16,yawMax:.45,shadow:8,onPick});const T=S.T;
  const COLS=6,CW=1.35,CH=1.8,GX=1.55,GY=2.0;
  const faceTex=s=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#fffaf0';g.fillRect(0,0,256,256);g.strokeStyle='#d9c49a';g.lineWidth=10;g.strokeRect(14,14,228,228);g.font='140px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s,128,140);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
  const backTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#2f6b3f';g.fillRect(0,0,256,256);g.strokeStyle='#285c36';g.lineWidth=8;for(let i=-256;i<512;i+=24){g.beginPath();g.moveTo(i,0);g.lineTo(i+256,256);g.stroke()}g.strokeStyle='#f3ead6';g.lineWidth=12;g.strokeRect(16,16,224,224);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})();
@@ -1311,6 +1333,52 @@ GAMEFN.memory=(root,{diff,bots},api)=>{
  render();
 };
 
+/* ===== Tic Tac Toe (Spiellogik + DOM-Fallback) ===== */
+const TTT_L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const tttWin=B=>TTT_L.find(l=>B[l[0]]&&B[l[0]]===B[l[1]]&&B[l[0]]===B[l[2]])||null;
+function tttMinimax(B,p,me){const w=tttWin(B);if(w)return B[w[0]]===me?10:-10;if(B.every(Boolean))return 0;let best=p===me?-99:99;
+ for(let i=0;i<9;i++){if(B[i])continue;B[i]=p;const v=tttMinimax(B,p===1?2:1,me);B[i]=0;best=p===me?Math.max(best,v):Math.min(best,v)}return best}
+GAMEFN.ttt=(root,{diff,bots},api)=>{
+ const bot=bots[0];const B=Array(9).fill(0);let cur=1,over=false,busy=false,lastI=-1;
+ root.innerHTML=`<div class="center"><div class="status" id="ts"><i></i><span></span></div><div class="players"><span class="pl cur" id="tp1">${av({...me,color:'#b8352b'})}${esc(me.name)} <small>X</small></span><span class="pl" id="tp2">${av({...bot,color:'#2d5f9e'})}${esc(bot.name)} <small>O</small></span></div>
+  <div class="c3d" id="t3d"></div><div class="ttt" id="ttt"></div></div>`;
+ let t3d=null;if(webglOK()){try{t3d=TTT3D($('#t3d',root),i=>play(i,1));$('#ttt',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);t3d=null;$('#t3d',root).remove()}}
+ const mo3=new MutationObserver(()=>{if(!root.isConnected){t3d&&t3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
+ function render(win){$('#ttt',root).innerHTML=B.map((v,i)=>`<button class="tc ${win&&win.includes(i)?'win':''}" data-i="${i}" ${v||over||cur!==1?'disabled':''}>${v===1?'✕':v===2?'◯':''}</button>`).join('');
+  $$('.tc',root).forEach(b=>b.onclick=()=>play(+b.dataset.i,1));
+  $('#tp1',root).classList.toggle('cur',cur===1);$('#tp2',root).classList.toggle('cur',cur===2);
+  $('#ts span',root).textContent=over?'Spiel vorbei':cur===1?'Du bist am Zug!':`${bot.name} überlegt…`;
+  if(t3d)t3d.update(B,lastI,win||null)}
+ function play(i,p){if(over||B[i]||(p===1&&(busy||cur!==1)))return;B[i]=p;lastI=i;const w=tttWin(B);
+  if(w){over=true;render(w);stamp('Drei in einer Reihe!');api.end(p===1,p===1?'Drei in einer Reihe – gewonnen!':`${esc(bot.name)} hat drei in einer Reihe.`);return}
+  if(B.every(Boolean)){over=true;render();api.end(null,'Unentschieden – alle Felder voll.');return}
+  cur=p===1?2:1;render();if(cur===2){busy=true;setTimeout(botMove,600)}}
+ function botMove(){if(!api.alive()||over)return;const free=B.map((v,i)=>v?-1:i).filter(i=>i>=0);let m;
+  const winFor=p=>free.find(i=>{B[i]=p;const w=tttWin(B);B[i]=0;return w});
+  if(diff==='easy')m=Math.random()<.4?(winFor(2)??pick(free)):pick(free);
+  else if(diff==='medium')m=winFor(2)??winFor(1)??(free.includes(4)?4:pick(free));
+  else{let bs=-99;for(const i of shuffle(free.slice())){B[i]=2;const v=tttMinimax(B,1,2);B[i]=0;if(v>bs){bs=v;m=i}}}
+  busy=false;play(m,2)}
+ render();
+};
+
+/* ===== Tic Tac Toe in 3D: Holzbrett mit Rillen, X und O aus Holz ===== */
+function TTT3D(host,onPick){
+ const S=Scene3D(host,{r:14,el:.85,top:-.18,look:[0,0,.1],yawMax:.6,shadow:5,onPick});const T=S.T;
+ S.scene.add(woodBoard(S,5.4,5.4,0xe0c9a0,.5,0x5a3a22));
+ const groove=S.mat(0x3b2414,{roughness:.7});[-.8,.8].forEach(v=>{const a=new T.Mesh(new T.BoxGeometry(4.6,.04,.1),groove);a.position.set(0,.035,v);S.scene.add(a);const b=new T.Mesh(new T.BoxGeometry(.1,.04,4.6),groove);b.position.set(v,.035,0);S.scene.add(b)});
+ const pos=i=>[((i%3)-1)*1.6,0,(Math.floor(i/3)-1)*1.6];
+ for(let i=0;i<9;i++){const [x,,z]=pos(i);const h=new T.Mesh(new T.BoxGeometry(1.5,.3,1.5),S.mat(0xffffff,{transparent:true,opacity:0}));h.position.set(x,.15,z);h.userData.pick=i;S.scene.add(h);S.pick.push(h)}
+ const mX=new T.MeshPhysicalMaterial({color:0xb8352b,roughness:.4,clearcoat:.5}),mO=new T.MeshPhysicalMaterial({color:0x2d5f9e,roughness:.4,clearcoat:.5});
+ const pieces=new T.Group();S.scene.add(pieces);const placed=new Map();
+ function mkX(){const g=new T.Group();[Math.PI/4,-Math.PI/4].forEach(r=>{const b=new T.Mesh(new T.BoxGeometry(1.25,.22,.24),mX);b.rotation.y=r;b.position.y=.11;g.add(b)});return S.shadowed(g)}
+ function mkO(){const m=new T.Mesh(new T.TorusGeometry(.42,.12,16,40),mO);m.rotation.x=Math.PI/2;m.position.y=.12;return S.shadowed(m)}
+ function update(B,lastI,win){B.forEach((v,i)=>{if(!v)return;let p=placed.get(i);if(!p){p=v===1?mkX():mkO();const [x,y,z]=pos(i);if(i===lastI){p.position.set(x,2.2,z);S.tween(p,{x,y:0,z},300,k=>k*k)}else p.position.set(x,0,z);pieces.add(p);placed.set(i,p)}
+   p.traverse(o=>{if(o.isMesh){o.material=o.material.clone();if(win&&win.includes(i)){o.material.emissive=new T.Color(0xffffff);o.material.emissiveIntensity=.35}}})});
+  if(!B.some(Boolean)){pieces.clear();placed.clear()}S.dirty()}
+ return {update,destroy:S.destroy}
+}
+
 /* ===== Mühle ===== */
 const MXY=[[0,0],[3,0],[6,0],[6,3],[6,6],[3,6],[0,6],[0,3],[1,1],[3,1],[5,1],[5,3],[5,5],[3,5],[1,5],[1,3],[2,2],[3,2],[4,2],[4,3],[4,4],[3,4],[2,4],[2,3]];
 const MADJ=Array.from({length:24},()=>[]);
@@ -1426,7 +1494,7 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
 };
 
 /* ===== Rallye-Konzept ===== */
-function rallye(){gameToken++;setChatPlayers([]);
+function rallye(){gameToken++;clearScenes();setChatPlayers([]);
  const car=(x,y,r,c,n)=>`<g transform="translate(${x} ${y}) rotate(${r})"><ellipse cx="0" cy="4" rx="30" ry="18" fill="rgba(0,0,0,.3)"/><rect x="-28" y="-16" width="56" height="32" rx="12" fill="${c}"/><rect x="-6" y="-12" width="20" height="24" rx="5" fill="#cfe6f5" opacity=".9"/><circle cx="-4" cy="0" r="7" fill="#f3d2b0"/><rect x="-24" y="-22" width="12" height="8" rx="3" fill="#222"/><rect x="12" y="-22" width="12" height="8" rx="3" fill="#222"/><rect x="-24" y="14" width="12" height="8" rx="3" fill="#222"/><rect x="12" y="14" width="12" height="8" rx="3" fill="#222"/><text x="-18" y="5" font-size="12" font-weight="800" fill="#fff">${n}</text></g>`;
  const box=(x,y)=>`<g transform="translate(${x} ${y}) rotate(12)"><rect x="-16" y="-16" width="32" height="32" rx="7" fill="#fff6d8" stroke="#d9b46a" stroke-width="3"/><text x="0" y="8" text-anchor="middle" font-size="22" font-weight="800" fill="#b8352b">?</text></g>`;
  app.innerHTML=`<div class="wrap"><div class="gbar"><button class="btn ghost sm" id="back">← Lobby</button><h2>Spieltisch Rallye</h2><span class="tag">Konzept</span></div>

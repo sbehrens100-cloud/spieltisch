@@ -2,6 +2,11 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-16 (Abend) · Claude
+- feat: 3D-Szene im Vollbild – der Holztisch ist Teil der WebGL-Szene (Textur, Lampenlicht, Nebel), kein Canvas-Rand mehr, UI liegt darüber
+- feat: Tic Tac Toe in 3D (Holzbrett, X/O aus Holz, Bots leicht/mittel/schwer mit Minimax)
+- refactor: Schach nutzt die gemeinsame Scene3D-Basis; zentrales clearScenes() beim Verlassen eines Spiels
+
 ## 2026-12-16 · Claude (für Sebi)
 - docs: AGENTS.md, PROJECT_STATE.md, CHANGELOG.md, TODO.md eingeführt; CLAUDE.md verweist auf AGENTS.md
 - feat: echtes 3D (WebGL) für Race & Roll, Fleet Battle (Schiffsmodelle), Mühle, Connect Four Lines, Match Pairs
