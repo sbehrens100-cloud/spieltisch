@@ -22,7 +22,7 @@ function Scene3D(host,o){
  loop();
  const ray=new T.Raycaster(),v=new T.Vector2();let down=null,moved=false;
  el.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,yaw,pitch];moved=false});
- el.addEventListener('pointermove',e=>{if(!down||!ym)return;const dx=e.clientX-down[0],dy=e.clientY-down[1];if(Math.abs(dx)+Math.abs(dy)>6){moved=true;yaw=Math.max(-ym,Math.min(ym,down[2]+dx*.005));pitch=Math.max(-.2,Math.min(.3,down[3]-dy*.004));placeCam();dirty=true}});
+ el.addEventListener('pointermove',e=>{if(!down||!ym)return;const dx=e.clientX-down[0],dy=e.clientY-down[1];if(Math.abs(dx)+Math.abs(dy)>6){moved=true;yaw=Math.max(-ym,Math.min(ym,down[2]+dx*.005));pitch=Math.max(-(o.pitchMax||.2),Math.min(o.pitchMax||.3,down[3]-dy*.004));placeCam();dirty=true}});
  el.addEventListener('pointerup',e=>{const m=moved;down=null;if(m||!o.onPick)return;const r=el.getBoundingClientRect();v.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(v,cam);
   const hit=ray.intersectObjects(pick,true)[0];if(!hit)return;let ob=hit.object;while(ob&&ob.userData.pick==null)ob=ob.parent;if(ob)o.onPick(ob.userData.pick,hit)});
  el.addEventListener('pointerleave',()=>{down=null});

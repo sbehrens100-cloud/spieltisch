@@ -16,3 +16,4 @@ Format: Datum · Wer · Was. Neueste Einträge oben.
 
 ## 2026-12-16 · Claude
 - fix: Connect Four Lines 3D – Rahmen nicht mehr oben abgeschnitten, Frontlicht
+- fix: Fleet Battle 3D – Kamera-Schwenk begrenzt, Bretter nicht mehr abgeschnitten

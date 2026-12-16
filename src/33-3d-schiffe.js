@@ -14,7 +14,7 @@ function shipMesh(S,len,name){const T=S.T,g=new T.Group();const grey=S.mat(0x7d8
  const mast=new T.Mesh(new T.CylinderGeometry(.015,.02,.5,6),dark);mast.position.set(-.1,.95,0);g.add(mast);
  return S.shadowed(g)}
 function Fleet3D(host,onPick){
- const S=Scene3D(host,{aspect:.52,r:22.5,el:.9,look:[0,0,.6],yawMax:.25,shadow:14,fov:36,onPick});const T=S.T;
+ const S=Scene3D(host,{aspect:.55,r:24.5,el:.9,look:[0,0,1.2],yawMax:.12,pitchMax:.08,shadow:14,fov:36,onPick});const T=S.T;
  const GAP=12.2,C=1;const x0=(side)=>(side?GAP/2:-GAP/2)-4.5;const cellXZ=(side,i)=>[x0(side)+(i%10)*C,(Math.floor(i/10)-4.5)*C];
  const water=S.mat(0x1f5a86,{roughness:.25,metalness:.15});const frameMat=S.mat(0x4a2c17,{roughness:.55});
  const boards=[0,1].map(side=>{const g=new T.Group();const fr=new T.Mesh(new T.BoxGeometry(11.2,.5,11.2),frameMat);fr.position.set(x0(side)+4.5,-.26,0);S.shadowed(fr);g.add(fr);
