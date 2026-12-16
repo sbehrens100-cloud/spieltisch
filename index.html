@@ -1172,8 +1172,9 @@ function makePost(T,renderer,scene,cam){
 /* ---------- GLB-Karts (assets/karts/*.glb, Front -Z, Y hoch; Radknoten Wheel_FL/FR/RL/RR, Sockets) ---------- */
 const KART_GLB={blitz:'blitz',brecher:'brecher',trickser:'trickser',rosa:'trickser',blau:'blitz'};
 const KART_CACHE={};
+const KART_URLS=['assets/karts/','https://sbehrens100-cloud.github.io/spieltisch/assets/karts/']; // zweite Quelle: Live-Seite (z. B. wenn die Seite ohne .glb-Dateien ausgeliefert wird)
 function loadKartGLB(file){if(KART_CACHE[file])return KART_CACHE[file];
- KART_CACHE[file]=new Promise((res,rej)=>{if(!window.GLTFLoader)return rej(new Error('GLTFLoader fehlt'));new GLTFLoader().load('assets/karts/'+file+'.glb',g=>res(g.scene),undefined,rej)});return KART_CACHE[file]}
+ KART_CACHE[file]=new Promise((res,rej)=>{if(!window.GLTFLoader)return rej(new Error('GLTFLoader fehlt'));const L=new GLTFLoader();const tryAt=i=>{if(i>=KART_URLS.length)return rej(new Error('GLB nicht gefunden: '+file));L.load(KART_URLS[i]+file+'.glb',g=>res(g.scene),undefined,()=>tryAt(i+1))};tryAt(0)});return KART_CACHE[file]}
 // Meshes mit gleichem Material zu einem Mesh verschmelzen (120 Draw-Calls → ca. 10 pro Kart)
 function mergeByMaterial(T,root,skip){const groups=new Map();const toRemove=[];root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert();
  root.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p!==root){if(skip(p))return;p=p.parent}const key=o.material.uuid;if(!groups.has(key))groups.set(key,{mat:o.material,geos:[]});
