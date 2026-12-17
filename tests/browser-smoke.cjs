@@ -1,0 +1,68 @@
+'use strict';
+// Browser-Regressionscheck für die lokale Auslieferung. Kein Live-Deployment.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {spawn}=require('node:child_process');
+const base='http://127.0.0.1:8765/';
+const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{stdio:'ignore'});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const output='test-results';fs.mkdirSync(output,{recursive:true});
+let browser;
+const errors=[],checks=[];
+function attach(page,label){
+ page.on('pageerror',e=>errors.push(label+': '+e.message));
+ page.on('console',m=>{const t=m.text();if(/THREE\.WebGLProgram: Shader Error|WebGL: INVALID_|THREE\.WebGLRenderer: Error creating WebGL context|3D aus|GLB konnte nicht geladen|Vorschau.*Error/i.test(t))errors.push(label+': '+t)});
+ page.on('response',r=>{if(r.url().startsWith(base+'assets/')&&r.status()>=400)errors.push(label+': asset '+r.status()+' '+r.url())});
+ page.on('requestfailed',r=>{if(r.url().startsWith(base+'assets/')&&!/ERR_ABORTED/.test(r.failure()?.errorText||''))errors.push(label+': '+r.url()+' '+r.failure()?.errorText)});
+}
+async function go(page,hash='lobby'){await page.goto(base+'#'+hash,{waitUntil:'domcontentloaded'});}
+async function openGame(page,id){await go(page);await page.locator('.tile[data-g="'+id+'"]').click();await page.locator('#sd button[data-v="easy"]').click();await page.locator('#sg').click();await page.locator('#game').waitFor();assert.ok(await page.locator('#game').evaluate(e=>e.childElementCount>0));}
+async function domClick(page,selector){await page.locator(selector).first().evaluate(e=>e.click())}
+async function shot(page,name){await page.screenshot({path:output+'/'+name+'.png',timeout:45000});}
+async function board(id){
+ const page=await browser.newPage({viewport:{width:1200,height:800}});attach(page,id);
+ try{await openGame(page,id);
+  const actions={
+   wuerfel:async()=>{await domClick(page,'#roll');await page.locator('#pv .pv:not(.blank)').first().waitFor({state:'attached',timeout:30000});assert.equal(await page.locator('#pv .pv:not(.blank)').count(),5);},
+   ludo:async()=>{await domClick(page,'#lroll');await wait(2500);assert.ok(await page.locator('#llog').count());},
+   maumau:async()=>{assert.ok(await page.locator('#mh .card').count()>0);await domClick(page,'#mdraw');await wait(1500);},
+   schach:async()=>{await domClick(page,'#cb .sq[data-i="52"]');await domClick(page,'#cb .sq[data-i="36"]');await page.waitForFunction(()=>document.querySelector('#clog')?.textContent.includes('e4'));},
+   muehle:async()=>{await domClick(page,'.mpt[data-i="0"]');await wait(1000);},
+   vier:async()=>{await domClick(page,'.c4col[data-c="3"]');await page.locator('#c4 .c4d').first().waitFor({state:'attached'});},
+   memory:async()=>{await domClick(page,'.mpc[data-i="0"]');await domClick(page,'.mpc[data-i="1"]');await wait(1000);},
+   ttt:async()=>{await domClick(page,'.tc[data-i="4"]');assert.equal(await page.locator('.tc[data-i="4"]').textContent(),'✕');},
+   schiffe:async()=>{await page.waitForFunction(()=>!!window.__flotte);await domClick(page,'#fgo');assert.equal(await page.evaluate(()=>window.__flotte.phase),'play');await page.evaluate(()=>{const f=window.__flotte;f.setTarget(0);f.fire();f.step(4)});await page.waitForFunction(()=>window.__flotte.foe.shot[0]===1,{},{timeout:20000});}
+  };
+  await actions[id]();await shot(page,id);checks.push(id+': gestartet und Spielaktion ausgeführt');
+ }finally{await page.close()}
+}
+async function race(world,mobile=false){
+ const page=await browser.newPage(mobile?{viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{viewport:{width:1100,height:720}});
+ const label=world+(mobile?'-mobile':'');attach(page,label);
+ try{
+  await page.addInitScript(()=>{localStorage.setItem('spieltisch.r_quality',JSON.stringify('mittel'));localStorage.setItem('spieltisch.r_fps',JSON.stringify('30'));});
+  await go(page,'rallye');await page.locator('[data-w="'+world+'"]').click();
+  await page.waitForFunction(()=>window.__garage?.model?.userData?.glb===true,{},{timeout:90000});
+  await page.locator('#rvspin').click();assert.equal(await page.locator('#rvspin').getAttribute('aria-pressed'),'false');await page.locator('#rvreset').click();assert.equal(await page.locator('#rvspin').getAttribute('aria-pressed'),'true');
+  await page.locator('#rgo').click();await page.waitForFunction(()=>window.__rennen?.karts?.length===5&&window.__rennen.karts.every(k=>k.m.userData.glb===true),{},{timeout:120000});
+  const result=await page.evaluate(()=>{const r=window.__rennen;r.applyQ('mittel');r.step(4);const start=r.player.prog;r.keys.w=true;r.step(2);r.keys.w=false;return {state:r.state,world:r.WORLD.name,karts:r.karts.length,v:r.player.v,prog:r.player.prog,start,failed:r.glbFailed,finite:r.karts.every(k=>[k.x,k.y,k.z,k.v].every(Number.isFinite))}});
+  assert.equal(result.karts,5);assert.equal(result.failed,false);assert.equal(result.finite,true);assert.ok(result.v>0,'Kart beschleunigt nicht');assert.ok(result.prog!==result.start,'Keine Streckenbewegung');
+  if(mobile){assert.equal(await page.locator('.rtouch').isVisible(),true);await page.locator('[data-rkey="w"]').tap();assert.equal(await page.evaluate(()=>!!window.__rennen.keys.w),false,'Touch-Gas bleibt hängen')}
+  await shot(page,label+'-race');
+  await page.evaluate(()=>{const r=window.__rennen;const p=r.MS[434].p;window.__camLock={pos:[p.x+8,9,p.z+14],look:[p.x,1,p.z]};r.step(.1);});
+  await shot(page,label+'-track');checks.push(label+': Garage, fünf GLB-Karts, Simulation, Beschleunigung, Screenshot');
+ }finally{await page.close()}
+}
+(async()=>{
+ try{
+  for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break}catch{}await wait(100)}
+  browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+  // Einzeln in eigenen Seiten: keine überlebenden Szenen oder WebGL-Kontexte.
+  for(const id of ['wuerfel','ludo','maumau','schach','muehle','schiffe','vier','memory','ttt']){try{await board(id)}catch(e){errors.push(id+': '+e.stack)}}
+  for(const [world,mobile] of [['wald',false],['lagune',false],['stadion',false],['stadion',true]]){try{await race(world,mobile)}catch(e){errors.push(world+': '+e.stack)}}
+ }finally{
+  if(browser)await browser.close();server.kill();fs.writeFileSync(output+'/report.json',JSON.stringify({checks,errors},null,2));console.log(JSON.stringify({checks,errors},null,2));
+ }
+ if(errors.length||checks.length!==13)process.exitCode=1;
+})().catch(e=>{console.error(e);process.exitCode=1});
