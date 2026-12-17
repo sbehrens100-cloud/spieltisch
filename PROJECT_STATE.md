@@ -1,5 +1,9 @@
 # PROJECT_STATE – Spieltisch
 
+## 2026-12-17 – ChatGPT: Schach-Springer und Fleet Battle Details (Entwurf)
+- Springer als vollplastischer geschlossener Loft-Körper mit gekrümmtem Hals, Maul, Augen, Ohren und Mähne statt flach extrudierter Silhouette. Vier prozedurale Fleet-Battle-Schiffe mit zusätzlichen Brückenfenstern, Relingpfosten, Lüftern, Booten und Radar-Details; späte Träger-Assetladung baut Schiffe nur noch in der Aufstellungsphase neu auf, damit laufende Treffer/Sinkanimationen nicht zurückgesetzt werden. Spielregeln unverändert.
+- JS-Parser, Springer-Topologie und Volumen sowie Modellabmessungen/Dreieckszahlen aller fünf Schiffstypen mit Three.js r160 geprüft. Separate Schiffs-GLBs, übrige Brettspielgrafik, visuelle Abnahme, Regression und FPS offen. Branch `feat/board-fleet-polish`.
+
 ## 2026-12-17 – ChatGPT: Apex-Stadion, Fahrbahn, Garage und Touch (Entwurf)
 - Dritte Welt mit eigenem 595-m-Rundkurs, 90-m-Abkürzung, Starttribüne, Flutlichtmasten und reduzierter Vegetation; Fahrbahnrandmarkierungen in allen Welten. Lagunenlicht etwas neutraler; Garage mit Kamera-Reset und Drehung an/aus. Touch-Tasten für Gas, Bremse, Lenkung und Sprung/Drift; Tastenfreigabe bei Pointer-Cancel, Fokusverlust und Tabwechsel. Kein Eingriff in Fahrphysik.
 - JS-Parser für Quellcode und gebaute Skripte; Streckenlängen, Mast-Geometrie und Ressourcenfreigabe mit Three.js r160 geprüft. WebGL, vollständige Rennen, Touch-HUD und FPS offen; nicht live. Branch `feat/rallye-stadium-mobile`.

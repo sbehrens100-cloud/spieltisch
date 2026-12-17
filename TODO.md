@@ -13,6 +13,8 @@
 
 | Apex-Stadion, Garage, Touch, Branch feat/rallye-stadium-mobile | ChatGPT | Implementiert; Browser-/Touch-/FPS-Prüfung offen |
 
+| Schach-Springer und Fleet-Details, Branch feat/board-fleet-polish | ChatGPT | Geometrie implementiert; Browserabnahme und separate Schiffs-GLBs offen |
+
 ## Offen (nach Priorität)
 0. **Entscheidung Sebi: Babylon.js + Havok?** Claude-Empfehlung: bei three.js bleiben (gleiche Grafikbasis, Gewinn nur Physik, Umstieg = Neubau aller 3D-Teile). Wenn doch gewünscht: eigenes Projekt/Branch, Rallye zuerst, mehrere Sitzungen.
 0a. Rallye-Grafik: Live-Look von Sebi abnehmen (Boden-Blend, Laubfarbe, Himmelhelligkeit), dann Lagune-Strand feinschleifen; Gras-Büschel als Billboards; Laub am Boden; Lichtstrahlen (Block C-Rest)
