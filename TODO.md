@@ -10,7 +10,7 @@
 2. Dice Lounge: Würfelanimation partieweit abschaltbar
 3. Dice Lounge ebenfalls in WebGL (zurückgestellt auf Wunsch von Sebi)
 4. Schach: Springer als richtiges Pferdekopf-Modell
-5. Fleet Battle 3D: Koordinaten A–J / 1–10 am Rand
+5. Fleet Battle: eigene GLB-Modelle für Schlachtschiff/Kreuzer/Zerstörer/Schnellboot im Stil des Trägers (heute prozedural); Wrack bleibt als Silhouette unter Wasser sichtbar; Schadensbild (Rußspuren) am Rumpf
 6. Name „Connect Four Lines“ markenrechtlich prüfen (Vorschlag: „Four Lines“ oder „Drop Four“)
 7. Property Empire (eigenes Brett, eigene Straßennamen)
 8. Word Masters (deutsche Wortliste nötig)

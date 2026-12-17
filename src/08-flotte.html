@@ -1,0 +1,58 @@
+<style>
+/* ===== Fleet Battle: Vollbild-Seeschlacht (three.js) ===== */
+.fhud{position:fixed;inset:0;pointer-events:none;z-index:5;font-family:"Nunito Sans",system-ui,sans-serif;user-select:none;color:#e7eef0}
+.fhud>*{pointer-events:none}
+.fhud .fpanel{position:absolute;top:128px;width:208px;max-height:calc(100vh - 290px);overflow:auto;border:1px solid #4a6b7a99;border-radius:14px;padding:12px;background:linear-gradient(150deg,#0f2733ee,#0b1c28dd);box-shadow:0 12px 30px #04101966;backdrop-filter:blur(8px);pointer-events:auto}
+.fhud .fpanel.l{left:16px}.fhud .fpanel.r{right:16px}
+.fhud .fpanel .eyebrow{font-size:10px;letter-spacing:1.6px;color:#8fb0bd;font-weight:800}
+.fhud .fpanel h3{font:700 18px Georgia,serif;margin:4px 0 2px;color:#f3dfb8}
+.fhud .fpanel .sub{font-size:11px;color:#8fb0bd;margin-bottom:8px}
+.fhud .frow{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:1px solid transparent;border-top-color:#355161;padding:8px 4px;text-align:left;border-radius:8px;color:inherit;font:inherit;cursor:pointer}
+.fhud .frow:disabled{cursor:default}.fhud .frow:hover:not(:disabled){background:#1d3a48}
+.fhud .frow.sel{background:#2f5a60aa;border-color:#83c1b6}.fhud .frow.atk{border-color:#d6b77d;background:#5c4a2c66}
+.fhud .frow.sunk{opacity:.42}
+.fhud .frow svg{width:34px;height:18px;flex:none;color:#b6cdd4}
+.fhud .frow .nm{display:block;font-size:12.5px;font-weight:800}
+.fhud .frow .wp{display:block;font-size:10px;color:#e4c48b;letter-spacing:.4px}
+.fhud .frow .seg{display:flex;gap:3px;margin-top:4px}.fhud .frow .seg i{width:10px;height:5px;background:#5fa39f;border-radius:1px}.fhud .frow .seg i.h{background:#f18767}
+.fhud .fpanel.r .seg i{background:#5d7580}.fhud .fpanel.r .seg i.h{background:#e77760}
+.fhud .ffoot{display:flex;justify-content:space-between;font-size:11px;color:#8fb0bd;border-top:1px solid #355161;padding-top:9px;margin-top:6px}.fhud .ffoot b{color:#e7eef0}
+.fhud .fevent{position:absolute;top:128px;left:50%;transform:translateX(-50%);background:#0b1c29d9;border:1px solid #496675;border-radius:10px;padding:9px 16px;font-size:13.5px;font-weight:700;max-width:min(52%,560px);text-align:center}
+.fhud .fevent b{color:#e4bd7d}
+.fhud .fbottom{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:minmax(200px,1fr) auto minmax(170px,1fr);align-items:center;gap:16px;padding:14px 22px max(14px,env(safe-area-inset-bottom));background:linear-gradient(#142734f2,#0a1722f8);border-top:1px solid #3b5664;pointer-events:auto}
+.fhud .fturn{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800}
+.fhud .fturn i{width:9px;height:9px;border-radius:50%;background:#79dbc6;box-shadow:0 0 13px #72ffe0}.fhud .fturn i.w{background:#e9a973;box-shadow:0 0 12px #e9a973}
+.fhud .fhint{font-size:12px;color:#8fb0bd;margin-top:4px;line-height:1.4}
+.fhud .facts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.fhud .fbtn{border:1px solid #3b5664;background:linear-gradient(#203744,#132631);border-radius:9px;padding:10px 14px;font:800 13px "Nunito Sans";color:#e7eef0;cursor:pointer;white-space:nowrap}
+.fhud .fbtn:hover:not(:disabled){filter:brightness(1.15)}.fhud .fbtn:disabled{opacity:.42;cursor:default}
+.fhud .fbtn.go{background:linear-gradient(140deg,#e9c78e,#b58a4d);color:#18242b;border-color:#f5d6a5;padding:12px 22px;min-height:44px;font-size:15px}
+.fhud .fstats{display:flex;gap:16px;justify-content:flex-end}.fhud .fstat span{font-size:10px;color:#8fb0bd;letter-spacing:1px;font-weight:800}.fhud .fstat b{display:block;font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums}
+.fhud .fstat:first-child b{color:#e4bd7d}
+.fhud .fview{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);display:flex;gap:3px;padding:5px;background:#0d202ce8;border:1px solid #47616b;border-radius:10px;pointer-events:auto}
+.fhud .fview button{background:transparent;border:0;border-radius:6px;font:800 12px "Nunito Sans";padding:9px 11px;color:#a6bfca;cursor:pointer;white-space:nowrap}
+.fhud .fview button.on{background:#39525d;color:#fff}.fhud .fview .rule{width:1px;background:#48606a;margin:2px 3px}
+.fhud .fqc{position:absolute;right:16px;bottom:96px;display:flex;gap:4px;pointer-events:auto}
+.fhud .fqc button{min-width:36px;min-height:36px;background:#0c202de8;border:1px solid #47616b;border-radius:7px;color:#dbe9ed;font-size:17px;cursor:pointer}
+.fhud .fweapon{display:grid;gap:3px;min-width:150px}.fhud .fweapon span{font-size:9px;letter-spacing:1px;color:#a6c4cf;font-weight:800}
+.fhud .fweapon select{font:800 13px "Nunito Sans";color:#e8f4f4;background:#193540;border:1px solid #679e9e;border-radius:7px;padding:8px;min-height:38px}
+.fhud .fhover{position:absolute;pointer-events:none;display:none;background:#071c28e8;border:1px solid #6b919d;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:800;transform:translate(14px,14px)}
+.fhud .ffps{position:absolute;left:16px;bottom:96px;font-size:10px;color:#a8c2cd;background:#0a1e2bc9;padding:5px 8px;border-radius:5px}
+/* 2D-Plan */
+.fhud .fplan{position:absolute;inset:128px 0 100px;display:none;justify-content:center;align-items:flex-start;gap:clamp(14px,4vw,60px);padding:8px 14px;overflow:auto;pointer-events:auto}
+.fhud .fplan.on{display:flex}
+.fhud .fplan section{width:min(42%,420px)}
+.fhud .fplan h4{display:flex;justify-content:space-between;font:700 18px Georgia,serif;color:#e3f2f1;margin:0 0 8px}.fhud .fplan h4 span{font:800 11px "Nunito Sans";color:#92b8c5}
+.fhud .fboard{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;aspect-ratio:1;padding:8px;background:linear-gradient(135deg,#102c3c,#0d2534);border:1px solid #638995;border-radius:10px}
+.fhud .fboard .ax{display:grid;place-items:center;font-size:clamp(9px,1vw,12px);color:#aac9d2;font-weight:800}
+.fhud .fcell{padding:0;aspect-ratio:1;display:grid;place-items:center;border:1px solid #82acbd44;border-radius:3px;background:linear-gradient(135deg,#1c576b,#194457);font:900 clamp(10px,1.4vw,18px) "Nunito Sans";color:#fff;cursor:pointer}
+.fhud .fcell:disabled{cursor:default}.fhud .fcell:hover:not(:disabled){background:#33768a}
+.fhud .fcell.ship{background:linear-gradient(135deg,#7a9297,#435860);border-color:#a6bbc1}.fhud .fcell.ssel{border:2px solid #f3cf86;background:#526d71}
+.fhud .fcell.hit{background:#8c3f31;border-color:#f6aa82;color:#ffcc90}.fhud .fcell.miss{background:#173647;color:#a9d8e6}.fhud .fcell.sunk{background:#523237;color:#f59e82}
+.fhud .fcell.tgt{outline:2px solid #f8d394;outline-offset:-2px;background:#57736c}
+.fhud .fbanner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:italic 900 clamp(28px,6vw,64px) "Nunito Sans";color:#fff;text-shadow:0 4px 0 #000,0 0 30px rgba(255,180,80,.6);opacity:0;transition:opacity .3s}
+.fhud .fbanner.on{opacity:1}
+.fhud .ffade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,#06141c88);pointer-events:none}
+@media(max-width:1000px){.fhud .fpanel{display:none}.fhud .fbottom{grid-template-columns:1fr auto;gap:8px;padding:10px 12px}.fhud .fstats{display:none}.fhud .fview{bottom:86px}.fhud .fqc,.fhud .ffps{display:none}.fhud .fevent{top:70px;font-size:12px;max-width:92%}.fhud .fplan{inset:70px 0 88px;flex-direction:column;align-items:center}.fhud .fplan section{width:min(100%,360px)}}
+body.flotte .gbar h2{font-size:18px}body.flotte .gbar .tag{display:none}body.flotte main .wrap{padding-bottom:0}
+</style>

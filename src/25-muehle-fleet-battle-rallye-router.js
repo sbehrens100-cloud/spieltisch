@@ -57,61 +57,7 @@ GAMEFN.muehle=(root,{diff,bots},api)=>{
  render();
 };
 
-/* ===== Schiffe versenken ===== */
-const FLEET=[[5,'Schlachtschiff'],[4,'Kreuzer'],[3,'Zerstörer'],[3,'U-Boot'],[2,'Schnellboot']];
-function bsPlace(){for(let tries=0;tries<200;tries++){const occ=Array(100).fill(-1),ships=[];let ok=true;
- for(const[len,name]of FLEET){let placed=false;for(let t=0;t<300&&!placed;t++){const h=Math.random()<.5,r=rnd(h?10:11-len),c=rnd(h?11-len:10);const cells=Array.from({length:len},(_,k)=>h?r*10+c+k:(r+k)*10+c);
-   const bad=cells.some(i=>{const rr=Math.floor(i/10),cc=i%10;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const r2=rr+dr,c2=cc+dc;if(r2>=0&&r2<10&&c2>=0&&c2<10&&occ[r2*10+c2]>=0)return true}return false});
-   if(!bad){cells.forEach(i=>occ[i]=ships.length);ships.push({len,name,cells,hits:0,h});placed=true}}if(!placed){ok=false;break}}
- if(ok)return {occ,ships,shot:Array(100).fill(0)}}}
-GAMEFN.schiffe=(root,{diff,bots},api)=>{
- const bot=bots[0];let mine=bsPlace(),foe=bsPlace(),phase='setup',busy=false,over=false;
- const ai={hits:[]};
- root.innerHTML=`<div class="center" style="margin-bottom:14px"><div class="status" id="bst"><i></i><span></span></div><div class="wpctl" id="bsc"><button class="btn paper" id="bsr">Neu verteilen</button><button class="btn" id="bsg">Los geht’s!</button></div></div>
- <div class="c3d wide" id="f3d"></div><div class="bs" id="bs2d"><section><h3>${esc(bot.name)}s Meer</h3><div class="grid10" id="gf"></div><div class="fleet" id="ff"></div></section><section><h3>Dein Meer</h3><div class="grid10" id="gm"></div><div class="fleet" id="fm"></div></section></div>`;
- const L='ABCDEFGHIJ';
- function grid(el,bd,own){let h='<span></span>'+[...Array(10)].map((_,i)=>`<span class="lbl">${i+1}</span>`).join('');
-  for(let r=0;r<10;r++){h+=`<span class="lbl">${L[r]}</span>`;for(let c=0;c<10;c++){const i=r*10+c,s=bd.shot[i],sh=bd.occ[i],sunk=sh>=0&&bd.ships[sh].hits===bd.ships[sh].len;
-   const cls=s?(sh>=0?(sunk?'sunk':'hit'):'miss'):((own||over)&&sh>=0?'ship':'');h+=`<button class="cell ${cls} ${!own&&!s&&phase==='play'?'t':''}" data-i="${i}" aria-label="${L[r]}${c+1}"></button>`}}
-  el.innerHTML=h}
- function fleet(el,bd){el.innerHTML=bd.ships.map(s=>`<span class="${s.hits===s.len?'dead':''}">${s.name} (${s.len})</span>`).join('')}
- function render(){grid($('#gf',root),foe,false);grid($('#gm',root),mine,true);fleet($('#ff',root),foe);fleet($('#fm',root),mine);
-  $('#bst span',root).textContent=over?'Spiel vorbei':phase==='setup'?'Stelle deine Flotte auf':busy?`${bot.name} zielt…`:'Du bist dran – schieß!';
-  $('#bsc',root).classList.toggle('hidden',phase!=='setup');
-  if(phase==='play'&&!busy&&!over)$$('#gf .cell.t',root).forEach(b=>b.onclick=()=>shoot(+b.dataset.i));
-  if(f3d)f3d.update(foe,mine,over)}
- function splash(gridId,i){const c=$(`#${gridId} .cell[data-i="${i}"]`,root);if(c){const s=document.createElement('span');s.className='splash';c.append(s);setTimeout(()=>s.remove(),650)}}
- async function fire(bd,i,gridId,byHuman){bd.shot[i]=1;const sh=bd.occ[i];
-  if(sh<0){render();splash(gridId,i);return 'miss'}
-  const S=bd.ships[sh];S.hits++;render();
-  if(S.hits===S.len){await fxSunk(S.name);if(byHuman)say(bot,'sunkMine',.8);return 'sunk'}
-  await fxHit();if(!byHuman)say(bot,'hit',.35);return 'hit'}
- const allSunk=bd=>bd.ships.every(s=>s.hits===s.len);
- async function shoot(i){if(busy||over||foe.shot[i])return;busy=true;const r=await fire(foe,i,'gf',true);if(!api.alive())return;
-  if(allSunk(foe)){over=true;busy=false;render();api.end(true,'Die gesamte gegnerische Flotte liegt auf dem Meeresgrund!');return}
-  if(r==='miss'){render();await sleep(600);await botTurn()}busy=false;render()}
- function aiPick(){const shot=mine.shot,free=[...Array(100).keys()].filter(i=>!shot[i]);
-  const sunkCells=new Set(mine.ships.filter(s=>s.hits===s.len).flatMap(s=>s.cells));
-  const near=i=>{const r=Math.floor(i/10),c=i%10;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const r2=r+dr,c2=c+dc;if(r2>=0&&r2<10&&c2>=0&&c2<10&&sunkCells.has(r2*10+c2))return true}return false};
-  const cand=free.filter(i=>!near(i));if(diff==='easy')return pick(cand.length?cand:free);
-  const open=[...Array(100).keys()].filter(i=>shot[i]&&mine.occ[i]>=0&&!sunkCells.has(i));
-  if(diff==='medium'){if(open.length){const nb=[];open.forEach(i=>{const r=Math.floor(i/10),c=i%10;[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([a,b])=>{if(a>=0&&a<10&&b>=0&&b<10&&!shot[a*10+b])nb.push(a*10+b)})});
-    if(open.length>=2){const h=Math.floor(open[0]/10)===Math.floor(open[1]/10);const line=nb.filter(i=>h?Math.floor(i/10)===Math.floor(open[0]/10):i%10===open[0]%10);if(line.length)return pick(line)}if(nb.length)return pick(nb)}
-   const par=cand.filter(i=>(Math.floor(i/10)+i%10)%2===0);return pick(par.length?par:cand)}
-  const left=mine.ships.filter(s=>s.hits<s.len).map(s=>s.len);const w=Array(100).fill(0);
-  for(const len of left)for(let h=0;h<2;h++)for(let r=0;r<(h?10:11-len);r++)for(let c=0;c<(h?11-len:10);c++){const cells=Array.from({length:len},(_,k)=>h?r*10+c+k:(r+k)*10+c);
-   if(cells.some(i=>(shot[i]&&mine.occ[i]<0)||sunkCells.has(i)||(!shot[i]&&near(i))))continue;const hitsIn=cells.filter(i=>open.includes(i)).length;if(open.length&&!hitsIn)continue;cells.forEach(i=>{if(!shot[i])w[i]+=1+hitsIn*20})}
-  let best=-1,bw=-1;free.forEach(i=>{const v=w[i]+Math.random()*.5;if(v>bw){bw=v;best=i}});return best}
- async function botTurn(){busy=true;render();
-  while(api.alive()&&!over){await sleep(750);const i=aiPick();const r=await fire(mine,i,'gm',false);if(!api.alive())return;
-   if(allSunk(mine)){over=true;render();api.end(false,`${esc(bot.name)} hat deine ganze Flotte versenkt.`);return}if(r==='miss')break}
-  busy=false}
- let f3d=null;if(webglOK()){try{f3d=Fleet3D($('#f3d',root),pk=>{if(phase==='play'&&!pk.side)shoot(pk.i)});$('#bs2d',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);f3d=null;$('#f3d',root).remove()}}
- const mo3=new MutationObserver(()=>{if(!root.isConnected){f3d&&f3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
- $('#bsr',root).onclick=()=>{mine=bsPlace();render()};
- $('#bsg',root).onclick=()=>{phase='play';render();addMsg(null,'Die Schlacht beginnt!',1)};
- render();
-};
+/* ===== Schiffe versenken: siehe 41-flotte.js (Fleet Battle in 3D) ===== */
 
 /* ===== Router ===== */
 function route(){const h=location.hash.slice(1);if(h==='rallye')rallye();else lobby(h==='raeume')}

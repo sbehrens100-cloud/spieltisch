@@ -2,6 +2,16 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-17 (Nacht) · Claude
+- feat: **Fleet Battle komplett neu als Vollbild-Seeschlacht** (`src/41-flotte.js`, `src/08-flotte.html`; alter Tisch-Aufbau `33-3d-schiffe.js` nach `konzept/alt/`). Offenes Meer mit PBR-Wasser (Wellen im Vertex-Shader, zwei laufende Normal-Schichten, Himmel-Reflexe), Himmel mit Sonne und Wolken, zwei Gefechtsfelder mit Koordinaten.
+  - Schiffe: Flugzeugträger aus Sebis `Flugzeugtraeger-78.glb` (Texturen auf 2048 verkleinert, Geometrie mit gltfpack auf 61k Dreiecke vereinfacht und quantisiert → 3,0 MB statt 14,9 MB; `konzept/glb_shrink_textures.py`), die vier anderen Typen eigene Loft-Modelle mit den Stahlplatten-Texturen des Trägers (`assets/ships/`).
+  - Jede Klasse eigene Waffe mit eigener Flugbahn, Modell und synthetischem Klang: Träger = Jagdbomber (startet, wirft Bombe), Schlachtschiff = Hauptgeschütz (Granate im Bogen, Mündungsblitz), Kreuzer = Marschflugkörper (flach, Rauchspur, Sturzflug), Zerstörer = Torpedo (unter Wasser, Blasenspur), Schnellboot = Raketensalve (3 Raketen gestaffelt). Angriffsschiff wählbar (Liste, Dropdown oder Klick aufs Schiff).
+  - Treffer: Explosion, Funken, Rauch, dauerhaftes Feuer aus dem Flammen-Sheet (16 Kacheln, aus Sebis `Feuer-3D`-Paket geschnitten: `assets/ships/fire_sheet.webp`); Wasser = Fontäne und Ring. Versenkte Schiffe sinken ~13 s lang mit Schlagseite und Luftblasen, Feuer erlischt beim Untergehen; gegnerische Schiffe werden erst beim Versenken sichtbar.
+  - Partikel als ein Instanzen-Mesh je Art (Flammen/Rauch/Funken/Gischt, Billboards im Shader) – kaum Draw-Calls. Grafikprofil aus der Rallye-Einstellung (`r_quality`).
+  - Bedienung: Aufstellen per Klick/R, Kamera ziehen/zoomen/Tasten, Ansichten Übersicht/Flotte/Gegner/Draufsicht, 2D-Plan als Alternative, Enter = Feuer, Ton an/aus. KI unverändert (leicht/mittel/schwer).
+  - Tests headless (`t60–t64`): Aufstellen, alle 5 Waffen treffen, Versenken + Sinken, Gegnerzug, 2D-Plan, Aufräumen beim Zurück zur Lobby – keine Fehler.
+- docs: `NACHT-PLAN.md` (Annahmen für die Nacht).
+
 ## 2026-12-16 (spät) · Claude
 - feat: **Zwei neue Fahrer aus der Turbo-Tails-3D-Garage** (HTML von Alexander/ChatGPT): die prozeduralen Three.js-Fahrzeuge „Hai-Speed“ und „Mondzauber“ wurden per Playwright aus der Garage exportiert und mit `konzept/garage_to_glb.py` in GLBs nach ASSET-SPEC umgewandelt (`assets/karts/hai.glb` 78k Dreiecke, `assets/karts/mondzauber.glb` 72k, Front −Z, Maßstab 0,72 = Breite wie blitz.glb, Knoten Wheel_FL/FR/RL/RR, DriverSeat, Exhaust-/Attack-/Shield-/Ultimate-Sockets, PBR-Materialien mit Emission/Transparenz). Spielwerte und Spezialtricks der Garage (42-Punkte-System, Flossen-Boost, Sternenstaub …) wurden **nicht** übernommen – die Fahrer bekamen eigene Attacken im bestehenden Fähigkeitensystem:
   - **Hai** (Tempo 1,04): Biss (Vorstoß, klaut dem Vordermann 15 Punkte), Welle (laufender Wasserring, wirbelt alle vor dir herum), Sog (Gegner vor dir 3 s auf 70 %, du bekommst Boost); Ulti **Raubzug** (5 s Boost, jeder Rempler = Treffer + 30 Punkte geklaut)

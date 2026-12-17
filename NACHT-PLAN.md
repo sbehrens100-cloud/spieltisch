@@ -14,7 +14,7 @@ Auftrag von Sebi (00:17, vor dem Schlafen), Antworten auf Rückfragen blieben of
 - carrier.glb, fb3.html, natur.html, Turbo-Tails-3D-Garage.html (Export-Pipeline existiert: konzept/garage_to_glb.py)
 
 ## Status
-- [ ] 1 Fleet Battle neu
+- [x] 1 Fleet Battle neu (01:50)
 - [ ] 2 Rallye: 10 Garage-Autos, Auswahl im Garage-Stil, Welt realistisch
 - [ ] 3 Zweite Welt (Wasser, neue Elemente)
 - [ ] 4 Spieleabend-Bilder (Storyboard + Kosten → Freigabe Sebi)
