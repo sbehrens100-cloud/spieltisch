@@ -1,5 +1,9 @@
 # PROJECT_STATE – Spieltisch
 
+## 2026-12-17 – ChatGPT: Browser-QA Runde 2 und mobile Steuerung
+- CI-Lauf 50068496716: HTML-Build und Syntax erfolgreich; 9 von 13 Browser-Kurztests erfolgreich (sieben Tischspiele und Rallye Lagune/Apex Desktop). Mühle SVG-Klick und Fleet-Battle Sichtbarkeitsprüfung waren Testfehler; Caldera Screenshot überschritt das Zeitbudget. Mobile Gas-Taste wurde vom Chat-Button überdeckt (echter UI-Fehler).
+- Chat-FAB ausschließlich während mobiler Rallye aus dem Touch-Bereich verschoben; Safe-Area für Tasten. Testskript korrigiert: DOM-Anbindung statt Sichtbarkeit beim Fleet-HUD, SVG-kompatibler Klick mit Mühle-Setzprüfung, längeres Screenshot-Zeitbudget und pausierte Render-Schleife nach Rennsimulation für reproduzierbare Screenshots. Syntax geprüft; neuer Browserlauf erforderlich. Keine Live-Veröffentlichung.
+
 ## 2026-12-17 – ChatGPT: Schach-Springer und Fleet Battle Details (Entwurf)
 - Springer als vollplastischer geschlossener Loft-Körper mit gekrümmtem Hals, Maul, Augen, Ohren und Mähne statt flach extrudierter Silhouette. Vier prozedurale Fleet-Battle-Schiffe mit zusätzlichen Brückenfenstern, Relingpfosten, Lüftern, Booten und Radar-Details; späte Träger-Assetladung baut Schiffe nur noch in der Aufstellungsphase neu auf, damit laufende Treffer/Sinkanimationen nicht zurückgesetzt werden. Spielregeln unverändert.
 - JS-Parser, Springer-Topologie und Volumen sowie Modellabmessungen/Dreieckszahlen aller fünf Schiffstypen mit Three.js r160 geprüft. Separate Schiffs-GLBs, übrige Brettspielgrafik, visuelle Abnahme, Regression und FPS offen. Branch `feat/board-fleet-polish`.

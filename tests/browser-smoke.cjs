@@ -17,9 +17,9 @@ function attach(page,label){
  page.on('requestfailed',r=>{if(r.url().startsWith(base+'assets/')&&!/ERR_ABORTED/.test(r.failure()?.errorText||''))errors.push(label+': '+r.url()+' '+r.failure()?.errorText)});
 }
 async function go(page,hash='lobby'){await page.goto(base+'#'+hash,{waitUntil:'domcontentloaded'});}
-async function openGame(page,id){await go(page);await page.locator('.tile[data-g="'+id+'"]').click();await page.locator('#sd button[data-v="easy"]').click();await page.locator('#sg').click();await page.locator('#game').waitFor();assert.ok(await page.locator('#game').evaluate(e=>e.childElementCount>0));}
-async function domClick(page,selector){await page.locator(selector).first().evaluate(e=>e.click())}
-async function shot(page,name){await page.screenshot({path:output+'/'+name+'.png',timeout:45000});}
+async function openGame(page,id){await go(page);await page.locator('.tile[data-g="'+id+'"]').click();await page.locator('#sd button[data-v="easy"]').click();await page.locator('#sg').click();await page.locator('#game').waitFor({state:'attached'});assert.ok(await page.locator('#game').evaluate(e=>e.childElementCount>0));}
+async function domClick(page,selector){await page.locator(selector).first().evaluate(e=>e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window})))}
+async function shot(page,name){await page.screenshot({path:output+'/'+name+'.png',timeout:120000});}
 async function board(id){
  const page=await browser.newPage({viewport:{width:1200,height:800}});attach(page,id);
  try{await openGame(page,id);
@@ -28,7 +28,7 @@ async function board(id){
    ludo:async()=>{await domClick(page,'#lroll');await wait(2500);assert.ok(await page.locator('#llog').count());},
    maumau:async()=>{assert.ok(await page.locator('#mh .card').count()>0);await domClick(page,'#mdraw');await wait(1500);},
    schach:async()=>{await domClick(page,'#cb .sq[data-i="52"]');await domClick(page,'#cb .sq[data-i="36"]');await page.waitForFunction(()=>document.querySelector('#clog')?.textContent.includes('e4'));},
-   muehle:async()=>{await domClick(page,'.mpt[data-i="0"]');await wait(1000);},
+   muehle:async()=>{await domClick(page,'.mpt[data-i="0"]');await page.waitForFunction(()=>!!document.querySelector('#msv .stone[fill="url(#sw)"]'));await page.waitForFunction(()=>document.querySelector('#mlog')?.textContent.includes('setzt'));},
    vier:async()=>{await domClick(page,'.c4col[data-c="3"]');await page.locator('#c4 .c4d').first().waitFor({state:'attached'});},
    memory:async()=>{await domClick(page,'.mpc[data-i="0"]');await domClick(page,'.mpc[data-i="1"]');await wait(1000);},
    ttt:async()=>{await domClick(page,'.tc[data-i="4"]');assert.equal(await page.locator('.tc[data-i="4"]').textContent(),'✕');},
@@ -41,7 +41,7 @@ async function race(world,mobile=false){
  const page=await browser.newPage(mobile?{viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{viewport:{width:1100,height:720}});
  const label=world+(mobile?'-mobile':'');attach(page,label);
  try{
-  await page.addInitScript(()=>{localStorage.setItem('spieltisch.r_quality',JSON.stringify('mittel'));localStorage.setItem('spieltisch.r_fps',JSON.stringify('30'));});
+  await page.addInitScript(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>raf(t=>{if(!window.__qaFreeze)cb(t)});localStorage.setItem('spieltisch.r_quality',JSON.stringify('mittel'));localStorage.setItem('spieltisch.r_fps',JSON.stringify('30'));});
   await go(page,'rallye');await page.locator('[data-w="'+world+'"]').click();
   await page.waitForFunction(()=>window.__garage?.model?.userData?.glb===true,{},{timeout:90000});
   await page.locator('#rvspin').click();assert.equal(await page.locator('#rvspin').getAttribute('aria-pressed'),'false');await page.locator('#rvreset').click();assert.equal(await page.locator('#rvspin').getAttribute('aria-pressed'),'true');
@@ -49,6 +49,7 @@ async function race(world,mobile=false){
   const result=await page.evaluate(()=>{const r=window.__rennen;r.applyQ('mittel');r.step(4);const start=r.player.prog;r.keys.w=true;r.step(2);r.keys.w=false;return {state:r.state,world:r.WORLD.name,karts:r.karts.length,v:r.player.v,prog:r.player.prog,start,failed:r.glbFailed,finite:r.karts.every(k=>[k.x,k.y,k.z,k.v].every(Number.isFinite))}});
   assert.equal(result.karts,5);assert.equal(result.failed,false);assert.equal(result.finite,true);assert.ok(result.v>0,'Kart beschleunigt nicht');assert.ok(result.prog!==result.start,'Keine Streckenbewegung');
   if(mobile){assert.equal(await page.locator('.rtouch').isVisible(),true);await page.locator('[data-rkey="w"]').tap();assert.equal(await page.evaluate(()=>!!window.__rennen.keys.w),false,'Touch-Gas bleibt hängen')}
+  await page.evaluate(()=>{window.__qaFreeze=true});
   await shot(page,label+'-race');
   await page.evaluate(()=>{const r=window.__rennen;const p=r.MS[434].p;window.__camLock={pos:[p.x+8,9,p.z+14],look:[p.x,1,p.z]};r.step(.1);});
   await shot(page,label+'-track');checks.push(label+': Garage, fünf GLB-Karts, Simulation, Beschleunigung, Screenshot');
