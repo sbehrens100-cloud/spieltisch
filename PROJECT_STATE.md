@@ -18,7 +18,8 @@ Stand: 2026-12-16, Branch `main`, Commit siehe `git log -1`.
 | Tic Tac Toe | spielbar | WebGL: Holzbrett, X/O | Zufall / Block / Minimax (perfekt) |
 | **Spieltisch Rallye** (Kart-Rennen) | spielbar, 4 Bots, 3 Runden, **2 Welten** | WebGL-Rennspiel: Verfolgerkamera, Rundkurs mit Abkürzung/Rampe, Münzen, Kisten, **10 Garage-Karts** mit je 3 Attacken + Ulti, Garage-Auswahl mit 3D-Vorschau, Welten „Caldera-Wald“ und „Lagune“, Naturstudio-Bäume/Felsen, HUD mit Minimap | 3 Stufen (Tempo, Attacken-Häufigkeit, Gummiband) |
 
-## Blender-Pipeline (Phase 1 erledigt, 17.12.2026 13 Uhr)
+## Blender-Pipeline (Phase 1 erledigt, Phase 2 begonnen – 17.12.2026)
+- Phase 2: `kart_build.py` erzeugt das Referenz-Kart (Rallye 27) mit echten Rädern, Federung, Auspuff, Motor, Spoiler; `decimate_glb.py` reduziert Naturstudio-Felsen/Klippen; `kart_uv.py` nur UVs. Nächste Schritte: Karosserie selbst neu modellieren (Sebis Anspruch), LOD-Stufen, dann Canyon-Landschaft in Blender.
 - Blender 5.3.1 läuft in Claudes Umgebung headless als Python-Modul (`bpy`): GLB-Import, Modifier, Cycles-CPU-Render (480×300@16 in 1,9 s), Eevee (24 s, Software-GL), GLB-Export (ohne Draco → `gltfpack` danach). Ordner `blender/` (README, `scripts/common.py`, `scripts/inspect_glb.py`); `.blend`-Quellen kommen nach `blender/src/`, Browser-Assets bleiben in `assets/`, Originale als Rückfall.
 - Sebis Vorgabe (17.12.): kein Neustart – vorhandene GLBs importieren und verbessern, neu modellieren nur bei unzureichender Geometrie; Spiel bleibt HTML5/three.js.
 - Schwarze Rechtecke: Ursache Null-Normalen in Naturstudio-GLBs + NaN im Bloom (siehe CHANGELOG 13 Uhr), behoben.

@@ -23,10 +23,13 @@ def export_glb(path, pack=True, extra_pack_args=()):
         os.replace(tmp, path)
     return os.path.getsize(path)
 
-def render(path, engine='CYCLES', samples=32, size=(960, 540), cam_pos=(3, -3, 2), cam_rot=(1.1, 0, 0.8), sun=(0.8, 0.3, 0.5)):
+def render(path, engine='CYCLES', samples=32, size=(960, 540), cam_pos=(3, -3, 2), cam_rot=(1.1, 0, 0.8), sun=(0.8, 0.3, 0.5), look_at=None, lens=40):
     sc = bpy.context.scene
     cam = bpy.data.objects.new('PipelineCam', bpy.data.cameras.new('pc')); sc.collection.objects.link(cam)
-    cam.location = cam_pos; cam.rotation_euler = cam_rot; sc.camera = cam
+    cam.location = cam_pos; cam.rotation_euler = cam_rot; sc.camera = cam; cam.data.lens = lens
+    if look_at is not None:
+        from mathutils import Vector
+        d = Vector(look_at) - Vector(cam_pos); cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     light = bpy.data.objects.new('PipelineSun', bpy.data.lights.new('ps', 'SUN')); light.data.energy = 3
     sc.collection.objects.link(light); light.rotation_euler = sun
     if not sc.world:

@@ -2,6 +2,12 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-17 (15:30) – Blender Phase 2: Referenz-Kart „Rallye 27“ ausmodelliert
+- `blender/scripts/kart_build.py` (Quelle `blender/src/rallye-27.blend`, Original `konzept/alt/karts_orig/`): Karosserie mit Bevel + Kantenwinkel-Glättung (rundere Formen); **Räder komplett neu** – Reifen aus Querschnittsprofil (4 Umfangsrillen, Seitenwandwulst) + 56 Profilblöcke, offener Felgenring mit 5 Doppelspeichen, Nabe, 5 Radmuttern, Bremsscheibe + Sattel (Akzentfarbe); **sichtbare Federung** (Schraubenfeder-Helix + Dämpfer je Rad); **Auspuffanlage** (gebogene Rohre zu den Exhaust-Sockets, Chrom-Endrohre); **Motorblock** mit 4 Zylindern + Luftfilter; **Heckspoiler** (Carbon) mit Endplatten und Streben; Sitz = Leder. 70k Dreiecke (vorher 38k), 2,1 MB (später LOD/Quantisierung).
+- Alle Sockets (Attack/Exhaust/Shield/Ultimate/DriverSeat/CameraTarget) bleiben erhalten; Rad-Knoten `Wheel_*` als Empties mit Kindern – Lenken/Rollen funktioniert wie vorher.
+- Spiel: `prepareKart` weist bei UVs RenderStudio-PBR zu (beidseitig, höheres envMapIntensity für Metall/Lack, weil die Szene das Env jetzt dämpft); Gummi 0x33363b/rough .72, damit das Profil im Spiel lesbar bleibt.
+- Nachweise: Cycles-Render `kart_v2_grid.jpg` (front/heck) und Ingame-Nahaufnahme `wheel_ingame.jpg`; Bots fahren weiter (t75).
+
 ## 2026-12-17 (14:30) – Performance-Paket 1 + Schattenfarbe + Kart-UVs
 - **FPS-Limiter** (Garage: 30/60/120/∞, Standard 60, `r_fps`): Frames unter dem Intervall werden übersprungen, Simulation läuft mit echter dt. Grund: 180 fps bei ultra = GPU dauerhaft auf Anschlag → Lüfter.
 - **Tab-Pause:** bei `document.hidden` wird weder simuliert noch gezeichnet.

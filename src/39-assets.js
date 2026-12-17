@@ -72,9 +72,9 @@ const RAssets=(()=>{
   return {vehicle,water,waterfall,foam,crystal,spawn,update,dispose,tex,get live(){return live.length}}}
  // Fahrzeug-PBR (RenderStudio) ohne Szene – für prepareKart; Cache je Art+Farbe
  const vehCache={};function vehicleMat(kind,color,repeat){const key=kind+'|'+color+'|'+(repeat||'');if(vehCache[key])return vehCache[key];const T3=T();const RS='renderstudio/textures/vehicle/';const rep=repeat||[1,1];const tx=(n,lin)=>{const t=texture(RS+kind+'_'+n+'.webp',{linear:lin,repeat:rep});t.anisotropy=8;return t};
-  const v={rubber:[0,.95,.45],leather:[0,.95,.45],carbon:[.3,1,.45],brushed_metal:[.8,1,.3],paint:[.28,1,.15]}[kind];if(!v)return null;const [metalness,roughness,strength]=v;
+  const v={rubber:[0,.72,.6],leather:[0,.9,.45],carbon:[.3,1,.45],brushed_metal:[.8,1,.3],paint:[.28,1,.15]}[kind];if(!v)return null;const [metalness,roughness,strength]=v;
   const params={map:tx('basecolor',false),normalMap:tx('normal',true),roughnessMap:tx('roughness',true),color,metalness,roughness,normalScale:new T3.Vector2(strength,strength)};
-  const m=kind==='paint'?new T3.MeshPhysicalMaterial({...params,clearcoat:.85,clearcoatRoughness:.22,envMapIntensity:1.1}):new T3.MeshStandardMaterial(params);vehCache[key]=m;return m}
+  const m=kind==='paint'?new T3.MeshPhysicalMaterial({...params,clearcoat:.85,clearcoatRoughness:.22,envMapIntensity:3}):new T3.MeshStandardMaterial({...params,envMapIntensity:kind==='brushed_metal'?3.6:1.5});/* Szene dämpft das Env auf .28 (gegen Blaustich) – Metall/Lack brauchen Reflexion, sonst schwarz */m.side=T3.DoubleSide; /* Blender-Teile (Felgenring, Profil) sind beidseitig */vehCache[key]=m;return m}
  return {gltf,texture,applyTextures,hdri,prepareMaterials,mergeByMaterial,recolor,mergeSkinned,dispose,loadManifest,entry,BASES,log,studio,fixNormals,vehicleMat}
 })();
 

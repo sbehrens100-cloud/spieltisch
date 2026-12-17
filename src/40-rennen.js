@@ -157,7 +157,7 @@ function prepareKart(T,asset,ch){const src=asset.scene||asset;const root=src.clo
  const seen=new Map();root.traverse(o=>{if(!o.isMesh||!o.material)return;const m=o.material,n=m.name||'';if(seen.has(m.uuid)){o.material=seen.get(m.uuid);return}let nm=m;
   const hasUV=!!(o.geometry&&o.geometry.attributes.uv);const hex=m.color?m.color.getHex():0xffffff;const seat=/cockpit|seat|sitz/i.test(o.name||'');
   // Mit UVs (Blender-Pipeline, kart_uv.py): echte RenderStudio-PBR-Texturen – Gummi, Lack, gebürstetes Metall, Leder (Sitz)
-  if(hasUV&&/^tyre|^tire|reifen|rubber/i.test(n)){nm=seat?RAssets.vehicleMat('leather',hex,[2,2]):RAssets.vehicleMat('rubber',0x1b1c20,[3,3])}
+  if(hasUV&&/^tyre|^tire|reifen|rubber/i.test(n)){nm=seat?RAssets.vehicleMat('leather',hex,[2,2]):RAssets.vehicleMat('rubber',0x33363b,[3,3])}
   else if(hasUV&&/^lacquer|paint|lack/i.test(n)){nm=RAssets.vehicleMat('paint',hex,[2,2])}
   else if(hasUV&&/^metal|chrome|frame/i.test(n)){nm=RAssets.vehicleMat('brushed_metal',m.color.clone().lerp(new T.Color(0xffffff),.3).getHex(),[2,2])}
   else if(/^tyre|^tire|reifen|rubber/i.test(n)){nm=new T.MeshStandardMaterial({name:n,color:0x16171a,roughness:.93,metalness:0,map:null})}
