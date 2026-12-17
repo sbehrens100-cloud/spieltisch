@@ -29,7 +29,7 @@ Stand: 2026-12-16, Branch `main`, Commit siehe `git log -1`.
 
 ## Rahmen
 - Lobby mit Spielkacheln, „Kommt bald“ (Property Empire, Word Masters, Dame, Backgammon, Rommé & Skat, Sternhalma) und Rallye (Reiter oben rechts, `#rallye`).
-- Räume: Vorschau ohne Server (Beispielräume, Raum erstellen, Bots auf freie Plätze).
+- Räume: Vorschau ohne Server (Beispielräume, Raum erstellen, Bots auf freie Plätze). Echte Online-Räume sind geplant: `ONLINE-PLAN.md` (17.12.).
 - Chat als Symbol unten rechts; Sprachchat und Kamera nur als Oberfläche.
 - Login: nur Spielername (localStorage).
 - Spielende-Dialog mit „Brett ansehen“, „Zur Lobby“, „Nochmal“.
