@@ -1560,6 +1560,78 @@ const RWORLDS={
   main:[[0,0],[58,8],[108,-8],[132,-56],[112,-108],[62,-128],[4,-118],[-54,-136],[-114,-104],[-134,-44],[-98,8],[-44,22]],scRel:[[.31,-22],[.37,-30],[.42,-24]],
   sky:{t:0x1e63c8,m:0xa9d6f5,h:0xeaf4ff,g:0xfff4d8},fog:0xcfe9f4,waterfall:false,canyon:false,trees:['palme','kirsche','palme','eiche'],rocks:['sandstein','kiesel','findling','sandstein'],
   pal:[[0x2f8a3a,0x9ae060],[0x3a9a2a,0xb0f050],[0x7a9a2a,0xd8f070],[0x2f7a22,0xa0e050],[0x9a7a2a,0xffe070],[0x2d6a28,0x70b848]],ground:{g1:0x58a846,g2:0xb6e07a,y:0xd8e890,r:0xe8d9a8,r2:0xf4e6b8},sea:{level:-.7,color:0x1f8fae}}};
+// Start/Ziel: modulare Renntribüne; alle Teile lokal, instanziert und ohne Zufallsplatzierung.
+function rBuildGrandstand(T,s,roadWidth,terrH,density){
+ const group=new T.Group();group.name='Rallye_Starttribuene';
+ const base=s.p.clone().addScaledVector(s.n,roadWidth/2+5.4);
+ base.y=terrH(base.x,base.z);group.position.copy(base);group.rotation.y=Math.atan2(s.n.x,s.n.z);
+ const contains=(x,z)=>{const dx=x-base.x,dz=z-base.z;const u=dx*s.tg.x+dz*s.tg.z,v=dx*s.n.x+dz*s.n.z;return Math.abs(u)<14.5&&v>-1.2&&v<9.5};
+ const box=new T.BoxGeometry(1,1,1),head=new T.IcosahedronGeometry(1,0);
+ const parts={concrete:[],steel:[],seat:[],shirt:[],skin:[]};
+ const put=(kind,x,y,z,w,h,d,color,rx=0)=>parts[kind].push({x,y,z,w,h,d,color,rx});
+ const steel=0x46525b,trim=0x273440,concrete=0x92979a,step=0x747c80;
+ const rows=6,pitch=1.12,rise=.64,width=24;
+ put('concrete',0,-.55,3.35,width+1,1.3,7.8,step);
+ for(let r=0;r<rows;r++){
+  const z=.56+r*pitch,top=(r+1)*rise;
+  put('concrete',0,(top-.14)/2,z,width,top+.14,pitch,concrete);
+  put('concrete',0,top-.045,z-.50,width,.09,.10,step);
+  for(const x of [-10.8,0,10.8]){
+   put('concrete',x,top-rise*.75,z-.81,1.25,rise*.5,.50,0xb0b4b5);
+  }
+  for(let i=0;i<32;i++){
+   const x=-10.15+i*.655;
+   if(Math.abs(x)<.78||Math.abs(x)>10.25)continue;
+   const shade=[0x147e88,0x19555e,0x244353][Math.floor(i/5)%3];
+   put('seat',x,top+.19,z+.14,.53,.105,.47,shade);
+   put('seat',x,top+.44,z+.34,.53,.43,.09,shade,-.12);
+   const id=r*32+i;
+   if((id*37+11)%100>=Math.round(65*Math.min(1,density)))continue;
+   const c=[0xc34d39,0xd1a33f,0x2d7197,0x568b50,0xe3ded3,0x514b68,0x39464d][(id*13+3)%7];
+   const skin=[0xb97f59,0xe3b68c,0x795442,0xd79c77][(id*7+1)%4];
+   const h=.92+(id%5)*.045;
+   put('shirt',x,top+.43*h,z+.03,.34,.45*h,.28,c,-.07);
+   put('shirt',x,top+.25,z-.24,.30,.15,.35,0x303b46);
+   put('skin',x,top+.74*h,z+.02,.13,.155,.13,skin);
+  }
+ }
+ // Dach mit geneigter Deckung, Pfetten und sichtbarer Stahlkonstruktion.
+ put('steel',0,6.35,3.35,25.6,.18,8.1,0xd4dce0,.085);
+ put('steel',0,6.62,-.69,25.6,.42,.18,0x126e79);
+ put('steel',0,5.99,7.34,25.6,.29,.26,trim);
+ for(const x of [-12.1,-6,0,6,12.1]){
+  put('steel',x,3.0,7.1,.19,6.2,.23,steel);
+  put('steel',x,6.08,3.35,.17,.22,7.8,steel,.085);
+  put('steel',x,5.47,6.05,.14,2.4,.15,steel,.62);
+ }
+ for(const x of [-12.1,12.1]){
+  put('steel',x,3.15,-.43,.17,6.3,.19,steel);
+  for(let r=0;r<rows;r++){
+   const z=.56+r*pitch,y=(r+1)*rise;
+   put('steel',x,y+.55,z,.075,1.1,.075,trim);
+   put('steel',x,y+.87,z,.085,.085,1.22,trim,-.52);
+  }
+ }
+ for(const x of [-11.9,-8,-4,0,4,8,11.9])put('steel',x,rows*rise+.55,6.72,.075,1.1,.075,steel);
+ put('steel',0,rows*rise+1.04,6.72,24,.08,.08,steel);
+ put('steel',0,rows*rise+.58,6.72,24,.065,.065,steel);
+ for(const side of [-1,1]){
+  for(let j=0;j<5;j++)put('steel',side*(1.1+j*2.65),.98,-.09,.075,.68,.075,steel);
+  put('steel',side*6.4,1.32,-.09,10.8,.075,.075,steel);
+ }
+ const meshes=[],materials=[];const m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),scale=new T.Vector3();
+ for(const [kind,list] of Object.entries(parts)){
+  if(!list.length)continue;
+  const mat=new T.MeshStandardMaterial({roughness:kind==='steel'?.48:.82,metalness:kind==='steel'?.42:0});
+  materials.push(mat);const inst=new T.InstancedMesh(kind==='skin'?head:box,mat,list.length);inst.name='Tribuenen_'+kind;
+  list.forEach((p,i)=>{q.setFromEuler(e.set(p.rx,0,0));m4.compose(v.set(p.x,p.y,p.z),q,scale.set(p.w,p.h,p.d));inst.setMatrixAt(i,m4);inst.setColorAt(i,new T.Color(p.color))});
+  inst.instanceMatrix.needsUpdate=true;inst.instanceColor.needsUpdate=true;inst.computeBoundingBox();inst.computeBoundingSphere();
+  inst.castShadow=kind==='concrete'||kind==='steel';inst.receiveShadow=true;group.add(inst);meshes.push(inst);
+ }
+ const dispose=()=>{meshes.forEach(m=>m.dispose());materials.forEach(m=>m.dispose());box.dispose();head.dispose();group.removeFromParent()};
+ return {group,contains,dispose};
+}
+
 function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;const T=THREE;const WORLD=RWORLDS[store.get('r_world','wald')]||RWORLDS.wald;
  const me=RCHARS.find(c=>c.id===charId)||RCHARS[0];
  const botChars=RCHARS.filter(c=>c.id!==me.id).sort(()=>Math.random()-.5).slice(0,4);
@@ -1721,6 +1793,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   {const U=[];for(let i=0;i<P.count;i++)U.push(P.getX(i)*.12+P.getY(i)*.05,P.getZ(i)*.12+P.getY(i)*.1);g.setAttribute('uv',new T.Float32BufferAttribute(U,2))}const m=new T.Mesh(g,rockTM);m.castShadow=true;m.receiveShadow=true;return m}
  const nearSC=(x,z)=>SS.some(s=>(s.p.x-x)**2+(s.p.z-z)**2<64);
  const nearMain=(x,z,d)=>MS.some((s,i)=>i%3===0&&(s.p.x-x)**2+(s.p.z-z)**2<d*d);
+ const grandstand=rBuildGrandstand(T,MS[10],ROADW,terrH,Q0.dens);scene.add(grandstand.group);
  // Baum-Varianten als Instanzen mit zwei LOD-Stufen (nah: volle Krone, fern: reduzierte Krone); ein Draw-Call je Variante und Stufe
  const treeInst=[];const TREE_NEAR=lowfx?40:Q0.dens<1?60:85;for(let v=0;v<8;v++){const pal=PAL[v%PAL.length],h=3.2+(v%4)*.9;const lod0=makeTree(h,pal),lod1=makeTree(h,pal,true);treeInst.push(RInstancer(T,scene,[[{geo:lod0.geometry,mat:vcM}],[{geo:lod1.geometry,mat:vcM}]],[TREE_NEAR,230],600,2.6))}
  // Echte Bäume aus dem Naturstudio (assets/world/*.glb, Rinde/Laub-Texturen) als LOD0, sobald geladen; Low-Poly bleibt für die Ferne
@@ -1730,10 +1803,10 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
  const LOD1={eiche:'lod_eiche',fichte:'lod_fichte',ahorn:'lod_ahorn',kirsche:'lod_kirsche',palme:'palme'};const LOD0={ahorn:'baum_herbst',kirsche:'baum_birke'}; // Ahorn/Kirsche nah: Paket-Modelle (ruhigere Kronen als die V1-Blütenbäume)
  if(!lowfx)WORLD_TREES.forEach((n,si)=>{const h=3.2+si*.9;RAssets.gltf('world/'+(LOD0[n]||n)+'.glb').then(a=>{if(!alive||!a)return;const parts=prepWorld(a,h,false);[si,si+4].forEach(v=>treeInst[v].setLod(0,parts));RAssets.log('Welt-Baum geladen:',n);precompile()}).catch(e=>console.warn('Welt-Baum fehlt:',n,e));
   RAssets.gltf('world/'+LOD1[n]+'.glb').then(a=>{if(!alive||!a)return;const parts=prepWorld(a,h,false);[si,si+4].forEach(v=>treeInst[v].setLod(1,parts))}).catch(()=>{})});
- const placeTree=(x,y,z,scale,rot)=>{const inst=treeInst[Math.floor(Math.random()*treeInst.length)];const m=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(0,rot,0)),new T.Vector3(scale,scale*(.9+Math.random()*.25),scale));inst.add(m)};
+ const placeTree=(x,y,z,scale,rot)=>{if(grandstand.contains(x,z))return;const inst=treeInst[Math.floor(Math.random()*treeInst.length)];const m=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(0,rot,0)),new T.Vector3(scale,scale*(.9+Math.random()*.25),scale));inst.add(m)};
  for(let i=0;i<MS.length;i+=3){const s=MS[i];for(const side of[1,-1]){if(Math.random()>.6*Q0.dens)continue;const off=side*(ROADW/2+4.5+Math.random()*22);const p=s.p.clone().addScaledVector(s.n,off);if(nearSC(p.x,p.z)||nearMain(p.x,p.z,ROADW/2+3)||(Math.abs(p.x-WF.x)<14&&Math.abs(p.z-WF.z)<14)||(WORLD.island&&Math.hypot(p.x-LAG.x,p.z-LAG.z)<30))continue;
    placeTree(p.x,terrH(p.x,p.z)-.1,p.z,.9+Math.random()*.5,Math.random()*6)}}
- const sideRocks=[],rockPlace=[];for(let i=0;i<MS.length;i+=8){const s=MS[i];const side=Math.random()<.5?1:-1;const p=s.p.clone().addScaledVector(s.n,side*(ROADW/2+8+Math.random()*24));if(nearSC(p.x,p.z)||nearMain(p.x,p.z,ROADW/2+4)||(WORLD.island&&Math.hypot(p.x-LAG.x,p.z-LAG.z)<30))continue;const w=1.5+Math.random()*3;const r=makeRock(w,1+Math.random()*2.2,w);r.position.set(p.x,terrH(p.x,p.z)-.3,p.z);r.rotation.y=Math.random()*6;scene.add(r);sideRocks.push(r);rockPlace.push({x:p.x,y:terrH(p.x,p.z)-.15,z:p.z,w,rot:r.rotation.y})}
+ const sideRocks=[],rockPlace=[];for(let i=0;i<MS.length;i+=8){const s=MS[i];const side=Math.random()<.5?1:-1;const p=s.p.clone().addScaledVector(s.n,side*(ROADW/2+8+Math.random()*24));if(nearSC(p.x,p.z)||nearMain(p.x,p.z,ROADW/2+4)||(WORLD.island&&Math.hypot(p.x-LAG.x,p.z-LAG.z)<30))continue;if(grandstand.contains(p.x,p.z))continue;const w=1.5+Math.random()*3;const r=makeRock(w,1+Math.random()*2.2,w);r.position.set(p.x,terrH(p.x,p.z)-.3,p.z);r.rotation.y=Math.random()*6;scene.add(r);sideRocks.push(r);rockPlace.push({x:p.x,y:terrH(p.x,p.z)-.15,z:p.z,w,rot:r.rotation.y})}
  const WORLD_ROCKS=WORLD.rocks;const rockInst=[];
  if(!lowfx)Promise.all(WORLD_ROCKS.map(n=>RAssets.gltf('world/'+n+'.glb').catch(()=>null))).then(list=>{if(!alive)return;const ok=list.filter(Boolean);if(!ok.length)return;ok.forEach(a=>{const inst=RInstancer(T,scene,[prepWorld(a,1,true)],[420],200,0);rockInst.push(inst)});
   rockPlace.forEach((rp,i)=>{const inst=rockInst[i%rockInst.length];inst.add(new T.Matrix4().compose(new T.Vector3(rp.x,rp.y,rp.z),new T.Quaternion().setFromEuler(new T.Euler(0,rp.rot,0)),new T.Vector3(rp.w,rp.w*(.8+Math.random()*.4),rp.w)))});sideRocks.forEach(r=>scene.remove(r));RAssets.log('Welt-Felsen geladen:',ok.length);precompile()});
@@ -1764,14 +1837,6 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   const pool=new T.Mesh(new T.CircleGeometry(7,28),mkWater(0x3a8aa0,.88,6,[0,0]));pool.rotation.x=-Math.PI/2;pool.position.copy(base).add(new T.Vector3(0,.08,0));scene.add(pool);
   const foam=new T.Mesh(new T.RingGeometry(1.2,5.2,32),studio.foam({repeat:[3,2],opacity:.7}));foam.rotation.x=-Math.PI/2;foam.position.copy(base).addScaledVector(dir,2.2).add(new T.Vector3(0,.14,0));scene.add(foam);
   const mists=[];let mistT=0;anims.push(now=>{if(now-mistT<70)return true;mistT=now;if(cam.position.distanceToSquared(base)>130*130)return true; /* Nebel nur, wenn der Wasserfall in der Nähe ist (Partikelbudget) */const sp=base.clone().addScaledVector(dir,2.4+Math.random()*1.6).add(new T.Vector3((Math.random()-.5)*5,.3,(Math.random()-.5)*2));studio.spawn('mist',sp,{velocity:new T.Vector3((Math.random()-.5)*1.2,.9+Math.random()*.6,(Math.random()-.5)*1.2).addScaledVector(dir,-.8),life:1.6+Math.random(),size:2.2,growth:1.6,opacity:.42,rotation:Math.random()*6,spin:(Math.random()-.5)*.4});if(Math.random()<.6)studio.spawn('spray',sp.clone().add(new T.Vector3(0,.4,0)),{velocity:new T.Vector3((Math.random()-.5)*3,2.5+Math.random()*2,(Math.random()-.5)*3).addScaledVector(dir,-1.5),life:.7,size:.9,growth:1.2,opacity:.7,rotation:Math.random()*6});return true})}
- // Tribüne mit Zuschauern am Start/Ziel (Außenseite)
- {const s=MS[10];const dir=s.n.clone();const base=s.p.clone().addScaledVector(dir,ROADW/2+6);const g=new T.Group();const stM=new T.MeshStandardMaterial({color:0x6b6b70,roughness:.8});
-  for(let r=0;r<4;r++){const step=new T.Mesh(new T.BoxGeometry(34,1.1,2.4),stM);step.position.set(0,.55+r*1.1,r*2.4);step.receiveShadow=true;step.castShadow=true;g.add(step)}
-  const roof=new T.Mesh(new T.BoxGeometry(36,.4,12),new T.MeshStandardMaterial({color:0xc83a2a,roughness:.6}));roof.position.set(0,8.2,4.5);g.add(roof);[-16,16].forEach(x=>{const p=new T.Mesh(new T.CylinderGeometry(.2,.2,8,8),stM);p.position.set(x,4,9.5);g.add(p)});
-  const crowd=new T.InstancedMesh(new T.SphereGeometry(.27,8,6),new T.MeshStandardMaterial({roughness:.8}),4*30);const cols=[0xd04a4a,0xd9b43a,0x4aa0d0,0x6ab85a,0xe8e0d0,0xd07ab0,0xe08a40,0x3a3a4a];let k=0;const mm=new T.Matrix4();
-  for(let r=0;r<4;r++)for(let i=0;i<30;i++){mm.makeTranslation(-15.5+i*1.07+Math.random()*.3,1.55+r*1.1+Math.random()*.2,r*2.4+.4);crowd.setMatrixAt(k,mm);crowd.setColorAt(k,new T.Color(cols[Math.floor(Math.random()*cols.length)]));k++}
-  g.add(crowd);g.position.copy(base);g.lookAt(base.clone().add(dir));scene.add(g);
-  anims.push(now=>{crowd.position.y=Math.sin(now/180)*.08;return true})}
  // Büsche und Blumen direkt am Straßenrand
  const bushes=[];
  // Kreuz-Billboard (3 Flächen) für Strauch und Farn: Cutout-Texturen aus dem ChatGPT-Paket, alphaTest, doppelseitig
@@ -1783,7 +1848,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
    if(WORLD.island&&Math.hypot(p.x-LAG.x,p.z-LAG.z)<30)continue;if(Math.random()<.55){const r=.9+Math.random()*.9;const m=new T.Matrix4().compose(new T.Vector3(p.x,terrH(p.x,p.z)-.05,p.z),new T.Quaternion().setFromEuler(new T.Euler(0,Math.random()*6,0)),new T.Vector3(r*1.5,r*1.25,r*1.5));bushInst[0].add(m);bushes.push({position:new T.Vector3(p.x,r*.6,p.z),r:r*.7})}
    else{const r=.7+Math.random()*.6;plantInst[0].add(new T.Matrix4().compose(new T.Vector3(p.x,terrH(p.x,p.z)-.03,p.z),new T.Quaternion().setFromEuler(new T.Euler(0,Math.random()*6,0)),new T.Vector3(r*1.4,r,r*1.4)))}}}
  // Farne und Sträucher auch unter den Bäumen (Unterholz)
- for(let i=0;i<MS.length;i+=4){const s=MS[i];for(const side of[1,-1]){if(Math.random()<.5)continue;const p=s.p.clone().addScaledVector(s.n,side*(ROADW/2+4+Math.random()*16));if(nearSC(p.x,p.z)||nearMain(p.x,p.z,ROADW/2+2)||(WORLD.island&&Math.hypot(p.x-LAG.x,p.z-LAG.z)<30))continue;const r=.6+Math.random()*.9;const fern=Math.random()<.6;(fern?plantInst[0]:bushInst[0]).add(new T.Matrix4().compose(new T.Vector3(p.x,terrH(p.x,p.z)-.05,p.z),new T.Quaternion().setFromEuler(new T.Euler(0,Math.random()*6,0)),new T.Vector3(r*1.5,r*(fern?1:1.2),r*1.5)))}}
+ for(let i=0;i<MS.length;i+=4){const s=MS[i];for(const side of[1,-1]){if(Math.random()<.5)continue;const p=s.p.clone().addScaledVector(s.n,side*(ROADW/2+4+Math.random()*16));if(nearSC(p.x,p.z)||nearMain(p.x,p.z,ROADW/2+2)||(WORLD.island&&Math.hypot(p.x-LAG.x,p.z-LAG.z)<30))continue;if(grandstand.contains(p.x,p.z))continue;const r=.6+Math.random()*.9;const fern=Math.random()<.6;(fern?plantInst[0]:bushInst[0]).add(new T.Matrix4().compose(new T.Vector3(p.x,terrH(p.x,p.z)-.05,p.z),new T.Quaternion().setFromEuler(new T.Euler(0,Math.random()*6,0)),new T.Vector3(r*1.5,r*(fern?1:1.2),r*1.5)))}}
  // (Pilze entfernt)
  // Kristalle an der Abkürzung (RenderStudio V1): drei facettierte Formationen (small/medium/large) als Instanzen, gezielt gesetzt (pr(i)), kein Zufall pro Frame.
  // Nahe Formationen groß mit Punktlicht-Glow-Sprites, weiter außen kleinere; Material: Clearcoat + dezent emissiv (nicht alles leuchtet gleich).
@@ -2108,7 +2173,7 @@ const warp=(k,dist)=>{const S=k.track==='sc'?SS:MS;const n=S.length;let i=k.trac
    if(qSel==='auto'&&state==='race'){autoT++;const ix=RQ_ORDER.indexOf(qLevel);/* Auto-Grafik nach Render-Zeit (nicht fps, die der Limiter deckelt): >15 ms runter, <5,5 ms rauf */if((fpsNow<45||drawAvg>15)&&ix>0&&autoT>=2){applyQ(RQ_ORDER[ix-1]);autoT=0;toast('Grafik automatisch auf „'+qLevel+'“ gesetzt ('+drawAvg.toFixed(1)+' ms/Frame)')}else if(drawAvg<5.5&&ix<RQ_ORDER.length-1&&autoT>=6){applyQ(RQ_ORDER[ix+1]);autoT=0}}}}
  let last0=performance.now(),drawAvg=8;
  const onResize=()=>{renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();post&&post.resize()};addEventListener('resize',onResize);
- const api={destroy(){if(!alive)return;alive=false;removeEventListener('keydown',onKey);removeEventListener('keyup',onKey);removeEventListener('pointermove',onMove);removeEventListener('resize',onResize);post&&post.dispose();studio.dispose();skid.dispose();treeInst.forEach(i=>i.dispose());rockInst.forEach(i=>i.dispose());mountInst.forEach(i=>i.dispose());crystalInst.forEach(c=>c.inst.dispose());plantInst.forEach(i=>i.dispose());bushInst.forEach(i=>i.dispose());karts.forEach(k=>{k.char&&k.char.dispose();k.blob&&k.blob.dispose()});renderer.dispose();el.remove();document.body.classList.remove('has3d');const i=SCENES.indexOf(api);i>=0&&SCENES.splice(i,1)}};SCENES.push(api);
+ const api={destroy(){if(!alive)return;alive=false;removeEventListener('keydown',onKey);removeEventListener('keyup',onKey);removeEventListener('pointermove',onMove);removeEventListener('resize',onResize);post&&post.dispose();studio.dispose();skid.dispose();grandstand.dispose();treeInst.forEach(i=>i.dispose());rockInst.forEach(i=>i.dispose());mountInst.forEach(i=>i.dispose());crystalInst.forEach(c=>c.inst.dispose());plantInst.forEach(i=>i.dispose());bushInst.forEach(i=>i.dispose());karts.forEach(k=>{k.char&&k.char.dispose();k.blob&&k.blob.dispose()});renderer.dispose();el.remove();document.body.classList.remove('has3d');const i=SCENES.indexOf(api);i>=0&&SCENES.splice(i,1)}};SCENES.push(api);
  // Debug-Gruppen (Fehlersuche schwarze Rechtecke): window.__dbg.hide('sprites'), .show('sprites'), .list()
  const DBG_CLASSES={sprites:o=>o.isSprite,bills:o=>bills.includes(o),instanced:o=>o.isInstancedMesh,transparent:o=>o.isMesh&&!o.isInstancedMesh&&o.material&&o.material.transparent,alphatest:o=>o.isMesh&&o.material&&o.material.alphaTest>0,karts:o=>karts.some(k=>k.m===o),water:o=>o.isMesh&&o.material&&o.material.userData&&o.material.userData.sh,planes:o=>o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry',basic:o=>o.isMesh&&o.material&&o.material.type==='MeshBasicMaterial',coins:o=>coins.some(c=>c.m===o),crates:o=>crates.some(c=>c.m===o),wind:o=>windStreaks.includes(o),smoke:o=>parts.some(q=>q.m===o)};
  const dbgHidden={};window.__dbg={classes:Object.keys(DBG_CLASSES),list(){const out={};scene.traverse(o=>{for(const [n,f] of Object.entries(DBG_CLASSES))if(f(o))out[n]=(out[n]||0)+1});return out},hide(n){const f=DBG_CLASSES[n];if(!f)return 'unknown';const arr=dbgHidden[n]=dbgHidden[n]||[];scene.traverse(o=>{if(f(o)&&o.visible){o.visible=false;arr.push(o)}});return arr.length},show(n){(dbgHidden[n]||[]).forEach(o=>o.visible=true);dbgHidden[n]=[]},showAll(){Object.keys(dbgHidden).forEach(n=>this.show(n))},shadows(b){renderer.shadowMap.enabled=b;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})},
