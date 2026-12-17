@@ -37,6 +37,20 @@ async function board(id){
   await actions[id]();await shot(page,id);checks.push(id+': gestartet und Spielaktion ausgeführt');
  }finally{await page.close()}
 }
+async function allKarts(){
+ const page=await browser.newPage({viewport:{width:950,height:700}});attach(page,'alle-karts');
+ try{
+  await go(page,'rallye');await page.waitForFunction(()=>window.__garage?.model?.userData?.glb===true,{},{timeout:90000});
+  const ids=await page.evaluate(()=>window.__garage.chars.map(c=>c.id)),results=[];assert.equal(ids.length,10);
+  for(const id of ids){
+   const before=await page.evaluate(()=>({id:window.__garage.sel,uuid:window.__garage.model.uuid}));
+   if(before.id!==id){await page.locator('.rk[data-c="'+id+'"]').click();await page.waitForFunction(({id,uuid})=>window.__garage.sel===id&&window.__garage.model?.uuid!==uuid&&window.__garage.model?.userData?.glb===true,{id,uuid:before.uuid},{timeout:90000})}
+   const info=await page.evaluate(()=>{const m=window.__garage.model,u=m.userData;let triangles=0,finite=true;m.traverse(o=>{if(o.isMesh){const p=o.geometry.attributes.position;triangles+=(o.geometry.index?o.geometry.index.count:p.count)/3;finite=finite&&p.array.every(Number.isFinite)}});return {wheels:u.wheels.length,flames:u.flames.length,sockets:Object.keys(u.sockets).length,seat:!!u.seat,triangles,finite}});
+   assert.equal(info.wheels,4,id+' Räder');assert.ok(info.triangles>0&&info.finite&&info.seat,id+' Geometrie/Sitz');results.push({id,...info});
+  }
+  fs.writeFileSync(output+'/kart-models.json',JSON.stringify(results,null,2));checks.push('Garage: alle 10 GLB-Fahrzeuge geladen und Radpivots/Geometrie geprüft');
+ }finally{await page.close()}
+}
 async function race(world,mobile=false){
  const page=await browser.newPage(mobile?{viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{viewport:{width:1100,height:720}});
  const label=world+(mobile?'-mobile':'');attach(page,label);
@@ -61,9 +75,10 @@ async function race(world,mobile=false){
   browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   // Einzeln in eigenen Seiten: keine überlebenden Szenen oder WebGL-Kontexte.
   for(const id of ['wuerfel','ludo','maumau','schach','muehle','schiffe','vier','memory','ttt']){try{await board(id)}catch(e){errors.push(id+': '+e.stack)}}
+  try{await allKarts()}catch(e){errors.push('alle-karts: '+e.stack)}
   for(const [world,mobile] of [['wald',false],['lagune',false],['stadion',false],['stadion',true]]){try{await race(world,mobile)}catch(e){errors.push(world+': '+e.stack)}}
  }finally{
   if(browser)await browser.close();server.kill();fs.writeFileSync(output+'/report.json',JSON.stringify({checks,errors},null,2));console.log(JSON.stringify({checks,errors},null,2));
  }
- if(errors.length||checks.length!==13)process.exitCode=1;
+ if(errors.length||checks.length!==14)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1});

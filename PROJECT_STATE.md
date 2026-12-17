@@ -1,5 +1,10 @@
 # PROJECT_STATE – Spieltisch
 
+## 2026-12-17 – ChatGPT: Fleet-GLBs, Tischgrafik und Partikelbudget
+- Commit a7817fc: vier neue Schiffs-GLBs mit feineren Rumpfquerschnitten, geschlossenen Endkappen, bündigem Deck, UVs und je Material zusammengefassten Primitiven. Größen 103–193 KB, 1.030–1.946 Dreiecke pro Modell. Reproduzierbar mit `node konzept/export_fleet.cjs`, ohne Blender. Manifest ergänzt. Asset-Wechsel im gleichen Gruppenobjekt erhält Treffer und Sinkzustand; Fallback-Geometrien werden freigegeben. GLB-Header, Puffergrenzen und endliche Geometriedaten geprüft.
+- Commit d09e2d2: abgerundete Holzbrettkanten, prozedurale Holz- und Filz-Bumptexturen, sichtbarer Würfelfokus; mobiles Schattenbudget 2048 statt 4096 und begrenzte Pixelratio. Sechs Brettabmessungen und Texturen mit Three.js technisch geprüft.
+- Staub und Drift-Funken zeitbasiert und profilabhängig begrenzt; entfernte Bots erzeugen weniger Effekte (keine Physikänderung). 12 Raten bei 30/60/120 Simulationsschritten pro Sekunde geprüft. Browser-QA erweitert: alle zehn Garage-Karts einzeln laden; Fleet wartet auf alle fünf Schiffs-GLBs. Syntax bestanden; CI-Ergebnis, vollständige visuelle Abnahme, reale FPS, komplette Spielregressionen weiterhin offen. Nicht live.
+
 ## 2026-12-17 – ChatGPT: Browser-QA Runde 2 und mobile Steuerung
 - CI-Lauf 50068496716: HTML-Build und Syntax erfolgreich; 9 von 13 Browser-Kurztests erfolgreich (sieben Tischspiele und Rallye Lagune/Apex Desktop). Mühle SVG-Klick und Fleet-Battle Sichtbarkeitsprüfung waren Testfehler; Caldera Screenshot überschritt das Zeitbudget. Mobile Gas-Taste wurde vom Chat-Button überdeckt (echter UI-Fehler).
 - Chat-FAB ausschließlich während mobiler Rallye aus dem Touch-Bereich verschoben; Safe-Area für Tasten. Testskript korrigiert: DOM-Anbindung statt Sichtbarkeit beim Fleet-HUD, SVG-kompatibler Klick mit Mühle-Setzprüfung, längeres Screenshot-Zeitbudget und pausierte Render-Schleife nach Rennsimulation für reproduzierbare Screenshots. Syntax geprüft; neuer Browserlauf erforderlich. Keine Live-Veröffentlichung.
