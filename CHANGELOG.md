@@ -2,6 +2,18 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-17 (Mittag) · Claude
+- feat: **Rallye-Grafik-Pass mit Sebis ChatGPT-Asset-Paket** (`rally-naturstudio-block-bc.zip`, README/Manifest gelesen): Bodentexturen Gras, trockenes Gras, Erde, Schotter, Asphalt; Farn/Strauch-Cutouts; Wolkenpanorama; Modelle Bergkamm, Klippe, LOD1-Bäume. Texturen auf 1024 px WebP, Normal Maps aus Helligkeit neu und kräftiger berechnet (die Paket-Normals waren fast flach), Modelle mit WebP-Texturen gepackt (`konzept/glb_shrink_textures.py … webp`).
+  - **Boden**: Splat-Material (Gras/trockenes Gras/Erde/Schotter) mit Normal Maps, Gewichte je Vertex aus Abstand zur Strecke, Hangneigung, Höhe, Rauschen; Höhen-Blend für klare Übergänge, Makro-Variation gegen Kachelmuster. Weltkoordinaten-UVs (keine Kacheln sichtbar).
+  - **Straße/Erdweg**: Asphalt + Normal Map längs der Strecke; Erdweg mit Erde-Textur.
+  - **Himmel**: Wolkenpanorama auf Himmelzylinder (folgt der Kamera) mit Kappe; Umgebungslicht per PMREM aus dem Panorama; Kugelwolken entfernt; Nebel als FogExp2-Dunst.
+  - **Licht**: Sonne weicher (2,6, Schattenradius 4), Hemisphäre kühler/schwächer, Farbkorrektur: Sättigung 1,0 (vorher 1,12), Kontrast 1,07, Vignette 0,3.
+  - **Props**: Kugelbüsche, Blumen und Pilze raus; Sträucher und Farne als Kreuz-Billboards mit Cutout-Texturen (instanziert), Unterholz entlang der Strecke. Felsen mit Granit-Textur + Normal Map. Bergkulisse aus Bergkamm/Klippe-Modellen (instanziert) statt grauer Klötze.
+  - **Ferne Bäume**: Paket-LOD1-Modelle (Eiche/Fichte/Ahorn/Kirsche) statt Kegel.
+  - **Kamera** näher ans Kart (3,5 m statt 4,4 m, tiefer). **Rauch**: einzelne, drehende, halbtransparente Partikel, die aufsteigen, statt weißem Schlauch.
+  - Lagune profitiert mit (Sand = Schotter/trockenes Gras im Splat).
+- fix: Base64-Ersatzquelle für GLBs im Claude-Artifact (s. o.).
+
 ## 2026-12-17 (Nacht) · Claude
 - fix (10:50): Im Claude-Artifact luden keine GLBs (kein .glb-Hosting, Live-Seite aus der Sandbox nicht erreichbar) → `RAssets.gltf` hat eine dritte Quelle `assets/<pfad>.glb.b64.txt` (Base64, `GLTFLoader.parse`). Die Textdateien liegen nur im Artifact (23 MB), nicht im Repo. Garage-Icons mit fester Maximalgröße.
 - feat: **Fleet Battle komplett neu als Vollbild-Seeschlacht** (`src/41-flotte.js`, `src/08-flotte.html`; alter Tisch-Aufbau `33-3d-schiffe.js` nach `konzept/alt/`). Offenes Meer mit PBR-Wasser (Wellen im Vertex-Shader, zwei laufende Normal-Schichten, Himmel-Reflexe), Himmel mit Sonne und Wolken, zwei Gefechtsfelder mit Koordinaten.

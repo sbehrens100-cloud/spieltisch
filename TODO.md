@@ -7,6 +7,7 @@
 
 ## Offen (nach Priorität)
 0. **Entscheidung Sebi: Babylon.js + Havok?** Claude-Empfehlung: bei three.js bleiben (gleiche Grafikbasis, Gewinn nur Physik, Umstieg = Neubau aller 3D-Teile). Wenn doch gewünscht: eigenes Projekt/Branch, Rallye zuerst, mehrere Sitzungen.
+0a. Rallye-Grafik: Live-Look von Sebi abnehmen (Boden-Blend, Laubfarbe, Himmelhelligkeit), dann Lagune-Strand feinschleifen; Gras-Büschel als Billboards; Laub am Boden; Lichtstrahlen (Block C-Rest)
 0b. Rallye/Fleet Battle: **Live-FPS auf Sebis Rechner messen** (Naturstudio-Bäume LOD0 bis 85 m, Meer in der Lagune, Partikel) – Profile ggf. nachziehen (Baum-Distanz je Profil in `TREE_NEAR`).
 0c. Spieleabend-Bilder (Higgsfield) für Startseite/Marketing: Storyboard + Kosten vorlegen, erst nach Freigabe generieren. Lobby nutzt bis dahin die Renderbilder.
 1. Dice Lounge: Gesamtspieldauer einstellbar, Zugzeit = Dauer / (Spieler × 13), Anzeige vor Spielstart, Mindestzugzeit 10 s, unbegrenzt optional (AGENTS.md §7)
