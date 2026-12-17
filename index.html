@@ -2459,11 +2459,91 @@ function fSoftTex(T,kind){const c=document.createElement('canvas');c.width=c.hei
  else if(kind==='spark'){const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,240,200,.9)');g.addColorStop(.6,'rgba(255,150,60,.35)');g.addColorStop(1,'rgba(255,80,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
  else {const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.5,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
-function fSeaNormal(T){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const img=x.createImageData(256,256);const h=new Float32Array(257*257);
- const waves=[[3,1,.9,.2],[5,-2,.7,1.1],[-2,6,.5,2.3],[8,3,.35,.7],[-6,-5,.3,3.1],[11,-7,.2,1.9],[14,9,.15,.4]];
- for(let y=0;y<=256;y++)for(let x2=0;x2<=256;x2++){let v=0;for(const[a,b,amp,ph]of waves)v+=amp*Math.sin((a*x2+b*y)/256*Math.PI*2+ph);h[y*257+x2]=v}
- for(let y=0;y<256;y++)for(let x2=0;x2<256;x2++){const dx=(h[y*257+((x2+1)%256)]-h[y*257+((x2+255)%256)])*.9,dy=(h[((y+1)%256)*257+x2]-h[((y+255)%256)*257+x2])*.9;const l=Math.hypot(dx,dy,1);const i=(y*256+x2)*4;img.data[i]=(-dx/l*.5+.5)*255;img.data[i+1]=(-dy/l*.5+.5)*255;img.data[i+2]=(1/l*.5+.5)*255;img.data[i+3]=255}
- x.putImageData(img,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
+// Offenes Meer: kontinuierliches Gitter, richtungsabhängige Wellenneigung,
+// Fresnel-Himmelsreflexion, Sonnenreflexe, lokale Druckwellen und Kontaktwasser am Rumpf.
+function fSeaSurface(T,scene,sun,quality){
+ const low=quality==='niedrig',n=low?80:144,geo=new T.PlaneGeometry(640,640,n,n),p=geo.attributes.position;
+ // Dichte Geometrie im Gefechtsbereich; ein durchgehender Horizont ohne Ring-Naht.
+ const remap=v=>{const t=Math.abs(v/320);return Math.sign(v)*(t<=.65?t/.65*38:38+(t-.65)/.35*282)};
+ for(let i=0;i<p.count;i++)p.setXYZ(i,remap(p.getX(i)),remap(p.getY(i)),0);p.needsUpdate=true;geo.rotateX(-Math.PI/2);geo.computeBoundingSphere();
+ const impacts=Array.from({length:8},()=>new T.Vector4(0,0,-100,0)),hulls=Array.from({length:10},()=>new T.Vector4());
+ const uniforms={uTime:{value:0},uSun:{value:sun.clone().normalize()},uDeep:{value:new T.Color(0x14546d)},uBlue:{value:new T.Color(0x2a8798)},uSky:{value:new T.Color(0x619acb)},uHorizon:{value:new T.Color(0xc5dfe6)},uFoam:{value:new T.Color(0xe2f8f3)},uImpacts:{value:impacts},uHulls:{value:hulls},uDetail:{value:low?.55:1}};
+ const waveCode=`
+ vec3 wave(vec2 p,vec2 d,float k,float amp,float speed,float t){float phase=dot(p,d)*k+t*speed;return vec3(amp*sin(phase),amp*k*cos(phase)*d);}
+ vec3 swell(vec2 p,float t){return wave(p,vec2(.85,.527),1.32,.022,.86,t)+wave(p,vec2(-.37,.929),2.1,.017,-1.03,t)+wave(p,vec2(.24,-.971),3.7,.009,1.42,t);}
+ `;
+ const mat=new T.ShaderMaterial({name:'FleetOcean',uniforms,vertexShader:`
+ uniform float uTime;varying vec3 vWorld;
+ ${waveCode}
+ void main(){vec4 w=modelMatrix*vec4(position,1.);w.y+=swell(w.xz,uTime).x;vWorld=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}
+ `,fragmentShader:`
+ uniform float uTime,uDetail;
+ uniform vec3 uSun,uDeep,uBlue,uSky,uHorizon,uFoam;
+ uniform vec4 uImpacts[8],uHulls[10];
+ varying vec3 vWorld;
+ ${waveCode}
+ void main(){
+  vec2 p=vWorld.xz;float t=uTime;
+  vec3 V=normalize(cameraPosition-vWorld);
+  float footprint=max(length(dFdx(p)),length(dFdy(p)));
+  float fine=(1.-smoothstep(.055,.20,footprint))*uDetail;
+  vec3 w=swell(p,t);
+  w+=wave(p,vec2(.98,.199),6.2,.018,1.7,t)*fine;
+  w+=wave(p,vec2(-.71,.704),9.7,.014,-2.16,t)*fine;
+  w+=wave(p,vec2(.46,.888),15.3,.008,2.4,t)*fine;
+  w+=wave(p,vec2(.19,-.982),23.1,.0035,-3.3,t)*fine;
+  float foam=0.,shadow=0.;
+  // Expandierende Ringwellen nur an tatsächlich beschossenen Feldern.
+  for(int i=0;i<8;i++){vec4 e=uImpacts[i];float age=t-e.z;
+   if(e.w>0.&&age>=0.&&age<3.2){vec2 d=p-e.xy;float r=length(d),front=r-age*1.65;
+    float env=exp(-front*front*5.)*(1.-smoothstep(1.7,3.2,age))*e.w;
+    float phase=front*15.;w.yz+=normalize(d+vec2(.0001))*cos(phase)*env*.22;
+    foam=max(foam,env*smoothstep(.35,.95,sin(phase))*.55);
+   }}
+  // Kontaktwasser und leichtes Schaumband ausschließlich an sichtbaren Schiffen.
+  for(int i=0;i<10;i++){vec4 h=uHulls[i];if(abs(h.z)>.1&&h.w>0.){
+   vec2 d=abs(p-h.xy);float along=h.z>0.?d.x:d.y,across=h.z>0.?d.y:d.x;
+   float dist=length(vec2(max(0.,along-abs(h.z)*.43),across));
+   shadow=max(shadow,(1.-smoothstep(.12,.67,dist))*.55*h.w);
+   float rim=(1.-smoothstep(.045,.15,abs(dist-.37)))*h.w;
+   foam=max(foam,rim*(.10+.18*smoothstep(-.2,.85,sin(dot(p,vec2(12.,9.))+t*1.4))));
+  }}
+  vec3 N=normalize(vec3(-w.y,1.,-w.z));
+  float nv=max(dot(N,V),0.);float fres=.026+.974*pow(1.-nv,5.);
+  vec3 R=reflect(-V,N);float skyHeight=clamp(R.y,0.,1.);
+  vec3 reflected=mix(uHorizon,uSky,pow(skyHeight,.65));
+  // Große, weiche Himmelsspiegelungen und einzelne Sonnen-Glanzpunkte.
+  float cloud=.5+.5*sin(p.x*.34+p.y*.21+sin(p.y*.51)*1.6+t*.07);
+  reflected=mix(reflected,uHorizon,smoothstep(.65,.97,cloud)*.16);
+  float variation=.5+.5*sin(dot(p,vec2(.43,.28))+sin(dot(p,vec2(-.17,.64)))*1.4+t*.19);
+  float tilt=clamp(dot(N,normalize(vec3(-.44,.72,.53)))*.5+.5,0.,1.);
+  vec3 body=mix(uDeep,uBlue,clamp(.24+variation*.37+tilt*.30+w.x*1.3,0.,1.));
+  body*=1.-shadow;
+  // Offenes Wasser bleibt undurchsichtig; keine Sicht auf unentdeckte oder versenkte Modelle.
+  vec3 col=mix(body,reflected,clamp(fres+.065,0.,1.));
+  vec3 H=normalize(V+uSun);float nh=max(dot(N,H),0.);
+  float sunGlint=pow(nh,80.)*.85+pow(nh,16.)*.055;
+  float crest=smoothstep(.020,.054,w.x)*(.13+.22*variation)*(1.-smoothstep(.09,.24,footprint));
+  col+=vec3(1.,.92,.76)*sunGlint;
+  col=mix(col,uFoam,clamp(foam+crest*.32,0.,.70));
+  // Glatte atmosphärische Überblendung statt sichtbarer Kante am Horizont.
+  float haze=smoothstep(42.,280.,length(cameraPosition.xz-p));
+  col=mix(col,uHorizon,haze*.82);
+  gl_FragColor=vec4(col,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+ }
+ `});
+ const mesh=new T.Mesh(geo,mat);mesh.name='FleetOcean';scene.add(mesh);let cursor=0;
+ return {mesh,uniforms,impact(p,time,strength){impacts[cursor].set(p.x,p.z,time,strength);cursor=(cursor+1)%impacts.length},
+  update(time,groups){uniforms.uTime.value=time;let k=0;
+   for(const side of ['own','enemy'])for(const g of groups[side]){const s=g.userData.ship;const strength=g.visible?Math.max(0,1-(g.userData.sink||0)*1.7):0;
+    hulls[k++].set(g.position.x,g.position.z,s.h?s.len:-s.len,strength)}
+   while(k<hulls.length)hulls[k++].set(0,0,0,0);
+  },
+  dispose(){scene.remove(mesh);geo.dispose();mat.dispose()}
+ };
+}
 /* ================= Spiel ================= */
 GAMEFN.schiffe=(root,{diff,bots},api)=>{
  const bot=bots[0];const T=THREE;
@@ -2497,16 +2577,8 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
  const sunDisc=new T.Mesh(new T.SphereGeometry(9,16,12),new T.MeshBasicMaterial({color:new T.Color(2.5,2.3,1.9),fog:false}));sunDisc.position.copy(SUN).multiplyScalar(380);scene.add(sunDisc);
  const cloudM=new T.MeshStandardMaterial({color:0xffffff,roughness:1,emissive:0xd9e6f2,emissiveIntensity:.3,fog:false});
  for(let i=0;i<14;i++){const c=new T.Group();const n=3+rnd(4);for(let j=0;j<n;j++){const s=new T.Mesh(new T.SphereGeometry(5+Math.random()*7,10,8),cloudM);s.position.set(j*7-n*3.5,Math.random()*2-(j%2),Math.random()*4);s.scale.y=.5;c.add(s)}const a=Math.random()*Math.PI*2,rr=200+Math.random()*90;c.position.set(Math.cos(a)*rr,45+Math.random()*40,Math.sin(a)*rr);c.scale.setScalar(1+Math.random());scene.add(c)}
- /* ---- Meer: PBR-Wasser mit Wellen (Vertex) und zwei laufenden Normal-Schichten, Reflexe aus dem Himmel ---- */
- const normalTex=fSeaNormal(T);
- const seaMat=new T.MeshPhysicalMaterial({color:0x0b3550,roughness:.12,metalness:0,normalMap:normalTex,normalScale:new T.Vector2(.55,.55),envMapIntensity:1.0,clearcoat:.3,clearcoatRoughness:.15});
- seaMat.onBeforeCompile=sh=>{sh.uniforms.uT={value:0};seaMat.userData.sh=sh;
-  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <begin_vertex>','vec3 transformed=vec3(position);float wx=transformed.x,wz=transformed.y;transformed.z+=.045*sin(wx*.9+uT*1.4)+.03*sin(wz*1.3-uT*1.1+wx*.4)+.02*sin((wx+wz)*2.1+uT*2.2);');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <normal_fragment_maps>',
-   `vec3 mapN=texture2D(normalMap,vNormalMapUv*7.0+vec2(uT*.035,uT*.02)).xyz*2.0-1.0;vec3 mapN2=texture2D(normalMap,vNormalMapUv*13.0+vec2(-uT*.05,uT*.03)).xyz*2.0-1.0;mapN=normalize(mapN+mapN2*.7);mapN.xy*=normalScale;normal=normalize(tbn*mapN);`)};
- const sea=new T.Mesh(new T.PlaneGeometry(150,90,110,66),seaMat);sea.rotation.x=-Math.PI/2;sea.receiveShadow=true;scene.add(sea);
- // Horizontring (ferne See ohne Wellen-Geometrie)
- const far=new T.Mesh(new T.RingGeometry(74,400,48),new T.MeshStandardMaterial({color:0x0e3b57,roughness:.3,metalness:0}));far.rotation.x=-Math.PI/2;far.position.y=-.03;scene.add(far);
+ /* ---- Meer: neue durchgehende Wasseroberfläche ---- */
+ const ocean=fSeaSurface(T,scene,SUN,qLevel);
  /* ---- Felder ---- */
  const CX={own:-6.6,enemy:6.6};const cellPos=(side,i)=>new T.Vector3(CX[side]+(i%10)-4.5,0,Math.floor(i/10)-4.5);
  for(const side of['own','enemy']){const pts=[];for(let k=0;k<=10;k++){pts.push(CX[side]-5,.06,k-5,CX[side]+5,.06,k-5,CX[side]+k-5,.06,-5,CX[side]+k-5,.06,5)}
@@ -2555,7 +2627,7 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
   for(const side of['own','enemy'])shipObjs[side].forEach(g=>{if(!g.visible)return;const s=g.userData.ship,b=g.userData.base;if(s.sunk){g.userData.sink=Math.min(1,g.userData.sink+dt/13);const p=g.userData.sink,e=p*p;g.position.y=b.y-e*1.45;g.rotation.z=(s.t%2?1:-1)*e*.55;g.rotation.x=(s.h?-1:1)*e*.28+Math.sin(now*1.1+s.t)*.01;
     if(p<1&&Math.random()<dt*18)PW.emit(V(g.position.x+(Math.random()-.5)*g.userData.len*.8,.02,g.position.z+(Math.random()-.5)*.5),V(0,.5,0),.8,.06,.3,0,0,.7,now)}
    else{g.position.y=b.y+Math.sin(now*1.3+s.t*1.7+b.x)*.02;g.rotation.z=Math.cos(now*.9+s.t)*.012;g.rotation.x=(g.rotation.x*0)+Math.sin(now*1.1+s.t)*.01}});
-  if(seaMat.userData.sh)seaMat.userData.sh.uniforms.uT.value=now;
+  ocean.update(now,shipObjs);
   // Geschosse
   for(let i=shots3d.length-1;i>=0;i--){const s=shots3d[i];const u=(now-s.t0)/s.dur;if(u<0)continue;if(u>=1){scene.remove(s.obj);shots3d.splice(i,1);s.done();continue}s.step(u,dt)}}
  const shots3d=[];
@@ -2606,7 +2678,7 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
  /* ---- Spielzug ---- */
  const alive=()=>api.alive()&&isAlive;let isAlive=true;
  function shipCenter(side,s){const cells=fCells(s),a=cellPos(side,cells[0]),b=cellPos(side,cells.at(-1));return a.add(b).multiplyScalar(.5)}
- function resolve(bd,side,i,byHuman){bd.shot[i]=1;const si=bd.occ[i];const p=cellPos(side,i);
+ function resolve(bd,side,i,byHuman){bd.shot[i]=1;const si=bd.occ[i];const p=cellPos(side,i);ocean.impact(p,now,si<0?.85:bd.ships[si].hits+1===bd.ships[si].len?1.3:1.0);
   if(si<0){splash(p);snd.splash();return 'miss'}
   const s=bd.ships[si];s.hits++;s.hitCells.add(i);const obj=shipObjs[side][si];explosion(p.clone().setY(.3),s.hits===s.len);snd.hit(s.hits===s.len);
   fires.push({p,side,obj:side==='own'||s.sunk?obj:null,cell:i});
@@ -2681,10 +2753,10 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
  let last=performance.now(),fpsN=0,fpsT=0;const onResize=()=>{renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();setFocus(focus)};addEventListener('resize',onResize);
  function loop(ts){if(!isAlive)return;requestAnimationFrame(loop);const dt=Math.min(.1,(ts-last)/1000);last=ts;if(plan)return;now+=dt;tick(dt);placeCam();renderer.render(scene,cam);fpsN++;fpsT+=dt;if(fpsT>1){H('ffps').textContent=Math.round(fpsN/fpsT)+' fps · Grafik: '+qLevel;fpsN=0;fpsT=0}}
  requestAnimationFrame(loop);
- const destroy=()=>{if(!isAlive)return;isAlive=false;removeEventListener('pointerdown',onDown);removeEventListener('pointermove',onMove);removeEventListener('pointerup',onUp);removeEventListener('pointercancel',onUp);removeEventListener('keydown',onKey);removeEventListener('resize',onResize);[PF,PS,PG,PW].forEach(p=>p.dispose());Object.values(mg).forEach(g=>g.dispose());Object.values(mm).forEach(m=>m.dispose());marks.clear();scene.remove(marks);for(const side of ['own','enemy'])shipGroups[side].children.forEach(freeFallback);renderer.dispose();el.remove();document.body.classList.remove('has3d','flotte')};
+ const destroy=()=>{if(!isAlive)return;isAlive=false;removeEventListener('pointerdown',onDown);removeEventListener('pointermove',onMove);removeEventListener('pointerup',onUp);removeEventListener('pointercancel',onUp);removeEventListener('keydown',onKey);removeEventListener('resize',onResize);[PF,PS,PG,PW].forEach(p=>p.dispose());ocean.dispose();Object.values(mg).forEach(g=>g.dispose());Object.values(mm).forEach(m=>m.dispose());marks.clear();scene.remove(marks);for(const side of ['own','enemy'])shipGroups[side].children.forEach(freeFallback);renderer.dispose();el.remove();document.body.classList.remove('has3d','flotte')};
  SCENES.push({destroy});const mo=new MutationObserver(()=>{if(!root.isConnected){destroy();mo.disconnect()}});mo.observe(document.body,{childList:true});
  setFocus('own');camS.dist=40;camS.pitch=1.2;ev('Flotte bereitmachen – Schiffe verschieben oder direkt starten');render();
- window.__flotte={camD,camS,M,get assetModels(){return Object.keys(shipAssets).length},marks,step(sec){for(let i=0;i<sec*30;i++){now+=1/30;tick(1/30)}},get mine(){return mine},get foe(){return foe},fire,selectCell,launch,resolve,scene,cam,shipObjs,fires,get phase(){return phase},set phase(v){phase=v},get turn(){return turn},setTarget(i){target=i},render,botTurn,get over(){return over}};
+ window.__flotte={camD,camS,M,ocean,renderer,get assetModels(){return Object.keys(shipAssets).length},marks,step(sec){for(let i=0;i<sec*30;i++){now+=1/30;tick(1/30)}},get mine(){return mine},get foe(){return foe},fire,selectCell,launch,resolve,scene,cam,shipObjs,fires,get phase(){return phase},set phase(v){phase=v},get turn(){return turn},setTarget(i){target=i},render,botTurn,get over(){return over}};
 };
 
 /* ===== Würfel (gemeinsam) ===== */

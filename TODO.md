@@ -19,6 +19,8 @@
 
 | Fleet-GLBs, Tischgrafik, Partikelbudget, alle 10 Karts | ChatGPT | Implementiert; Browser-/FPS-/visuelle Abnahme offen |
 
+| Fleet Battle: neues offenes Meer | ChatGPT | Implementiert; Shader-/Browserprüfung und visuelle Abnahme offen |
+
 ## Offen (nach Priorität)
 0. **Entscheidung Sebi: Babylon.js + Havok?** Claude-Empfehlung: bei three.js bleiben (gleiche Grafikbasis, Gewinn nur Physik, Umstieg = Neubau aller 3D-Teile). Wenn doch gewünscht: eigenes Projekt/Branch, Rallye zuerst, mehrere Sitzungen.
 0a. Rallye-Grafik: Live-Look von Sebi abnehmen (Boden-Blend, Laubfarbe, Himmelhelligkeit), dann Lagune-Strand feinschleifen; Gras-Büschel als Billboards; Laub am Boden; Lichtstrahlen (Block C-Rest)
