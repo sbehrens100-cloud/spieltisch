@@ -12,11 +12,20 @@ Stand: 2026-12-16, Branch `main`, Commit siehe `git log -1`.
 | Color Clash | spielbar, 1–3 Bots | WebGL: Filzmatte, Stapel, Handfächer, Gegnerkarten verdeckt | 3 Stufen |
 | Schach | spielbar | WebGL: Staunton-Figuren, Schatten, Zug-Animation, Kamera fest | Minimax + Quiescence (Tiefe 1/2/3) |
 | Mühle | spielbar | WebGL: Holzsteine, Rillenbrett | Alpha-Beta (Tiefe 2 / 4–5) |
-| Fleet Battle | spielbar | WebGL: zwei Meere, Schiffsmodelle, Treffer-Flammen, Aufdecken am Ende | Zufall / Parität+Jagd / Wahrscheinlichkeitskarte |
+| Fleet Battle | spielbar, **neu 17.12.** | Vollbild-Seeschlacht (`41-flotte.js`): offenes Meer (PBR-Wasser), Flugzeugträger-GLB + 4 eigene Schiffe, je Klasse eigene Waffe/Flugbahn/Klang, Feuer aus Sebis Feuer-Paket, langsames Sinken, 2D-Plan | Zufall / Parität+Jagd / Wahrscheinlichkeitskarte |
 | Connect Four Lines | spielbar | WebGL: stehender Rahmen mit Löchern, fallende Scheiben | Alpha-Beta (Tiefe 3 / 7) |
 | Match Pairs | spielbar, 1–3 Bots | WebGL: Karten drehen sich | Gedächtnis 25 % / 60 % / 95 % |
 | Tic Tac Toe | spielbar | WebGL: Holzbrett, X/O | Zufall / Block / Minimax (perfekt) |
-| **Spieltisch Rallye** (Kart-Rennen) | spielbar, 4 Bots, 3 Runden | WebGL-Rennspiel: Verfolgerkamera, Rundkurs mit Abkürzung/Rampe, Münzen, Kisten, 3 Fahrer mit je 3 Attacken + Ulti, Fahrerwahl-Screen, HUD mit Minimap | 3 Stufen (Tempo, Attacken-Häufigkeit, Gummiband) |
+| **Spieltisch Rallye** (Kart-Rennen) | spielbar, 4 Bots, 3 Runden, **2 Welten** | WebGL-Rennspiel: Verfolgerkamera, Rundkurs mit Abkürzung/Rampe, Münzen, Kisten, **10 Garage-Karts** mit je 3 Attacken + Ulti, Garage-Auswahl mit 3D-Vorschau, Welten „Caldera-Wald“ und „Lagune“, Naturstudio-Bäume/Felsen, HUD mit Minimap | 3 Stufen (Tempo, Attacken-Häufigkeit, Gummiband) |
+
+## Stand nach der Nachtschicht 17.12.2026 (Claude)
+- **Fleet Battle neu** (`src/41-flotte.js`, `src/08-flotte.html`): Schiffstypen `FTYPES` (Träger 5, Schlachtschiff 4, Kreuzer 3, Zerstörer 3, Schnellboot 2), Waffen `FWEAP` (jet/kanone/marschflug/torpedo/salve) mit `launch()`-Flugbahnen, Partikel `fParticles` (Instanzen-Billboards: Flammen-Sheet 4×4 `assets/ships/fire_sheet.webp`, Rauch, Funken, Gischt), Sinken in `tick()` (13 s, Schlagseite, Blasen), Klang `fAudio` (WebAudio-Synthese). Träger: `assets/ships/traeger.glb` (3,0 MB, aus Sebis 14,9-MB-GLB: Texturen 2048, gltfpack `-si 0.32`, quantisiert). Stahl-Texturen `plate.jpg/plateN.jpg` aus dem Träger für die eigenen Loft-Schiffe (`fShipModel`). Testhaken `window.__flotte` (`step(sec)`, `setTarget`, `fire`, …). Spielfluss unverändert (Treffer = nochmal, KI 3 Stufen).
+- **Rallye-Roster** = 10 Garage-Karts (`RCHARS`, Felder `klasse`, `gstats` (6 Garage-Werte), `trick`, `acc`, `weight`); `KART_GLB`/`RPOR` aus den IDs abgeleitet; keine Fahrerfiguren (Sebis Wunsch), `attachCharacter` blendet den Kart-Fahrer aus. Garage-Screen `rallye()` mit eigenem Renderer (`window.__garage`).
+- **Welten** `RWORLDS` (wald, lagune): Strecke `main`, Abkürzung `scRel` (u, Versatz) oder absolute Punkte, Himmel/Nebel, Flags `waterfall/canyon/island/sea`, `trees`/`rocks` (Dateien in `assets/world/`), Palette, Bodenfarben. Insel-Gelände: flach an der Strecke, Abfall ab 150 m Radius unter den Meeresspiegel (−0,7), Lagune (−3,4) um die Mitte der Abkürzung, Sandring ab 152 m.
+- **Welt-Assets** (`assets/world/`): Naturstudio-Modelle als GLB mit WebP-Texturen (`EXT_texture_webp`, three r160 liest das; gltfpack behält es). `prepWorld()` skaliert auf Zielhöhe (Bäume 3,2–5,9 m) bzw. Breite 1 (Felsen) und klont Materialien.
+- **Lobby-Kacheln**: `assets/tiles/<id>.jpg` (640×360) aus den laufenden Spielen gerendert; `onerror` entfernt das Bild → SVG-Ersatz.
+- **Entscheidung three.js vs. Babylon.js + Havok**: three.js bleibt (siehe CHANGELOG/TODO). Sebi wollte Babylon „weil es Spiele enorm verbessern soll“ – geprüft: gleiche Render-Basis, Gewinn nur Physik; Umstieg = Neubau aller 3D-Teile.
+- **Offen nach der Nacht**: Live-Messung (fps) mit den Naturstudio-Bäumen auf Sebis Rechner; Spieleabend-Bilder per Higgsfield (nur nach Freigabe, Storyboard liegt nicht vor – Kacheln sind stattdessen echte Renderbilder); Fleet-Battle-Schiffe 2–5 als „echte“ GLBs; Babylon-Entscheidung.
 
 ## Rahmen
 - Lobby mit Spielkacheln, „Kommt bald“ (Property Empire, Word Masters, Dame, Backgammon, Rommé & Skat, Sternhalma) und Rallye (Reiter oben rechts, `#rallye`).

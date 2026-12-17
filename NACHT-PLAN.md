@@ -15,7 +15,7 @@ Auftrag von Sebi (00:17, vor dem Schlafen), Antworten auf Rückfragen blieben of
 
 ## Status
 - [x] 1 Fleet Battle neu (01:50)
-- [ ] 2 Rallye: 10 Garage-Autos, Auswahl im Garage-Stil, Welt realistisch
-- [ ] 3 Zweite Welt (Wasser, neue Elemente)
-- [ ] 4 Spieleabend-Bilder (Storyboard + Kosten → Freigabe Sebi)
-- [ ] Babylon.js/Havok-Entscheidung (TODO)
+- [x] 2 Rallye: 10 Garage-Autos, Auswahl im Garage-Stil, Welt realistisch (03:05)
+- [x] 3 Zweite Welt „Lagune“ (03:10)
+- [~] 4 Startseiten-Kacheln als Renderbilder der 3D-Spiele (03:25); Higgsfield-Bilder weiter nur nach Freigabe
+- [ ] Babylon.js/Havok-Entscheidung → TODO 0 (Sebi)

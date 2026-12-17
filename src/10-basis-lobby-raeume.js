@@ -117,13 +117,13 @@ function lobby(scrollRooms){
  app.innerHTML=`<div class="wrap">
  <section class="hero"><h1>Spielabend am Holztisch</h1><p>Such dir ein Spiel aus und spiel gegen Bots – leicht, mittel oder schwer. Oder schau dir an, wie Online-Räume später aussehen.</p></section>
  <div class="lob">
-  <section><div class="tiles">${GAMES.map(g=>`<button class="tile" data-g="${g.id}"><div class="art">${ART[g.id]}</div><h3>${g.name}</h3><p>${g.d}</p></button>`).join('')}</div></section>
+  <section><div class="tiles">${GAMES.map(g=>`<button class="tile" data-g="${g.id}"><div class="art"><img src="assets/tiles/${g.id}.jpg" alt="" loading="lazy" onerror="this.remove()">${ART[g.id]}</div><h3>${g.name}</h3><p>${g.d}</p></button>`).join('')}</div></section>
   <aside class="panel rooms" id="raeume"><h2>Offene Räume</h2><p class="note" style="margin:2px 0 8px">Beispielräume – so sieht es mit Server aus.</p>
    ${ROOMS.map(r=>`<div class="room"><div class="i"><b>${esc(r.name)}</b><small>${gname(r.game)} · ${r.players.length}/${r.max} Spieler</small></div><span class="avs">${r.players.map(p=>av(p)).join('')}</span><button class="btn sm ${r.players.length>=r.max?'ghost':''}" data-r="${r.id}" ${r.players.length>=r.max?'disabled':''}>${r.players.length>=r.max?'Voll':'Beitreten'}</button></div>`).join('')}
    <button class="btn" id="newRoom" style="width:100%;margin-top:14px">Raum erstellen</button></aside>
  </div>
  <section class="sec"><h2>Bald auf dem Tisch</h2><div class="tiles">${SOON.map(([id,n])=>`<div class="tile soon"><div class="art">${ART[id]}</div><h3>${n}</h3><span class="tag">Kommt bald</span></div>`).join('')}
-  <a class="tile" href="#rallye" style="text-decoration:none"><div class="art">${ART.rallye}</div><h3>Spieltisch Rallye</h3><p>3D-Kart-Rennen gegen 4 Bots: Attacken, Kisten, Abkürzungen, Ulti.</p><span class="tag">Neu · Spielen</span></a></div></section>
+  <a class="tile" href="#rallye" style="text-decoration:none"><div class="art"><img src="assets/tiles/rallye.jpg" alt="" loading="lazy" onerror="this.remove()">${ART.rallye}</div><h3>Spieltisch Rallye</h3><p>3D-Kart-Rennen gegen 4 Bots: Attacken, Kisten, Abkürzungen, Ulti.</p><span class="tag">Neu · Spielen</span></a></div></section>
  </div>`;
  $$('.tile[data-g]').forEach(b=>b.onclick=()=>setup(b.dataset.g));
  $$('[data-r]').forEach(b=>b.onclick=()=>{const r=ROOMS.find(x=>x.id===b.dataset.r);waitRoom(r,false)});

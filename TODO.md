@@ -6,6 +6,9 @@
 | (hier eintragen, bevor man anfängt) | | |
 
 ## Offen (nach Priorität)
+0. **Entscheidung Sebi: Babylon.js + Havok?** Claude-Empfehlung: bei three.js bleiben (gleiche Grafikbasis, Gewinn nur Physik, Umstieg = Neubau aller 3D-Teile). Wenn doch gewünscht: eigenes Projekt/Branch, Rallye zuerst, mehrere Sitzungen.
+0b. Rallye/Fleet Battle: **Live-FPS auf Sebis Rechner messen** (Naturstudio-Bäume LOD0 bis 85 m, Meer in der Lagune, Partikel) – Profile ggf. nachziehen (Baum-Distanz je Profil in `TREE_NEAR`).
+0c. Spieleabend-Bilder (Higgsfield) für Startseite/Marketing: Storyboard + Kosten vorlegen, erst nach Freigabe generieren. Lobby nutzt bis dahin die Renderbilder.
 1. Dice Lounge: Gesamtspieldauer einstellbar, Zugzeit = Dauer / (Spieler × 13), Anzeige vor Spielstart, Mindestzugzeit 10 s, unbegrenzt optional (AGENTS.md §7)
 2. Dice Lounge: Würfelanimation partieweit abschaltbar
 3. Dice Lounge ebenfalls in WebGL (zurückgestellt auf Wunsch von Sebi)
@@ -20,7 +23,9 @@
 12. Rallye: Touch-Steuerung (Lenk-/Gas-Buttons, Attacke per Tipp)
 13. Rallye: Sound (Motor, Münzen, Treffer, Ulti)
 14. Rallye: offen aus dem Master-Auftrag: Steinbrücke, Wind-Shader für Vegetation, Props-Platzierung aus `assets/tracks/<strecke>/props.json`, 3D-Garage mit den GLB-Karts (Vorbild: Orbit/Zoom-Viewer der Turbo-Tails-Garage), Draco/KTX2-Decoder, Sound. Wartet auf Assets von ChatGPT: Umgebungs-GLBs mit LOD0/LOD1, Textursets mit Normal-Maps, HDRI; optional eigene Fahrer-Modelle für Hai und Mondzauber (heute umgefärbte V2-Fahrer) und ein V2-Kart-Umstieg (71–90k Dreiecke) nach FPS-Messung
-16. Rallye: Fahrer-LOD (Fahrer ab ~40 m ausblenden) und Profil „niedrig“ ohne Fahrer-Animation prüfen – live 103–129 fps bei ultra/hoch auf Sebis Rechner, auf schwächeren Rechnern noch nicht gemessen
+16. Rallye: eigene Fahrerfiguren sind seit 17.12. aus (Sebis Wunsch); falls wieder gewünscht: Manifest `characters` befüllen (V2-Fahrer liegen in `assets/characters/`), Fahrer-LOD dann nötig
+17. Rallye Lagune: Strecke feinschleifen (Kurvenradien, Abkürzungs-Sprung über die Lagune mit Münzen), Strand-Props (Boote, Sonnenschirme), Wellen-Schaum am Ufer, Unterwasser-Sicht wenn Kart ins Wasser fällt
+18. Fleet Battle: Mobile-Layout prüfen (Panels ausgeblendet < 1000 px, 2D-Plan als Ersatz)
 14b. Rallye: weitere Strecken aus dem Master-Auftrag – Küste (Bild 2), Stadion (Bild 3), Kristallhöhle (Bild 5)
 15. Rallye: zweite Strecke, Zeitfahren, Online-Rennen (braucht Server)
 
