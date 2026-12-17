@@ -1,5 +1,8 @@
 # PROJECT_STATE – Spieltisch
 
+## 2026-12-17 – ChatGPT: Dauerhafte Fleet-Battle-Treffermarker
+- Sebis Live-Test: getroffene und versenkte Schiffsfelder waren nach Feuer/Sinkanimation nicht mehr erkennbar. Ursache: 3D-Markierung zeigte ausschließlich Wasserfehlschüsse. Beide Spielfelder erhalten dauerhafte Symbole aus dem Schusszustand: weißer Ring (Wasser), rotes X (Treffer), rote Kachel mit Raute (versenkt). Sichtbar unabhängig von Modellen, Wasserwellen und Partikeln; unbeschossene Gegnerfelder bleiben verborgen. Sinkanimation und Spielregeln unverändert. Gemeinsame Geometrien/Materialien beim Szenenende freigeben. Browserprüfung prüft Treffer, Wasser, verborgene Felder und Marker nach 20 Sekunden Sinkanimation beider Seiten; gezielter Workflow läuft für `fix/fleet-hit-markers`. Syntaxprüfung bestanden, Browserabnahme noch offen.
+
 ## 2026-12-17 – ChatGPT: Fleet-GLBs, Tischgrafik und Partikelbudget
 - Commit a7817fc: vier neue Schiffs-GLBs mit feineren Rumpfquerschnitten, geschlossenen Endkappen, bündigem Deck, UVs und je Material zusammengefassten Primitiven. Größen 103–193 KB, 1.030–1.946 Dreiecke pro Modell. Reproduzierbar mit `node konzept/export_fleet.cjs`, ohne Blender. Manifest ergänzt. Asset-Wechsel im gleichen Gruppenobjekt erhält Treffer und Sinkzustand; Fallback-Geometrien werden freigegeben. GLB-Header, Puffergrenzen und endliche Geometriedaten geprüft.
 - Commit d09e2d2: abgerundete Holzbrettkanten, prozedurale Holz- und Filz-Bumptexturen, sichtbarer Würfelfokus; mobiles Schattenbudget 2048 statt 4096 und begrenzte Pixelratio. Sechs Brettabmessungen und Texturen mit Three.js technisch geprüft.
