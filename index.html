@@ -361,7 +361,9 @@ button{font:inherit;cursor:pointer}
 .cube .f{position:absolute;inset:0;border-radius:19%;background:radial-gradient(circle at 32% 28%,#fffefa 0,#f6f0e2 45%,#e6dcc6 85%,#d6c9ae);box-shadow:inset 0 0 0 1px rgba(110,90,60,.22),inset 3px 3px 5px rgba(255,255,255,.95),inset -4px -5px 9px rgba(90,70,40,.22),inset 0 -1px 0 rgba(0,0,0,.08);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:15%;backface-visibility:hidden}
 .cube .f i{width:68%;height:68%;margin:auto;border-radius:50%;background:radial-gradient(circle at 38% 32%,#555,#141414 55%,#000);box-shadow:inset 0 2px 2px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.75)}
 .d3.held .sh{opacity:.5}
-.d3.held:focus-visible,.d3:focus-visible{outline:none}
+.d3.held:focus-visible,.d3:focus-visible{outline:2px solid #f8dfa3;outline-offset:5px;border-radius:20%}
+.tray3d::after{content:'';position:absolute;inset:17px;border-radius:10px;border:1px solid rgba(223,194,135,.20);box-shadow:inset 0 0 18px rgba(0,0,0,.12);pointer-events:none}
+.cube .f{border:1px solid rgba(124,100,66,.16)}
 .d3.held .hp::after{content:"";position:absolute;inset:-6px;border-radius:26%;box-shadow:0 0 0 3px rgba(127,209,150,.85);transform:translateZ(40px)}
 /* Vorschauleiste unter dem Brett */
 .dlrow{display:flex;gap:12px;justify-content:center;margin:16px 0 12px}
@@ -918,9 +920,9 @@ function chessSVG(p){const w=isW(p),t=p.toLowerCase(),g=w?'url(#cwW)':'url(#cwB)
 /* ===== Gemeinsame 3D-Basis (three.js): Szene, Licht, Kamera, Klick, Tweens ===== */
 const SCENES=[];function clearScenes(){while(SCENES.length)SCENES.pop().destroy()}
 function Scene3D(host,o){
- const T=THREE;const full=o.full!==false;const size=()=>full?[innerWidth,innerHeight]:[host.clientWidth||600,Math.round((host.clientWidth||600)*(o.aspect||.8))];
+ const T=THREE;const full=o.full!==false;const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<700,owned=new Set();const own=res=>{owned.add(res);return res};const size=()=>full?[innerWidth,innerHeight]:[host.clientWidth||600,Math.round((host.clientWidth||600)*(o.aspect||.8))];
  let [W,H]=size();
- const renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(W,H,false);
+ const renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(mobile?1.5:2,devicePixelRatio||1));renderer.setSize(W,H,false);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=full?1.0:1.05;
  const el=renderer.domElement;
  if(full){el.className='scene3d';document.body.append(el);host.classList.add('scene-host');document.body.classList.add('has3d')}else{el.style.cssText='display:block;width:100%;height:auto;border-radius:12px;cursor:pointer;touch-action:manipulation';host.append(el)}
@@ -931,12 +933,12 @@ function Scene3D(host,o){
  const fit=()=>{if(!full)return 1;const a=W/H,base=o.baseAspect||1.5;return a>=base?1:Math.pow(base/a,a<.8?.5:.75)};
  function placeCam(){const e=EL+pitch,Rf=R*fit();cam.position.set(Math.sin(yaw)*Rf*Math.cos(e)+look[0],Rf*Math.sin(e)+look[1],Math.cos(yaw)*Rf*Math.cos(e)+look[2]);cam.lookAt(...look)}placeCam();frame();
  scene.add(new T.HemisphereLight(0xfff3e2,0x5a3a22,full?.95:.75));
- const key=new T.DirectionalLight(0xffe2bd,full?2.3:2.0);key.position.set(-7,11,5);key.castShadow=true;key.shadow.mapSize.set(4096,4096);const sz=o.shadow||7;
+ const key=new T.DirectionalLight(0xffe2bd,full?2.3:2.0);key.position.set(-7,11,5);key.castShadow=true;const shadowSize=Math.min(renderer.capabilities.maxTextureSize,mobile?2048:4096);key.shadow.mapSize.set(shadowSize,shadowSize);const sz=o.shadow||7;
  Object.assign(key.shadow.camera,{left:-sz,right:sz,top:sz,bottom:-sz,near:1,far:40});key.shadow.bias=-.0004;key.shadow.normalBias=.02;key.shadow.radius=6;scene.add(key);
  const fill=new T.DirectionalLight(0xdfe9ff,.55);fill.position.set(7,6,-4);scene.add(fill);
  const rim=new T.DirectionalLight(0xffd3a0,.5);rim.position.set(0,5,-10);scene.add(rim);
  // Der Tisch selbst ist Teil der Szene: große Holzplatte mit Foto-Textur, warmer Lampenschein oben links, sanfte Dunkelheit nur weit außen
- if(full){const tex=new T.TextureLoader().load('assets/tisch-2k.jpg',()=>{dirty=true});tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;tex.repeat.set(3,3);tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;
+ if(full){const tex=own(new T.TextureLoader().load('assets/tisch-2k.jpg',()=>{dirty=true}));tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;tex.repeat.set(3,3);tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;
   const table=new T.Mesh(new T.PlaneGeometry(120,120),new T.MeshStandardMaterial({map:tex,color:0xf2e6d6,roughness:.6,metalness:.02}));table.rotation.x=-Math.PI/2;table.position.y=-(o.tableDrop||.55);table.receiveShadow=true;scene.add(table);
   const lamp=new T.SpotLight(0xffd6a0,300,90,1.0,1,1.6);lamp.position.set(-22,24,-10);lamp.target.position.set(-6,0,2);scene.add(lamp,lamp.target);
   const glow=new T.PointLight(0xffc27a,50,40,1.8);glow.position.set(-14,6,-8);scene.add(glow);
@@ -945,7 +947,7 @@ function Scene3D(host,o){
   try{const pm=new T.PMREMGenerator(renderer);const es=new T.Scene();es.background=new T.Color(0x3a2415);
    const add=(c,i,x,y,z,sx,sy)=>{const m=new T.Mesh(new T.PlaneGeometry(sx,sy),new T.MeshBasicMaterial({color:c}));m.material.color.multiplyScalar(i);m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
    add(0xffe6c4,3,-6,10,-3,8,8);add(0xfff4e6,1.2,6,9,4,10,6);add(0xd9e6ff,.5,0,3,12,12,6);add(0x7a5030,.6,0,-5,0,20,20);
-   scene.environment=pm.fromScene(es,.04).texture;pm.dispose()}catch(e){}}
+   scene.environment=own(pm.fromScene(es,.04)).texture;es.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose()}});pm.dispose()}catch(e){}}
  const pick=[],tweens=[];let dirty=true,alive=true;
  function tween(obj,to,ms,ease,done){tweens.push({obj,from:{x:obj.position.x,y:obj.position.y,z:obj.position.z},to,ms,t0:performance.now(),ease:ease||(k=>1-Math.pow(1-k,3)),done,arc:to.arc||0})}
  const anims=[];
@@ -967,11 +969,28 @@ function Scene3D(host,o){
  const shadowed=obj=>{obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return obj};
  const ring=(r,c)=>{const m=new T.Mesh(new T.TorusGeometry(r,.035,10,40),mat(c,{emissive:c,emissiveIntensity:.35}));m.rotation.x=Math.PI/2;return m};
  const disc=(r,c)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,.04,28),mat(c,{emissive:c,emissiveIntensity:.3,transparent:true,opacity:.9}));return m};
- const api={T,scene,cam,renderer,el,pick,tween,anims,mat,shadowed,ring,disc,dirty:()=>{dirty=true},destroy(){if(!alive)return;alive=false;const ix=SCENES.indexOf(api);if(ix>=0)SCENES.splice(ix,1);ro.disconnect();removeEventListener('resize',onResize);renderer.dispose();el.remove();host.classList.remove('scene-host');document.body.classList.remove('has3d')}};SCENES.push(api);return api
+ const api={T,scene,cam,renderer,el,pick,tween,anims,mat,shadowed,ring,disc,own,dirty:()=>{dirty=true},destroy(){if(!alive)return;alive=false;const ix=SCENES.indexOf(api);if(ix>=0)SCENES.splice(ix,1);ro.disconnect();removeEventListener('resize',onResize);owned.forEach(x=>x.dispose());owned.clear();if(key.shadow.map)key.shadow.map.dispose();renderer.dispose();el.remove();host.classList.remove('scene-host');document.body.classList.remove('has3d')}};SCENES.push(api);return api
 }
-// Holzbrett mit Rand
-function woodBoard(S,w,d,top,h,color){const T=S.T;const g=new T.Group();const base=new T.Mesh(new T.BoxGeometry(w,h,d),S.mat(color||0x4a2c17,{roughness:.55}));base.position.y=-h/2;g.add(base);
- const t=new T.Mesh(new T.BoxGeometry(w-.3,.06,d-.3),S.mat(top,{roughness:.5}));t.position.y=0;g.add(t);return S.shadowed(g)}
+// Kleine prozedurale Oberflächendetails, ohne externe Downloads und ohne Spielzustand.
+function tableGrain(T,kind='wood'){
+ const n=128,a=new Uint8Array(n*n*4);let seed=817;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  seed=(seed*16807)%2147483647;const rnd=seed/2147483647-.5,xx=x/n*2*Math.PI,yy=y/n*2*Math.PI;
+  const v=kind==='felt'?128+16*Math.sin(xx*31)*Math.sin(yy*29)+rnd*30:128+23*Math.sin(xx*9+1.4*Math.sin(yy*2))+10*Math.sin(xx*21+Math.sin(yy*3))+rnd*9;
+  const k=(y*n+x)*4;a[k]=a[k+1]=a[k+2]=Math.max(0,Math.min(255,Math.round(v)));a[k+3]=255;
+ }
+ const tex=new T.DataTexture(a,n,n);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;return tex;
+}
+function roundedBoardGeo(T,w,d,h,bevel=.045){
+ const b=Math.min(bevel,h*.24,w*.04,d*.04),x=w/2-b,z=d/2-b,r=Math.min(.13,x*.2,z*.2),sh=new T.Shape();
+ sh.moveTo(-x+r,-z);sh.lineTo(x-r,-z);sh.quadraticCurveTo(x,-z,x,-z+r);sh.lineTo(x,z-r);sh.quadraticCurveTo(x,z,x-r,z);sh.lineTo(-x+r,z);sh.quadraticCurveTo(-x,z,-x,z-r);sh.lineTo(-x,-z+r);sh.quadraticCurveTo(-x,-z,-x+r,-z);sh.closePath();
+ const g=new T.ExtrudeGeometry(sh,{depth:h-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:5,steps:1});g.rotateX(-Math.PI/2);g.translate(0,-h/2+b,0);g.computeBoundingBox();g.computeBoundingSphere();return g;
+}
+// Holzbrett mit abgerundeten Kanten, gebeiztem Rahmen und feiner Maserung.
+function woodBoard(S,w,d,top,h,color){const T=S.T;const g=new T.Group(),grain=S.own(tableGrain(T));grain.repeat.set(.65,.65);
+ const base=new T.Mesh(S.own(roundedBoardGeo(T,w,d,h)),S.own(S.mat(color||0x4a2c17,{roughness:.57,bumpMap:grain,bumpScale:.035})));base.position.y=-h/2;g.add(base);
+ const t=new T.Mesh(S.own(roundedBoardGeo(T,w-.3,d-.3,.06,.012)),S.own(S.mat(top,{roughness:.56,bumpMap:grain,bumpScale:.016})));t.position.y=0;g.add(t);return S.shadowed(g)}
+
 // Spielkegel (Mensch-ärgere-dich-nicht-Figur)
 function pawnGeo(T,scale=1){const pts=[[0,0],[.3,0],[.32,.04],[.22,.12],[.14,.3],[.12,.46],[.2,.52],[.2,.56],[.1,.6],[.15,.68],[.18,.78],[.1,.9],[0,.94]].map(([x,y])=>new T.Vector2(x*scale,y*scale));return new T.LatheGeometry(pts,36)}
 // Würfel mit Augen
@@ -1000,8 +1019,8 @@ function chessKnightGeometry(T){
 function Chess3D(host,onSquare){
  const SC=Scene3D(host,{r:19,el:.7,top:-.1,look:[0,.3,.2],yawMax:.6,pitchMax:.3,shadow:6,onPick:i=>onSquare(i)});const T=SC.T,scene=SC.scene;
  // Brett
- const S=1,half=4;const frame=new T.Mesh(new T.BoxGeometry(8*S+1.1,.5,8*S+1.1),new T.MeshStandardMaterial({color:0x4a2c17,roughness:.55,metalness:.05}));frame.position.y=-.26;frame.receiveShadow=true;frame.castShadow=true;scene.add(frame);
- const edge=new T.Mesh(new T.BoxGeometry(8*S+.3,.52,8*S+.3),new T.MeshStandardMaterial({color:0x2b190c,roughness:.6}));edge.position.y=-.255;scene.add(edge);
+ const S=1,half=4;const frame=new T.Mesh(SC.own(roundedBoardGeo(T,8*S+1.1,8*S+1.1,.5)),new T.MeshStandardMaterial({color:0x4a2c17,roughness:.55,metalness:.05}));frame.position.y=-.26;frame.receiveShadow=true;frame.castShadow=true;scene.add(frame);
+ const edge=new T.Mesh(SC.own(roundedBoardGeo(T,8*S+.3,8*S+.3,.52,.025)),new T.MeshStandardMaterial({color:0x2b190c,roughness:.6}));edge.position.y=-.255;scene.add(edge);
  const mL=new T.MeshStandardMaterial({color:0xf0e3c6,roughness:.45}),mD=new T.MeshStandardMaterial({color:0x5c4330,roughness:.5});
  const squares=[];for(let i=0;i<64;i++){const r=i>>3,c=i&7;const m=new T.Mesh(new T.BoxGeometry(S,.06,S),((r+c)%2?mD:mL).clone());m.position.set((c-3.5)*S,0,(r-3.5)*S);m.receiveShadow=true;m.userData.pick=i;m.userData.base=m.material.color.clone();scene.add(m);squares.push(m);SC.pick.push(m)}
  // Staunton-Figuren: Drehprofile (Radius 0..40, Höhe 118=Fuß .. 0=Spitze)
@@ -1136,8 +1155,8 @@ function Cards3D(host,onPick){
  const S=Scene3D(host,{r:20,el:.95,look:[0,0,.5],yawMax:.35,pitchMax:.12,shadow:9,top:-.1,onPick});const T=S.T;
  const CW=1.5,CH=2.1;
  // Filzmatte
- const mat=new T.Mesh(new T.BoxGeometry(14,.06,9.5),S.mat(0x1f4d32,{roughness:.9}));mat.position.y=-.03;mat.receiveShadow=true;S.scene.add(mat);
- const rim=new T.Mesh(new T.BoxGeometry(14.5,.12,10),S.mat(0x5a3a22,{roughness:.6}));rim.position.y=-.1;S.shadowed(rim);S.scene.add(rim);
+ const mat=new T.Mesh(new T.BoxGeometry(14,.06,9.5),S.own(S.mat(0x1f4d32,{roughness:.95,bumpMap:S.own(tableGrain(T,'felt')),bumpScale:.023})));mat.position.y=-.03;mat.receiveShadow=true;S.scene.add(mat);
+ const rim=new T.Mesh(S.own(roundedBoardGeo(T,14.5,10,.12,.028)),S.mat(0x5a3a22,{roughness:.6}));rim.position.y=-.1;S.shadowed(rim);S.scene.add(rim);
  // Texturen
  const texCache={};const red=s=>s==='h'||s==='k';
  function faceTex(c){const k=c.s+c.r;if(texCache[k])return texCache[k];const cv=document.createElement('canvas');cv.width=256;cv.height=358;const g=cv.getContext('2d');

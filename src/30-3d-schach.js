@@ -15,8 +15,8 @@ function chessKnightGeometry(T){
 function Chess3D(host,onSquare){
  const SC=Scene3D(host,{r:19,el:.7,top:-.1,look:[0,.3,.2],yawMax:.6,pitchMax:.3,shadow:6,onPick:i=>onSquare(i)});const T=SC.T,scene=SC.scene;
  // Brett
- const S=1,half=4;const frame=new T.Mesh(new T.BoxGeometry(8*S+1.1,.5,8*S+1.1),new T.MeshStandardMaterial({color:0x4a2c17,roughness:.55,metalness:.05}));frame.position.y=-.26;frame.receiveShadow=true;frame.castShadow=true;scene.add(frame);
- const edge=new T.Mesh(new T.BoxGeometry(8*S+.3,.52,8*S+.3),new T.MeshStandardMaterial({color:0x2b190c,roughness:.6}));edge.position.y=-.255;scene.add(edge);
+ const S=1,half=4;const frame=new T.Mesh(SC.own(roundedBoardGeo(T,8*S+1.1,8*S+1.1,.5)),new T.MeshStandardMaterial({color:0x4a2c17,roughness:.55,metalness:.05}));frame.position.y=-.26;frame.receiveShadow=true;frame.castShadow=true;scene.add(frame);
+ const edge=new T.Mesh(SC.own(roundedBoardGeo(T,8*S+.3,8*S+.3,.52,.025)),new T.MeshStandardMaterial({color:0x2b190c,roughness:.6}));edge.position.y=-.255;scene.add(edge);
  const mL=new T.MeshStandardMaterial({color:0xf0e3c6,roughness:.45}),mD=new T.MeshStandardMaterial({color:0x5c4330,roughness:.5});
  const squares=[];for(let i=0;i<64;i++){const r=i>>3,c=i&7;const m=new T.Mesh(new T.BoxGeometry(S,.06,S),((r+c)%2?mD:mL).clone());m.position.set((c-3.5)*S,0,(r-3.5)*S);m.receiveShadow=true;m.userData.pick=i;m.userData.base=m.material.color.clone();scene.add(m);squares.push(m);SC.pick.push(m)}
  // Staunton-Figuren: Drehprofile (Radius 0..40, Höhe 118=Fuß .. 0=Spitze)

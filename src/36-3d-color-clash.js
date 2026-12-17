@@ -4,8 +4,8 @@ function Cards3D(host,onPick){
  const S=Scene3D(host,{r:20,el:.95,look:[0,0,.5],yawMax:.35,pitchMax:.12,shadow:9,top:-.1,onPick});const T=S.T;
  const CW=1.5,CH=2.1;
  // Filzmatte
- const mat=new T.Mesh(new T.BoxGeometry(14,.06,9.5),S.mat(0x1f4d32,{roughness:.9}));mat.position.y=-.03;mat.receiveShadow=true;S.scene.add(mat);
- const rim=new T.Mesh(new T.BoxGeometry(14.5,.12,10),S.mat(0x5a3a22,{roughness:.6}));rim.position.y=-.1;S.shadowed(rim);S.scene.add(rim);
+ const mat=new T.Mesh(new T.BoxGeometry(14,.06,9.5),S.own(S.mat(0x1f4d32,{roughness:.95,bumpMap:S.own(tableGrain(T,'felt')),bumpScale:.023})));mat.position.y=-.03;mat.receiveShadow=true;S.scene.add(mat);
+ const rim=new T.Mesh(S.own(roundedBoardGeo(T,14.5,10,.12,.028)),S.mat(0x5a3a22,{roughness:.6}));rim.position.y=-.1;S.shadowed(rim);S.scene.add(rim);
  // Texturen
  const texCache={};const red=s=>s==='h'||s==='k';
  function faceTex(c){const k=c.s+c.r;if(texCache[k])return texCache[k];const cv=document.createElement('canvas');cv.width=256;cv.height=358;const g=cv.getContext('2d');
