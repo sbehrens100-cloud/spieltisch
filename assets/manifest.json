@@ -135,5 +135,12 @@
   "ram": "effects/ram.glb",
   "jump": "effects/jump.glb",
   "swap": "effects/swap.glb"
+ },
+ "ships": {
+  "traeger": "ships/traeger.glb",
+  "schlacht": "ships/schlacht.glb",
+  "kreuzer": "ships/kreuzer.glb",
+  "zerstoerer": "ships/zerstoerer.glb",
+  "schnell": "ships/schnell.glb"
  }
 }

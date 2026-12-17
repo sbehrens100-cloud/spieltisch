@@ -32,7 +32,7 @@ async function board(id){
    vier:async()=>{await domClick(page,'.c4col[data-c="3"]');await page.locator('#c4 .c4d').first().waitFor({state:'attached'});},
    memory:async()=>{await domClick(page,'.mpc[data-i="0"]');await domClick(page,'.mpc[data-i="1"]');await wait(1000);},
    ttt:async()=>{await domClick(page,'.tc[data-i="4"]');assert.equal(await page.locator('.tc[data-i="4"]').textContent(),'✕');},
-   schiffe:async()=>{await page.waitForFunction(()=>!!window.__flotte);await domClick(page,'#fgo');assert.equal(await page.evaluate(()=>window.__flotte.phase),'play');await page.evaluate(()=>{const f=window.__flotte;f.setTarget(0);f.fire();f.step(4)});await page.waitForFunction(()=>window.__flotte.foe.shot[0]===1,{},{timeout:20000});}
+   schiffe:async()=>{await page.waitForFunction(()=>window.__flotte?.assetModels===5,{},{timeout:90000});await domClick(page,'#fgo');assert.equal(await page.evaluate(()=>window.__flotte.phase),'play');await page.evaluate(()=>{const f=window.__flotte;f.setTarget(0);f.fire();f.step(4)});await page.waitForFunction(()=>window.__flotte.foe.shot[0]===1,{},{timeout:20000});}
   };
   await actions[id]();await shot(page,id);checks.push(id+': gestartet und Spielaktion ausgeführt');
  }finally{await page.close()}
