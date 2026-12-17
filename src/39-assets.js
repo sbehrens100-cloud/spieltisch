@@ -12,8 +12,13 @@ const RAssets=(()=>{
  function loadManifest(){if(manifestP)return manifestP;manifestP=fetch(BASES[0]+'manifest.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(m=>{manifest=m||{};return manifest});return manifestP}
  function entry(name){return (manifest&&manifest[name])||{}}
  // GLB laden (mit Cache und Ersatzquelle). Rückgabe: {scene, animations, entry}
+ // Null-Normalen reparieren: normalize(vec3(0)) ergibt im Shader NaN; mit HDR-Bloom wird daraus ein schwarzes Quadrat
+ // (Ursache der „schwarzen Rechtecke“ im Rallye-Spiel, gefunden 17.12.2026: findling.glb hatte 64, grat.glb 308, sandstein.glb 53, klippe/bergkamm je 2 Null-Normalen).
+ function fixNormals(root,path){let fixed=0;root.traverse(o=>{if(!o.isMesh||!o.geometry)return;const g=o.geometry;const n=g.attributes.normal;if(!n)return;const P=g.attributes.position;if(!g.boundingBox)g.computeBoundingBox();const c=g.boundingBox.getCenter(new (T().Vector3)());
+   for(let i=0;i<n.count;i++){const x=n.getX(i),y=n.getY(i),z=n.getZ(i);const l=x*x+y*y+z*z;if(l>1e-6&&isFinite(l))continue;let dx=P.getX(i)-c.x,dy=P.getY(i)-c.y,dz=P.getZ(i)-c.z;let dl=Math.hypot(dx,dy,dz);if(!(dl>1e-6)){dx=0;dy=1;dz=0;dl=1}n.setXYZ(i,dx/dl,dy/dl,dz/dl);fixed++}
+   if(fixed)n.needsUpdate=true});if(fixed)log('Normalen repariert:',path,fixed)}
  function gltf(path){if(cache[path])return cache[path];
-  cache[path]=new Promise((res,rej)=>{if(!window.GLTFLoader)return rej(new Error('GLTFLoader fehlt'));const L=new GLTFLoader();const done=g=>{prepareMaterials(g.scene);res({scene:g.scene,animations:g.animations||[],path})};
+  cache[path]=new Promise((res,rej)=>{if(!window.GLTFLoader)return rej(new Error('GLTFLoader fehlt'));const L=new GLTFLoader();const done=g=>{fixNormals(g.scene,path);prepareMaterials(g.scene);res({scene:g.scene,animations:g.animations||[],path})};
    // Letzte Quelle: Base64-Text (assets/<pfad>.b64.txt) – für Auslieferungen, die keine .glb-Dateien und keinen Zugriff auf die Live-Seite haben (Claude-Artifact)
    const tryB64=()=>fetch(BASES[0]+path+'.b64.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const b=atob(t.replace(/\s+/g,''));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);L.parse(u.buffer,'',done,e=>rej(e||new Error('GLB (b64) defekt: '+path)))}).catch(()=>rej(new Error('GLB nicht gefunden: '+path)));
    const tryAt=i=>{if(i>=BASES.length)return tryB64();L.load(BASES[i]+path,done,undefined,()=>tryAt(i+1))};tryAt(0)});return cache[path]}

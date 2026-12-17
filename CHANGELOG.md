@@ -2,6 +2,13 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-17 (13 Uhr) – Schwarze Rechtecke: Ursache gefunden und behoben
+- **Diagnose live in Sebis Chrome** (Pixel-Scan per `gl.readPixels` auf dem WebGL-Canvas + systematisches Ausblenden von Objektgruppen, Kamera fixiert an Streckenindex 400): Das Rechteck verschwand nur beim Ausblenden *einer* InstancedMesh (Material `rock8` = `findling.glb`, Instanz 13 am Schluchthang) – mit `MeshBasicMaterial` wurde derselbe Fels korrekt (magenta) gezeichnet, mit jedem beleuchteten Material (Standard, Lambert, auch ohne Schatten/Nebel/Env) als schwarzes Quadrat; ohne Post-Processing (`niedrig`) kein Quadrat.
+- **Ursache:** `findling.glb` enthält 64 Vertices mit Null-Normalen (auch `grat.glb` 308, `sandstein.glb` 53, `klippe`/`bergkamm` je 2). `normalize(vec3(0))` ergibt im Shader NaN → NaN im HalfFloat-HDR-Target → der Bloom-Blur (¼-Auflösung) verschmiert das NaN zu einem Block → Composite gibt Schwarz aus. Darum nur bei bestimmten Blickwinkeln (wenn die betroffenen Dreiecke Pixel treffen) und nie ohne Bloom. Keine Sprites, Billboards, Alphakanäle oder Texturladefehler beteiligt.
+- **Fix 1 (Ursache):** `RAssets.fixNormals()` repariert beim GLB-Laden alle Null-/NaN-Normalen (Richtung Vertex→Bounding-Box-Mitte, sonst +Y) und loggt die Anzahl. Live im Browser verifiziert: 121 Normalen repariert → 0 schwarze Rechtecke in 4/4 Frames (vorher 4/4), Fels sichtbar.
+- **Fix 2 (Schutz):** Bright- und Composite-Shader des Post-Processings fangen NaN ab und klemmen HDR-Werte auf 0–64, damit ein einzelnes NaN-Pixel nie wieder zu einem Block werden kann.
+- Debug-API bleibt: `window.__dbg.hide('sprites'|'instanced'|…)`, `.list()`, `.dump()`.
+
 ## 2026-12-17 (13 Uhr) – Sebis Live-Feedback
 - **Kurvenpfeile** zeigten in die falsche Richtung: Spiegelung jetzt bei `cross>0` (Linkskurve in Fahrtrichtung). Geprüft per Render vor Index 312 (Linkskurve → „<<<“ auf dem Schild).
 - **Falsche Richtung:** fährt der Spieler >1 s gegen die Streckenrichtung (Blick·Tangente < −.35, Tempo > 3 m/s), kommt das Banner „Falsche Richtung!“ (alle 2,4 s) und ein rot pulsierender Rahmen (`.rhud.wrong`). Headless geprüft (t93).

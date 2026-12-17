@@ -1,0 +1,6 @@
+<!doctype html><body style="margin:0;background:#8ab"><script src="vendor/three.min.js"></script><script src="vendor/GLTFLoader.js"></script><script>
+const T=THREE;window.onerror=(m)=>{window.__err=m};const r=new T.WebGLRenderer({antialias:true});r.setSize(1200,600);document.body.appendChild(r.domElement);const sc=new T.Scene();sc.background=new T.Color(0x88aabb);
+const cam=new T.PerspectiveCamera(50,2,.1,200);sc.add(new T.HemisphereLight(0xffffff,0x444444,1));const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(5,8,3);sc.add(sun);
+new GLTFLoader().load('assets/world/findling.glb',g=>{const root=g.scene;sc.add(root);const info=[];root.traverse(o=>{if(o.isMesh){info.push([o.name,o.material.name,o.material.vertexColors,!!o.geometry.attributes.color,o.material.side])}});window.__info=info;
+ const views=[[4,3,4],[-4,2,4],[0,6,.1],[4,.5,-4]];let i=0;window.__shot=()=>{const v=views[i%views.length];i++;cam.position.set(...v);cam.lookAt(0,1,0);r.render(sc,cam);return r.domElement.toDataURL('image/png')};window.__ready=true});
+</script></body></html>
