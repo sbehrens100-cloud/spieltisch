@@ -1,5 +1,9 @@
 # PROJECT_STATE – Spieltisch
 
+## 2026-12-17 – ChatGPT: Naturdetails und Lagunen-Ufer (Entwurf)
+- Gezielte Grasgruppen mit sieben gebogenen Halmen, Wind-Vertexshader, Herbstlaub, geschichtete Gesteinsbänke an ausgewählten Canyon-Abschnitten und animierte Uferschaumsegmente entlang der Lagunen-Höhenlinie. Sanfte kontinuierliche Bodenvariation statt harter Kachelsprünge; Gesteinsstrata im Terrainshader. Tribünen-Fußabdruck auch bei straßennahen Pflanzen ausgespart. Keine Fahrphysikänderungen.
+- JS-Parser und Three.js-Geometrie-/Ressourcentest mit echten Streckenkurven, synthetischem Terrain und vier Dichteprofilen bestanden. WebGL-Shaderkompilierung, tatsächliche Terrainanpassung, visuelle Abnahme/FPS und Spielregressionen offen. Branch `feat/rallye-scenery` auf `feat/rallye-kart-lod`.
+
 ## 2026-12-17 – ChatGPT: Fahrzeug-LOD (Entwurf)
 - Gegner-Karts behalten Nahgeometrie, in der Ferne werden ausschließlich geeignete statische Mesh-Geometrien durch vereinfachte Varianten ersetzt (Vertex-Clustering mit Normalen-/UV-Bins). Räder/Pivots, Sockets, Materialien, Fahrer, transparente Effekte und Spielphysik bleiben unverändert. Spieler-Kart und Garage bleiben in voller Detailstufe. Profilabhängige Distanz 22/34/48/65 m mit 17 % Hysterese; eigene LOD-Geometrien werden beim Verlassen freigegeben.
 - Prüfung: JS-Parser für Quellcode und gebaute Skripte; echte Rallye-27-GLB-Primitivdaten (vor Laufzeit-Meshmerge) 66625 → 55927 Dreiecke (16 % weniger), 10 vereinfachte Primitiv-Instanzen. Indexgrenzen, endliche Bounding-Spheres, Umschaltung/Hysterese aller vier Profile, Freigabe getestet. Tatsächliche GPU-FPS, Darstellung nach Meshmerge, sämtliche anderen Karts und Browserfahrt nicht gemessen. Keine neuen GLB-Dateien; Laufzeit-LOD. Branch `feat/rallye-kart-lod` auf `feat/rallye-grandstand`, nicht live.
