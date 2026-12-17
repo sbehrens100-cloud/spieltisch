@@ -297,7 +297,7 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
    m.position.copy(cellPos(side,i)).setY(.16);m.userData={side,cell:i,kind};marks.add(m)})}
   if(plan)renderPlan()}
  const marks=new T.Group();marks.name='FleetShotMarkers';scene.add(marks);
- const markerMat=(color,opacity=1)=>new T.MeshBasicMaterial({color,transparent:opacity<1,opacity,depthWrite:false,depthTest:false,toneMapped:false,fog:false,side:T.DoubleSide});
+ const markerMat=(color,opacity=1)=>new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,depthTest:false,toneMapped:false,fog:false,side:T.DoubleSide});
  const mm={miss:markerMat(0xdff3ff,.9),hit:markerMat(0xff5148),sink:markerMat(0xff5148,.42),edge:markerMat(0xff7668),dark:markerMat(0x371014,.85)};
  const mg={ring:new T.RingGeometry(.13,.25,28),tile:new T.PlaneGeometry(.88,.88),border:new T.RingGeometry(.51,.61,4),bar:new T.PlaneGeometry(.62,.10),diamond:new T.PlaneGeometry(.32,.32),outline:new T.PlaneGeometry(.39,.39)};
  function shotMarker(kind){const g=new T.Group();

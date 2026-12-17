@@ -39,7 +39,7 @@ async function board(id){
       f.resolve(bd,side,cells[0],side==='enemy');f.resolve(bd,side,miss,side==='enemy');f.render();
       const hit=marker(side,cells[0])?.userData.kind,water=marker(side,miss)?.userData.kind,hidden=marker(side,cells[1])===undefined,unrevealed=side!=='enemy'||!f.shipObjs[side][si].visible;
       for(const i of cells.slice(1))f.resolve(bd,side,i,side==='enemy');f.render();f.step(20);f.render();
-      details.push({side,hit,water,hidden,unrevealed,sunk:s.sunk,afterSink:f.shipObjs[side][si].userData.sink,markers:cells.map(i=>marker(side,i)?.userData.kind),overlays:cells.every(i=>marker(side,i)?.children.every(m=>m.material.depthTest===false)),unshot:bd.shot.every((v,i)=>!!v===!!marker(side,i))});
+      details.push({side,hit,water,hidden,unrevealed,sunk:s.sunk,afterSink:f.shipObjs[side][si].userData.sink,markers:cells.map(i=>marker(side,i)?.userData.kind),overlays:cells.every(i=>marker(side,i)?.children.every(m=>m.material.depthTest===false&&m.material.transparent===true)),unshot:bd.shot.every((v,i)=>!!v===!!marker(side,i))});
      }return details});
     for(const d of result){assert.equal(d.hit,'hit');assert.equal(d.water,'miss');assert.equal(d.hidden,true);assert.equal(d.unrevealed,true);assert.equal(d.sunk,true);assert.equal(d.afterSink,1);assert.ok(d.markers.every(m=>m==='sunk'));assert.equal(d.overlays,true);assert.equal(d.unshot,true)}
     fs.writeFileSync(output+'/fleet-markers.json',JSON.stringify(result,null,2));await shot(page,'fleet-after-sink');}
