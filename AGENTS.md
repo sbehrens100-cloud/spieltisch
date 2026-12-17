@@ -93,3 +93,6 @@ Aktualisiere danach die Projektdokumentation, damit die andere KI nahtlos weiter
 
 Meine aktuelle Aufgabe:
 ```
+
+## Blender-Pipeline (ab 17.12.2026)
+- Blender ist Entwicklungswerkzeug, nie Laufzeit-Abhängigkeit. Quellen in `blender/src/*.blend`, Skripte in `blender/scripts/`, Ergebnis-GLBs in `assets/`. Vorhandene Modelle importieren und verbessern; Originale als Rückfall behalten. Nie behaupten, Blender genutzt zu haben, wenn es nicht lief (Logs/Render beilegen).
