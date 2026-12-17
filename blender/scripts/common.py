@@ -13,7 +13,7 @@ def stats():
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs)
     return {'meshes': len(objs), 'tris': tris, 'materials': [m.name for m in bpy.data.materials], 'images': [(i.name, tuple(i.size)) for i in bpy.data.images]}
 
-def export_glb(path, pack=True, extra_pack_args=('-si',)):
+def export_glb(path, pack=True, extra_pack_args=()):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_apply=True, export_yup=True,
                               export_image_format='WEBP', export_jpeg_quality=85, export_animations=True, export_skins=True)

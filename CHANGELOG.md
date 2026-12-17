@@ -2,6 +2,15 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-17 (14:30) – Performance-Paket 1 + Schattenfarbe + Kart-UVs
+- **FPS-Limiter** (Garage: 30/60/120/∞, Standard 60, `r_fps`): Frames unter dem Intervall werden übersprungen, Simulation läuft mit echter dt. Grund: 180 fps bei ultra = GPU dauerhaft auf Anschlag → Lüfter.
+- **Tab-Pause:** bei `document.hidden` wird weder simuliert noch gezeichnet.
+- **Ultra/hoch leichter:** Schattenkarte ultra 4096→2048, Pixel-Ratio ultra 2→1.5, hoch 1.5→1.25 (optisch kein Unterschied, Füllrate ×1.8 kleiner).
+- **Auto-Grafik** entscheidet jetzt nach Render-Zeit pro Frame (>15 ms runter, <5,5 ms rauf) statt nach fps, die der Limiter deckelt. HUD zeigt ms/Frame.
+- **Perf-Recorder** `window.__perf.start()/report()`: Frame-Zeiten (p50/p95/p99), Draw Calls, Dreiecke, Spitzen >40 ms mit Streckenindex/Partikelzahl – für Messungen im echten Rennen.
+- **Blaue Schatten:** Füll-Licht kommt jetzt aus einem neutral-warmen Hemisphärenlicht (1.05) + schwacher Gegensonne; das blaue Himmelspanorama dient nur noch als gedämpfte Reflexion (Env .28 statt .45).
+- **Kart-UVs (Blender Phase 2, Schritt 1):** `blender/scripts/kart_uv.py` – Würfelprojektion in Weltmaßstab, Mini-Textur gegen gltfpack-UV-Entfernung. `rallye-27.glb` hat jetzt UVs; `prepareKart` weist bei UVs RenderStudio-PBR zu (Gummi, Lack mit Clearcoat, gebürstetes Metall, Leder am Sitz). Originale in `konzept/alt/karts_orig/`. Sebis Vorgabe: das reicht nicht – echte Modellierung folgt.
+
 ## 2026-12-17 (14 Uhr) – RenderStudio V1 integriert (Teil 1)
 - Paket nach `assets/renderstudio/` (Texturen als WebP 1024², Effekt-Sprites 512² RGBA, Kristall-GLBs, README/Manifest; 4,7 MB statt 96 MB PNG). Portierung von `renderstudio.mjs` als `RAssets.studio()` in `39-assets.js` (Single-Script-Spiel, kein ES-Modul): `vehicle/water/waterfall/foam/crystal`-Materialien, Sprite-Pool mit `spawn/update/dispose` (Additiv für Flammen/Funken/Glow, Normal für Rauch/Staub/Nebel; depthWrite aus, depthTest an).
 - **Wasserfall:** gekrümmte, segmentierte Fläche mit fließendem PBR-Material + Alpha (zwei Lagen), Schaumring auf dem Becken (polygonOffset), Nebel + Spritzwasser-Sprites am Aufprall (ratenbegrenzt, 14/s). Alte weiße Streifen-Ebenen raus.

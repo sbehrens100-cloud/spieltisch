@@ -73,19 +73,19 @@ const RPOR=Object.fromEntries(RCHARS.map(c=>[c.id,'por_'+c.id]));
 const abIcon=id=>RIMG[id]?`<img src="assets/r/${RIMG[id]}.png" alt="">`:`<span class="svgic">${RI[id]||''}</span>`;
 const RUNLOCK=[100,250,450],RULT_COST=600,RLAPS=3;
 // Grafikprofile: Pixelverhältnis, Schattenauflösung, Nachbearbeitung, Kantenglättung, Vegetationsdichte
-const RQUAL={niedrig:{pr:.6,shadow:0,post:false,aa:false,dens:.5},mittel:{pr:1,shadow:1024,post:true,aa:true,dens:.8},hoch:{pr:1.5,shadow:2048,post:true,aa:true,dens:1},ultra:{pr:2,shadow:4096,post:true,aa:true,dens:1.25}};
+const RQUAL={niedrig:{pr:.6,shadow:0,post:false,aa:false,dens:.5},mittel:{pr:1,shadow:1024,post:true,aa:true,dens:.8},hoch:{pr:1.25,shadow:2048,post:true,aa:true,dens:1},ultra:{pr:1.5,shadow:2048,post:true,aa:true,dens:1.25}}; // 17.12.: ultra 4096-Schatten + 2× Pixel-Ratio waren die GPU-Fresser (Lüfter); 2048/1.5 sieht gleich aus
 const RQ_ORDER=['niedrig','mittel','hoch','ultra'];
 
 /* ---------- Fahrerwahl ---------- */
 function rallye(){gameToken++;clearScenes();setChatPlayers([]);
- let sel=store.get('r_char','rallye-27'),diff=store.get('diff','mittel'),qual=store.get('r_quality','auto'),world=store.get('r_world','wald');if(!RWORLDS[world])world='wald';if(!RCHARS.some(c=>c.id===sel))sel='rallye-27';
+ let sel=store.get('r_char','rallye-27'),diff=store.get('diff','mittel'),qual=store.get('r_quality','auto'),fpsCap=String(store.get('r_fps','60')),world=store.get('r_world','wald');if(!RWORLDS[world])world='wald';if(!RCHARS.some(c=>c.id===sel))sel='rallye-27';
  const GL=['Höchsttempo','Beschleunigung','Lenkung','Mini-Turbo','Gelände','Gewicht'];
  app.innerHTML=`<div class="rgar"><div class="rtop"><button class="btn ghost sm" id="back">← Lobby</button><div class="rtitle">Spieltisch Rallye</div><span class="rhint">Garage · wähle dein Kart</span></div>
   <div class="rgrid"><div class="rlist">${RCHARS.map(c=>`<button class="rk ${c.id===sel?'on':''}" data-c="${c.id}" style="--c:${c.ui}"><img src="assets/r/${RPOR[c.id]}.png" alt="" loading="lazy"><span><b>${c.name}</b><small>${c.klasse}</small></span></button>`).join('')}</div>
    <div class="rview"><div class="rcanvas" id="rcanvas"><div class="rload" id="rload">Lade Modell …</div></div>
     <div class="rinfo"><h2 id="rname"></h2><div class="rklasse" id="rklasse"></div><div class="rstats" id="rstats"></div><div class="rabs" id="rabs"></div><p class="rdesc" id="rdesc"></p></div></div></div>
   <div class="rstart"><button class="big" id="rgo">Rennen starten</button>
-   <div class="rbar2"><span>Welt:</span>${Object.entries(RWORLDS).map(([id,w])=>`<button class="btn sm ${id===world?'':'ghost'}" data-w="${id}" title="${w.desc}">${w.name}</button>`).join('')}<span style="width:14px"></span><span>Bots:</span>${['leicht','mittel','schwer'].map(d=>`<button class="btn sm ${d===diff?'':'ghost'}" data-d="${d}">${d}</button>`).join('')}<span style="width:14px"></span><span>Grafik:</span>${['auto','niedrig','mittel','hoch','ultra'].map(q=>`<button class="btn sm ${q===qual?'':'ghost'}" data-q="${q}">${q}</button>`).join('')}</div>
+   <div class="rbar2"><span>Welt:</span>${Object.entries(RWORLDS).map(([id,w])=>`<button class="btn sm ${id===world?'':'ghost'}" data-w="${id}" title="${w.desc}">${w.name}</button>`).join('')}<span style="width:14px"></span><span>Bots:</span>${['leicht','mittel','schwer'].map(d=>`<button class="btn sm ${d===diff?'':'ghost'}" data-d="${d}">${d}</button>`).join('')}<span style="width:14px"></span><span>Grafik:</span>${['auto','niedrig','mittel','hoch','ultra'].map(q=>`<button class="btn sm ${q===qual?'':'ghost'}" data-q="${q}">${q}</button>`).join('')}<span style="width:14px"></span><span>FPS:</span>${['30','60','120','0'].map(f=>`<button class="btn sm ${f===fpsCap?'':'ghost'}" data-f="${f}">${f==='0'?'∞':f}</button>`).join('')}</div>
    <div class="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fahren · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Attacke · Maus feuert · <kbd>4</kbd> Ulti · <kbd>Leertaste</kbd> hüpfen/driften</div></div></div>`;
  /* 3D-Vorschau: eigener kleiner Renderer, Orbit per Ziehen, Auto-Drehung */
  const T=THREE;const host=$('#rcanvas');let W=host.clientWidth||600,Hh=host.clientHeight||380;
@@ -112,6 +112,7 @@ function rallye(){gameToken++;clearScenes();setChatPlayers([]);
  $$('.rbar2 button[data-w]').forEach(b=>b.onclick=()=>{world=b.dataset.w;store.set('r_world',world);$$('.rbar2 button[data-w]').forEach(x=>x.classList.toggle('ghost',x.dataset.w!==world))});
  $$('.rbar2 button[data-d]').forEach(b=>b.onclick=()=>{diff=b.dataset.d;store.set('diff',diff);$$('.rbar2 button[data-d]').forEach(x=>x.classList.toggle('ghost',x.dataset.d!==diff))});
  $$('.rbar2 button[data-q]').forEach(b=>b.onclick=()=>{qual=b.dataset.q;store.set('r_quality',qual);$$('.rbar2 button[data-q]').forEach(x=>x.classList.toggle('ghost',x.dataset.q!==qual))});
+$$('.rbar2 button[data-f]').forEach(b=>b.onclick=()=>{fpsCap=b.dataset.f;store.set('r_fps',fpsCap);$$('.rbar2 button[data-f]').forEach(x=>x.classList.toggle('ghost',x.dataset.f!==fpsCap))});
  const onResize=()=>{W=host.clientWidth||600;Hh=host.clientHeight||380;renderer.setSize(W,Hh,false);cam.aspect=W/Hh;cam.updateProjectionMatrix()};addEventListener('resize',onResize);
  let last=performance.now();const loop=ts=>{if(!alive)return;requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/1000);last=ts;if(auto&&!dragging)yaw+=dt*.35;if(model){model.userData.wheels.forEach(w=>{w.roll.rotation.x+=dt*2})}place();renderer.render(scene,cam)};requestAnimationFrame(loop);
  const destroy=()=>{if(!alive)return;alive=false;removeEventListener('resize',onResize);renderer.dispose();el.remove()};SCENES.push({destroy});
@@ -154,7 +155,12 @@ function prepareKart(T,asset,ch){const src=asset.scene||asset;const root=src.clo
  const isWheelPart=o=>/^Wheel_/.test(o.name);const isDriver=o=>o.name==='Driver';
  // Materialien nach Namen aufwerten (Garage-Export: lacquer_/metal_/frame_/tyre_/lamp_/glass_<hex>)
  const seen=new Map();root.traverse(o=>{if(!o.isMesh||!o.material)return;const m=o.material,n=m.name||'';if(seen.has(m.uuid)){o.material=seen.get(m.uuid);return}let nm=m;
-  if(/^tyre|^tire|reifen|rubber/i.test(n)){nm=new T.MeshStandardMaterial({name:n,color:0x16171a,roughness:.93,metalness:0,map:null})}
+  const hasUV=!!(o.geometry&&o.geometry.attributes.uv);const hex=m.color?m.color.getHex():0xffffff;const seat=/cockpit|seat|sitz/i.test(o.name||'');
+  // Mit UVs (Blender-Pipeline, kart_uv.py): echte RenderStudio-PBR-Texturen – Gummi, Lack, gebürstetes Metall, Leder (Sitz)
+  if(hasUV&&/^tyre|^tire|reifen|rubber/i.test(n)){nm=seat?RAssets.vehicleMat('leather',hex,[2,2]):RAssets.vehicleMat('rubber',0x1b1c20,[3,3])}
+  else if(hasUV&&/^lacquer|paint|lack/i.test(n)){nm=RAssets.vehicleMat('paint',hex,[2,2])}
+  else if(hasUV&&/^metal|chrome|frame/i.test(n)){nm=RAssets.vehicleMat('brushed_metal',m.color.clone().lerp(new T.Color(0xffffff),.3).getHex(),[2,2])}
+  else if(/^tyre|^tire|reifen|rubber/i.test(n)){nm=new T.MeshStandardMaterial({name:n,color:0x16171a,roughness:.93,metalness:0,map:null})}
   else if(/^lacquer|paint|lack/i.test(n)){nm=new T.MeshPhysicalMaterial({name:n,color:m.color.clone(),roughness:.32,metalness:.08,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.2})}
   else if(/^metal|chrome|frame/i.test(n)){nm=new T.MeshStandardMaterial({name:n,color:m.color.clone().lerp(new T.Color(0xffffff),.15),roughness:.3,metalness:.9,envMapIntensity:1.2})}
   else if(/^glass|visor/i.test(n)){nm=new T.MeshPhysicalMaterial({name:n,color:0x1a2228,roughness:.05,metalness:.3,clearcoat:1,envMapIntensity:1.4})}
@@ -277,7 +283,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
   vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform vec3 t,m,h,g,sd;varying vec3 p;void main(){vec3 d=normalize(p);float y=d.y;vec3 c=y<0.2?mix(h,m,smoothstep(-0.04,0.2,y)):mix(m,t,smoothstep(0.2,0.8,y));float s=max(dot(d,sd),0.);c+=g*(pow(s,6.)*.45+pow(s,180.)*1.6);c=mix(c,h*1.05,smoothstep(0.08,-0.02,y)*.6);gl_FragColor=vec4(c,1.);}'}));scene.add(sky);
  scene.fog=WORLD.island?new T.FogExp2(0xdfe6ea,.0019):new T.FogExp2(0xe6ddd0,.0026); // atmosphärischer Dunst, warmgrau statt blau
- const hemi=new T.HemisphereLight(0xf2ead8,0x5a5a40,.75);scene.add(hemi);const hemiI0=hemi.intensity;
+ const hemi=new T.HemisphereLight(0xe9e2d6,0x6b6350,1.05);scene.add(hemi); /* Schatten neutral-warm statt blau: Hemi trägt das Füll-Licht, Env nur .28 */const fill=new T.DirectionalLight(0xfff1dc,.35);fill.position.set(-60,40,-30);scene.add(fill);const hemiI0=hemi.intensity;
  const sun=new T.DirectionalLight(0xffe6c4,2.4);const sunI0=sun.intensity;sun.castShadow=true;sun.shadow.mapSize.set(Q0.shadow||1024,Q0.shadow||1024);Object.assign(sun.shadow.camera,{left:-48,right:48,top:48,bottom:-48,near:5,far:260});sun.shadow.bias=-.0003;sun.shadow.normalBias=.06;sun.shadow.radius=4;sun.shadow.camera.updateProjectionMatrix();scene.add(sun,sun.target);
  try{const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(new T.Scene().add(sky.clone()),.04).texture;pm.dispose()}catch(e){}
  // Wolkenpanorama (ChatGPT-Paket, horizontal kachelbar): Himmelzylinder folgt der Kamera; oben schließt der Shader-Himmel ab. Umgebungslicht aus dem Panorama.
@@ -285,7 +291,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
  const domeG=(()=>{const g=new T.SphereGeometry(650,96,40,0,Math.PI*2,0,Math.PI*.56);const uv=g.attributes.uv,pos=g.attributes.position;for(let i=0;i<uv.count;i++){const y=pos.getY(i)/650;const el=Math.asin(Math.max(-1,Math.min(1,y)));/* Höhe über Horizont 0..1, unten gestreckt, oben gestaucht → Wolken behalten ihre Form */const v=Math.pow(Math.max(0,el/(Math.PI/2)),.62);uv.setY(i,Math.max(0,Math.min(1,v)))}uv.needsUpdate=true;return g})();
  const skyCyl=new T.Mesh(domeG,new T.MeshBasicMaterial({map:panoT,side:T.BackSide,depthWrite:false,fog:false}));skyCyl.position.y=-30;skyCyl.renderOrder=-9;scene.add(skyCyl);
  sky.visible=false;
- panoT.image&&0;const panoImg=new Image();panoImg.onload=()=>{try{if(!alive)return;const t=new T.Texture(panoImg);t.colorSpace=T.SRGBColorSpace;t.mapping=T.EquirectangularReflectionMapping;t.needsUpdate=true;const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(t).texture;pm.dispose();scene.environmentIntensity=.45}catch(e){}};panoImg.src=RAssets.BASES[0]+'world/tex/sky.webp';
+ panoT.image&&0;const panoImg=new Image();panoImg.onload=()=>{try{if(!alive)return;const t=new T.Texture(panoImg);t.colorSpace=T.SRGBColorSpace;t.mapping=T.EquirectangularReflectionMapping;t.needsUpdate=true;const pm=new T.PMREMGenerator(renderer);/* Panorama nur als Reflexion für Lack/Wasser (gedämpft), nicht als blaues Füll-Licht */scene.environment=pm.fromEquirectangular(t).texture;pm.dispose();scene.environmentIntensity=.28}catch(e){}};panoImg.src=RAssets.BASES[0]+'world/tex/sky.webp';
  // Optionales HDRI (Manifest env.hdr): ersetzt Umgebungslicht/Reflexionen, optional auch den Himmel (env.background)
  RAssets.loadManifest().then(m=>{const env=m.env||{};if(!env.hdr||!alive)return;RAssets.hdri(renderer,env.hdr).then(r=>{if(!r||!alive)return;scene.environment=r.env;if(env.background){scene.background=r.sky;sky.visible=false}RAssets.log('HDRI aktiv:',env.hdr)})});
  // Sonne als leuchtende Scheibe + weiche Wolken
@@ -779,10 +785,17 @@ const warp=(k,dist)=>{const S=k.track==='sc'?SS:MS;const n=S.length;let i=k.trac
   if(sh&&sun.shadow.mapSize.x!==q.shadow){sun.shadow.mapSize.set(q.shadow,q.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
   const f=H('hfps');if(f)f.dataset.q=level}
  let fpsN=0,fpsT=0,fpsNow=0,autoT=0;
- function loop(){if(!alive)return;requestAnimationFrame(loop);const now=performance.now();let dt=Math.min(.05,(now-last)/1000);last=now;sim(dt);draw();
-  fpsN++;fpsT+=(now-last0);last0=now;if(fpsT>1000){fpsNow=Math.round(fpsN*1000/fpsT);fpsN=0;fpsT=0;const f=H('hfps');if(f)f.textContent=fpsNow+' fps · Grafik: '+qLevel+(qSel==='auto'?' (auto)':'');
-   if(qSel==='auto'&&state==='race'){autoT++;const ix=RQ_ORDER.indexOf(qLevel);if(fpsNow<45&&ix>0&&autoT>=2){applyQ(RQ_ORDER[ix-1]);autoT=0;toast('Grafik automatisch auf „'+qLevel+'“ gesetzt ('+fpsNow+' fps)')}else if(fpsNow>110&&ix<RQ_ORDER.length-1&&autoT>=6){applyQ(RQ_ORDER[ix+1]);autoT=0}}}}
- let last0=performance.now();
+ // FPS-Limiter (30/60/120/∞, Standard 60): Frames unterhalb des Intervalls werden übersprungen – spart GPU/Lüfter; Simulation läuft mit echter dt.
+ const FPS_CAP=Number(store.get('r_fps','60'))||0;const frameMin=FPS_CAP?1000/FPS_CAP-1.5:0;let lastDraw=0;
+ // Perf-Recorder: Frame-Zeiten, Draw Calls, Dreiecke, Spitzen mit Streckenposition (window.__perf.report())
+ const perf={frames:[],spikes:[],on:false,start(){this.frames=[];this.spikes=[];this.on=true},report(){const f=this.frames;if(!f.length)return null;const srt=f.map(x=>x.ms).sort((a,b)=>a-b);const q=p=>srt[Math.min(srt.length-1,Math.floor(srt.length*p))];const avg=srt.reduce((a,b)=>a+b,0)/srt.length;return {frames:f.length,avgMs:+avg.toFixed(2),p50:+q(.5).toFixed(2),p95:+q(.95).toFixed(2),p99:+q(.99).toFixed(2),maxMs:+srt[srt.length-1].toFixed(1),avgCalls:Math.round(f.reduce((a,b)=>a+b.calls,0)/f.length),maxCalls:Math.max(...f.map(x=>x.calls)),avgTris:Math.round(f.reduce((a,b)=>a+b.tris,0)/f.length),spikes:this.spikes.slice(0,25)}}};
+ renderer.info.autoReset=false;
+ function loop(){if(!alive)return;requestAnimationFrame(loop);const now=performance.now();if(document.hidden){last=now;return}let dt=Math.min(.05,(now-last)/1000);last=now;sim(dt);
+  if(frameMin&&now-lastDraw<frameMin)return; /* Frame auslassen (Limiter) */ const tDraw=performance.now();renderer.info.reset();draw();const ms=performance.now()-tDraw;lastDraw=now;drawAvg+=(ms-drawAvg)*.05;
+  if(perf.on){const inf=renderer.info.render;const rec={ms:now-last0,draw:ms,calls:inf.calls,tris:inf.triangles,si:player.si,v:Math.round(player.v*3.6)};perf.frames.push(rec);if(now-last0>40&&perf.spikes.length<200)perf.spikes.push({t:+(raceT).toFixed(1),ms:+(now-last0).toFixed(1),draw:+ms.toFixed(1),si:player.si,calls:inf.calls,tris:inf.triangles,live:studio.live,parts:parts.length})}
+  fpsN++;fpsT+=(now-last0);last0=now;if(fpsT>1000){fpsNow=Math.round(fpsN*1000/fpsT);fpsN=0;fpsT=0;const f=H('hfps');if(f)f.textContent=fpsNow+' fps · '+drawAvg.toFixed(1)+' ms · Grafik: '+qLevel+(qSel==='auto'?' (auto)':'');
+   if(qSel==='auto'&&state==='race'){autoT++;const ix=RQ_ORDER.indexOf(qLevel);/* Auto-Grafik nach Render-Zeit (nicht fps, die der Limiter deckelt): >15 ms runter, <5,5 ms rauf */if((fpsNow<45||drawAvg>15)&&ix>0&&autoT>=2){applyQ(RQ_ORDER[ix-1]);autoT=0;toast('Grafik automatisch auf „'+qLevel+'“ gesetzt ('+drawAvg.toFixed(1)+' ms/Frame)')}else if(drawAvg<5.5&&ix<RQ_ORDER.length-1&&autoT>=6){applyQ(RQ_ORDER[ix+1]);autoT=0}}}}
+ let last0=performance.now(),drawAvg=8;
  const onResize=()=>{renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();post&&post.resize()};addEventListener('resize',onResize);
  const api={destroy(){if(!alive)return;alive=false;removeEventListener('keydown',onKey);removeEventListener('keyup',onKey);removeEventListener('pointermove',onMove);removeEventListener('resize',onResize);post&&post.dispose();studio.dispose();skid.dispose();treeInst.forEach(i=>i.dispose());rockInst.forEach(i=>i.dispose());mountInst.forEach(i=>i.dispose());crystalInst.forEach(c=>c.inst.dispose());plantInst.forEach(i=>i.dispose());bushInst.forEach(i=>i.dispose());karts.forEach(k=>{k.char&&k.char.dispose();k.blob&&k.blob.dispose()});renderer.dispose();el.remove();document.body.classList.remove('has3d');const i=SCENES.indexOf(api);i>=0&&SCENES.splice(i,1)}};SCENES.push(api);
  // Debug-Gruppen (Fehlersuche schwarze Rechtecke): window.__dbg.hide('sprites'), .show('sprites'), .list()
@@ -790,6 +803,6 @@ const warp=(k,dist)=>{const S=k.track==='sc'?SS:MS;const n=S.length;let i=k.trac
  const dbgHidden={};window.__dbg={classes:Object.keys(DBG_CLASSES),list(){const out={};scene.traverse(o=>{for(const [n,f] of Object.entries(DBG_CLASSES))if(f(o))out[n]=(out[n]||0)+1});return out},hide(n){const f=DBG_CLASSES[n];if(!f)return 'unknown';const arr=dbgHidden[n]=dbgHidden[n]||[];scene.traverse(o=>{if(f(o)&&o.visible){o.visible=false;arr.push(o)}});return arr.length},show(n){(dbgHidden[n]||[]).forEach(o=>o.visible=true);dbgHidden[n]=[]},showAll(){Object.keys(dbgHidden).forEach(n=>this.show(n))},shadows(b){renderer.shadowMap.enabled=b;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})},
   // Liste aller kameraausgerichteten/transparenten Objekte mit Materialdaten
   dump(){const out=[];scene.traverse(o=>{if(!(o.isSprite||o.isMesh))return;const m=o.material;if(!m)return;if(!(o.isSprite||m.transparent||m.alphaTest>0||bills.includes(o)))return;const img=m.map&&m.map.image;out.push({t:o.type,geo:o.geometry&&o.geometry.type,mat:m.type,map:m.map?(img?(img.width||img.naturalWidth)+'x'+(img.height||img.naturalHeight)+(img.src?' '+img.src.split('/').pop():' canvas'):'NOIMG'):'none',tr:m.transparent,at:m.alphaTest,dw:m.depthWrite,dt:m.depthTest,op:m.opacity,bl:m.blending,vis:o.visible,sc:o.scale.toArray().map(v=>+v.toFixed(2)),pos:o.getWorldPosition(new T.Vector3()).toArray().map(v=>+v.toFixed(1))})});return out}};
- window.__rennen={karts,player,useAb,useUlt,skid,treeInst,bushInst,rockInst,terrH,WORLD,applyQ,MS,WF,renderer,get fps(){return fpsNow},get qLevel(){return qLevel},traps,rockets,scene,cam,canvas:el,get glbFailed(){return glbFailed},get state(){return state},keys,addPts,MS,SS,sim,render(){hud();draw()},renderOnly(){draw()},step(sec){for(let i=0;i<sec*60;i++)sim(1/60);hud();draw()}};
+ window.__perf=perf;window.__rennen={karts,player,useAb,useUlt,skid,treeInst,bushInst,rockInst,terrH,WORLD,applyQ,MS,WF,renderer,get fps(){return fpsNow},get qLevel(){return qLevel},traps,rockets,scene,cam,canvas:el,get glbFailed(){return glbFailed},get state(){return state},keys,addPts,MS,SS,sim,render(){hud();draw()},renderOnly(){draw()},step(sec){for(let i=0;i<sec*60;i++)sim(1/60);hud();draw()}};
  addMsg(null,`Rennen gestartet: ${me.name} gegen ${botChars.map(c=>c.name).join(', ')}. 3 Runden – viel Glück!`,1);
  hud();loop();scrollTo(0,0)}

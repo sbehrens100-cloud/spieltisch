@@ -70,7 +70,12 @@ const RAssets=(()=>{
    for(let i=live.length-1;i>=0;i--){const p=live[i];p.age+=dt;const q=p.age/p.life,s=p.s;if(q>=1){s.visible=false;pool.push(p);live.splice(i,1);continue}s.position.addScaledVector(p.vel,dt);const sc=p.size*(1+q*p.growth);s.scale.set(sc,sc,1);s.material.opacity=p.opacity*(p.fadeIn?Math.min(1,.15+q*12):1)*Math.pow(1-q,1.4);s.material.rotation+=p.spin*dt}}
   function dispose(){[...pool,...live].forEach(p=>{scene.remove(p.s);p.s.material.dispose()});owned.forEach(t=>t.dispose());pool.length=live.length=flows.length=0}
   return {vehicle,water,waterfall,foam,crystal,spawn,update,dispose,tex,get live(){return live.length}}}
- return {gltf,texture,applyTextures,hdri,prepareMaterials,mergeByMaterial,recolor,mergeSkinned,dispose,loadManifest,entry,BASES,log,studio,fixNormals}
+ // Fahrzeug-PBR (RenderStudio) ohne Szene – für prepareKart; Cache je Art+Farbe
+ const vehCache={};function vehicleMat(kind,color,repeat){const key=kind+'|'+color+'|'+(repeat||'');if(vehCache[key])return vehCache[key];const T3=T();const RS='renderstudio/textures/vehicle/';const rep=repeat||[1,1];const tx=(n,lin)=>{const t=texture(RS+kind+'_'+n+'.webp',{linear:lin,repeat:rep});t.anisotropy=8;return t};
+  const v={rubber:[0,.95,.45],leather:[0,.95,.45],carbon:[.3,1,.45],brushed_metal:[.8,1,.3],paint:[.28,1,.15]}[kind];if(!v)return null;const [metalness,roughness,strength]=v;
+  const params={map:tx('basecolor',false),normalMap:tx('normal',true),roughnessMap:tx('roughness',true),color,metalness,roughness,normalScale:new T3.Vector2(strength,strength)};
+  const m=kind==='paint'?new T3.MeshPhysicalMaterial({...params,clearcoat:.85,clearcoatRoughness:.22,envMapIntensity:1.1}):new T3.MeshStandardMaterial(params);vehCache[key]=m;return m}
+ return {gltf,texture,applyTextures,hdri,prepareMaterials,mergeByMaterial,recolor,mergeSkinned,dispose,loadManifest,entry,BASES,log,studio,fixNormals,vehicleMat}
 })();
 
 /* ---------- RCharacter: geriggter Fahrer mit AnimationMixer, Ereignis → Clip ----------
