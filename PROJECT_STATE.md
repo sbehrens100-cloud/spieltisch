@@ -1,5 +1,9 @@
 # PROJECT_STATE – Spieltisch
 
+## 2026-12-17 – ChatGPT: Apex-Stadion, Fahrbahn, Garage und Touch (Entwurf)
+- Dritte Welt mit eigenem 595-m-Rundkurs, 90-m-Abkürzung, Starttribüne, Flutlichtmasten und reduzierter Vegetation; Fahrbahnrandmarkierungen in allen Welten. Lagunenlicht etwas neutraler; Garage mit Kamera-Reset und Drehung an/aus. Touch-Tasten für Gas, Bremse, Lenkung und Sprung/Drift; Tastenfreigabe bei Pointer-Cancel, Fokusverlust und Tabwechsel. Kein Eingriff in Fahrphysik.
+- JS-Parser für Quellcode und gebaute Skripte; Streckenlängen, Mast-Geometrie und Ressourcenfreigabe mit Three.js r160 geprüft. WebGL, vollständige Rennen, Touch-HUD und FPS offen; nicht live. Branch `feat/rallye-stadium-mobile`.
+
 ## 2026-12-17 – ChatGPT: Naturdetails und Lagunen-Ufer (Entwurf)
 - Gezielte Grasgruppen mit sieben gebogenen Halmen, Wind-Vertexshader, Herbstlaub, geschichtete Gesteinsbänke an ausgewählten Canyon-Abschnitten und animierte Uferschaumsegmente entlang der Lagunen-Höhenlinie. Sanfte kontinuierliche Bodenvariation statt harter Kachelsprünge; Gesteinsstrata im Terrainshader. Tribünen-Fußabdruck auch bei straßennahen Pflanzen ausgespart. Keine Fahrphysikänderungen.
 - JS-Parser und Three.js-Geometrie-/Ressourcentest mit echten Streckenkurven, synthetischem Terrain und vier Dichteprofilen bestanden. WebGL-Shaderkompilierung, tatsächliche Terrainanpassung, visuelle Abnahme/FPS und Spielregressionen offen. Branch `feat/rallye-scenery` auf `feat/rallye-kart-lod`.
