@@ -2,6 +2,17 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-17 (14 Uhr) – RenderStudio V1 integriert (Teil 1)
+- Paket nach `assets/renderstudio/` (Texturen als WebP 1024², Effekt-Sprites 512² RGBA, Kristall-GLBs, README/Manifest; 4,7 MB statt 96 MB PNG). Portierung von `renderstudio.mjs` als `RAssets.studio()` in `39-assets.js` (Single-Script-Spiel, kein ES-Modul): `vehicle/water/waterfall/foam/crystal`-Materialien, Sprite-Pool mit `spawn/update/dispose` (Additiv für Flammen/Funken/Glow, Normal für Rauch/Staub/Nebel; depthWrite aus, depthTest an).
+- **Wasserfall:** gekrümmte, segmentierte Fläche mit fließendem PBR-Material + Alpha (zwei Lagen), Schaumring auf dem Becken (polygonOffset), Nebel + Spritzwasser-Sprites am Aufprall (ratenbegrenzt, 14/s). Alte weiße Streifen-Ebenen raus.
+- **Kristalle:** Oktaeder-Pyramiden und flache `cry1/cry2`-Billboards ersetzt durch die drei facettierten Formationen (small/medium/large), 3 Farbtöne (teal/blau/violett), als Instanzen deterministisch entlang der Abkürzung gesetzt (38 Stück); Material MeshPhysical flatShading, dezent emissiv, envMapIntensity .55 (sonst spiegelt das helle Himmels-Env alles einheitlich hellblau).
+- **Nitro/Abgas:** gelbe Auspuffkegel ausgeblendet; Sprites vom echten `ExhaustSocket`: Boost → `flame_blue` + Glow (28/s), Gas → kleine `flame_orange` (16/s).
+- **Reifenrauch/Staub:** `smoke`/`dust`-RGBA-Sprites statt Canvas-Puffs (Drift/Offroad/Dreher).
+- **Attacken:** Treffer → Explosion + Druckwelle + Funken + Rauch; Schild-Treffer → Funken + kleine Druckwelle; Ulti → große Druckwelle + Glow + Funken; Münze → Glow + Funken.
+- Fahrtwind-Streifen dezenter (Opacity .16, dünner).
+- Tests: Headless-Render Wasserfall/Kristalle/Boost (t98), Bots beenden beide Welten (t75, keine Fehler).
+- Offen: Fahrzeugtexturen (Gummi/Carbon/Leder/Lack) brauchen UVs – die Garage-Karts haben keine → Blender Phase 2 (Smart-UV + Materialzuweisung per Name). Wasserfläche (`studio.water`) noch nicht für Fluss/Lagune genutzt (eigenes `mkWater` bleibt vorerst).
+
 ## 2026-12-17 (13 Uhr) – Schwarze Rechtecke: Ursache gefunden und behoben
 - **Diagnose live in Sebis Chrome** (Pixel-Scan per `gl.readPixels` auf dem WebGL-Canvas + systematisches Ausblenden von Objektgruppen, Kamera fixiert an Streckenindex 400): Das Rechteck verschwand nur beim Ausblenden *einer* InstancedMesh (Material `rock8` = `findling.glb`, Instanz 13 am Schluchthang) – mit `MeshBasicMaterial` wurde derselbe Fels korrekt (magenta) gezeichnet, mit jedem beleuchteten Material (Standard, Lambert, auch ohne Schatten/Nebel/Env) als schwarzes Quadrat; ohne Post-Processing (`niedrig`) kein Quadrat.
 - **Ursache:** `findling.glb` enthält 64 Vertices mit Null-Normalen (auch `grat.glb` 308, `sandstein.glb` 53, `klippe`/`bergkamm` je 2). `normalize(vec3(0))` ergibt im Shader NaN → NaN im HalfFloat-HDR-Target → der Bloom-Blur (¼-Auflösung) verschmiert das NaN zu einem Block → Composite gibt Schwarz aus. Darum nur bei bestimmten Blickwinkeln (wenn die betroffenen Dreiecke Pixel treffen) und nie ohne Bloom. Keine Sprites, Billboards, Alphakanäle oder Texturladefehler beteiligt.

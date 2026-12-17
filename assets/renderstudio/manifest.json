@@ -1,0 +1,544 @@
+{
+  "name": "Rally RenderStudio V1",
+  "normal_convention": "OpenGL +Y",
+  "provenance": "local procedural synthesis",
+  "assets": [
+    {
+      "path": "textures/crystal/crystal_basecolor.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 1156658,
+      "sha256": "2cd856551ebf2add3aab755d70d47658b685efc856c4f979ac5b23c56604d9ee",
+      "edge_mean_delta_xy": [
+        0.37,
+        0.0
+      ]
+    },
+    {
+      "path": "textures/crystal/crystal_emissive.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 567843,
+      "sha256": "b59a5168e6a461663777be4de522e2f5bf0adebb40c9b9e6a5412361b388a867",
+      "edge_mean_delta_xy": [
+        0.33,
+        0.0
+      ]
+    },
+    {
+      "path": "textures/crystal/crystal_normal.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 1635106,
+      "sha256": "f1399bc9460934d00b5558627ab0c71e0a6e33b1b4e200d65b09c01f1e9d30bf",
+      "mean_normal_length_error": 0.00021,
+      "edge_mean_delta_xy": [
+        0.27,
+        0.12
+      ]
+    },
+    {
+      "path": "textures/crystal/crystal_roughness.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "L",
+      "bytes": 895094,
+      "sha256": "29c97d1b9e63e904a580747bf644a8f4b7a4d39d4a879af491f7a4ec017e87d7",
+      "edge_mean_delta_xy": [
+        0.28,
+        0.12
+      ]
+    },
+    {
+      "path": "textures/effects/dust.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGBA",
+      "bytes": 318281,
+      "sha256": "184242691c20d26de1295427f453d52972d395ec9304dc7581ae71ee1e18ece9",
+      "alpha_range": [
+        0,
+        189
+      ]
+    },
+    {
+      "path": "textures/effects/explosion.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGBA",
+      "bytes": 291249,
+      "sha256": "73ff6a58b3f02a9ece17bbb7970fb9e564e772808e6886a3b8b7f1a7135fd43d",
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "textures/effects/flame_blue.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGBA",
+      "bytes": 81981,
+      "sha256": "f861a0c3c403116f2d7e0783d4f05fcb9cf61c48f29bbdb03939801301ce80fc",
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "textures/effects/flame_orange.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGBA",
+      "bytes": 86265,
+      "sha256": "32c0baf5046270da29e749b7f93b024996b3b048c9d3908f40dc4ab6a23143b0",
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "textures/effects/glow.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGBA",
+      "bytes": 159146,
+      "sha256": "7045b427fc5934ec3c4485ff7ac6b4aeae9a13b1869ac80a3951f5f10e811746",
+      "alpha_range": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "textures/effects/mist.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGBA",
+      "bytes": 287301,
+      "sha256": "9eccaa4c45dc4f9f76d42cd23b382a1e853c2491b7142e05a904bf2d3e271af5",
+      "alpha_range": [
+        0,
+        139
+      ]
+    },
+    {
+      "path": "textures/effects/shockwave.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGBA",
+      "bytes": 286966,
+      "sha256": "74ad0334f5ec651368357e5ec9f6cd366e53c0b36855ef682fe4ed8faf0e7038",
+      "alpha_range": [
+        0,
+        209
+      ]
+    },
+    {
+      "path": "textures/effects/smoke.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGBA",
+      "bytes": 317299,
+      "sha256": "f6e689e32e88ca85f8639ba8f0c78f403dc9bb6ced652bf1575fe514f771625e",
+      "alpha_range": [
+        0,
+        191
+      ]
+    },
+    {
+      "path": "textures/effects/spark.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGBA",
+      "bytes": 112399,
+      "sha256": "36e4c9b969c5bdffda7bca7a21b1f80d12f5b642db1083996f85c110e13f2000",
+      "alpha_range": [
+        0,
+        254
+      ]
+    },
+    {
+      "path": "textures/effects/spray.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGBA",
+      "bytes": 309614,
+      "sha256": "7206b66b721cee198cbeae04e850d230de086a3cf43f6e809eb14def2ffc6fab",
+      "alpha_range": [
+        0,
+        254
+      ]
+    },
+    {
+      "path": "textures/vehicle/brushed_metal_basecolor.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 4549678,
+      "sha256": "0830a4d7143b9e4f141779521ec02b670d238fcfb5bc8d53591d8074427921fc",
+      "edge_mean_delta_xy": [
+        1.44,
+        13.12
+      ]
+    },
+    {
+      "path": "textures/vehicle/brushed_metal_normal.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 7187095,
+      "sha256": "54d01872030d72690079c6e076eb8e67718c2effb03549a2f7294b9bf6478a68",
+      "mean_normal_length_error": 0.00189,
+      "edge_mean_delta_xy": [
+        3.2,
+        18.67
+      ]
+    },
+    {
+      "path": "textures/vehicle/brushed_metal_roughness.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "L",
+      "bytes": 1830167,
+      "sha256": "2911853023d04e9de568a81f6f4b2a4d17313d27a93634d4b8222b301315c70c",
+      "edge_mean_delta_xy": [
+        1.52,
+        13.78
+      ]
+    },
+    {
+      "path": "textures/vehicle/carbon_basecolor.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 2395812,
+      "sha256": "07adfe4b037cf7f214628df0525b42e58d45c45712a47ef1497a6a173d17ef59",
+      "edge_mean_delta_xy": [
+        12.96,
+        12.91
+      ]
+    },
+    {
+      "path": "textures/vehicle/carbon_normal.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 5707411,
+      "sha256": "1137d23085fc194cf63a02ca5cad514d701f467e782b8fa9bce60a6a69475bf4",
+      "mean_normal_length_error": 0.0019,
+      "edge_mean_delta_xy": [
+        7.97,
+        8.0
+      ]
+    },
+    {
+      "path": "textures/vehicle/carbon_roughness.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "L",
+      "bytes": 1331638,
+      "sha256": "ebc67eb35d23f19c56c9589e291693b33e5aa334f6c2955dec4ca80cf67568fc",
+      "edge_mean_delta_xy": [
+        8.26,
+        8.25
+      ]
+    },
+    {
+      "path": "textures/vehicle/leather_basecolor.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 5282761,
+      "sha256": "94e3ba6aa781ea6fb9fb6870876a839bf64e7041babac06c8c930e3ad7f34d21",
+      "edge_mean_delta_xy": [
+        2.67,
+        2.64
+      ]
+    },
+    {
+      "path": "textures/vehicle/leather_normal.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 8534547,
+      "sha256": "19f391fd460ce2fe0f7e13f05730f5750aa4db507ba9b4ae60d92d5108a1e7bb",
+      "mean_normal_length_error": 0.00188,
+      "edge_mean_delta_xy": [
+        9.14,
+        8.33
+      ]
+    },
+    {
+      "path": "textures/vehicle/leather_roughness.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "L",
+      "bytes": 2388309,
+      "sha256": "9e6ba65dc8ed2e1f555125b9f9bbe666ad053df9430c32b789e4e61729a70c83",
+      "edge_mean_delta_xy": [
+        3.82,
+        3.76
+      ]
+    },
+    {
+      "path": "textures/vehicle/paint_basecolor.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 3625176,
+      "sha256": "87c77bfce7e60b9da8a9d0d18b90b16b6ab0d26d8b0e56712244d676a4467672",
+      "edge_mean_delta_xy": [
+        3.89,
+        3.96
+      ]
+    },
+    {
+      "path": "textures/vehicle/paint_normal.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 7662998,
+      "sha256": "c5fa61ccab6cd70f9156a4ca0561ef318cd702b82fbed8b105b5076b59e3eba2",
+      "mean_normal_length_error": 0.00189,
+      "edge_mean_delta_xy": [
+        4.91,
+        4.98
+      ]
+    },
+    {
+      "path": "textures/vehicle/paint_roughness.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "L",
+      "bytes": 2320441,
+      "sha256": "5fe1d19248a6ce40eaf65d4bf95096047e24be2baa15eb9f2a96ae49dc4885ae",
+      "edge_mean_delta_xy": [
+        3.84,
+        3.88
+      ]
+    },
+    {
+      "path": "textures/vehicle/rubber_basecolor.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 5128562,
+      "sha256": "35f0b0549d66adbeba4756bd9c1e7b49c3199c933e10c61aca2cb84bd3bd501b",
+      "edge_mean_delta_xy": [
+        2.41,
+        2.44
+      ]
+    },
+    {
+      "path": "textures/vehicle/rubber_normal.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 10490227,
+      "sha256": "1c977f34ae3b6f91bf37763baed69363514c5ebae86c47bbb978e6c0586231fc",
+      "mean_normal_length_error": 0.00189,
+      "edge_mean_delta_xy": [
+        21.22,
+        21.51
+      ]
+    },
+    {
+      "path": "textures/vehicle/rubber_roughness.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "L",
+      "bytes": 2402100,
+      "sha256": "0791228411f524aed30c5cf68a15502999afd1c9cede0735a3394aa514245e90",
+      "edge_mean_delta_xy": [
+        4.25,
+        4.31
+      ]
+    },
+    {
+      "path": "textures/water/foam_alpha.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "L",
+      "bytes": 1203615,
+      "sha256": "20b942c3baedd57e1f358fda66d6716bef7d5f7bcab3667992cd01fb76570f71",
+      "edge_mean_delta_xy": [
+        3.16,
+        2.7
+      ]
+    },
+    {
+      "path": "textures/water/foam_basecolor.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 2955801,
+      "sha256": "0f07460a83f9a76f9e1eb4151da360dd0c383581076783155177cd41df63ba41",
+      "edge_mean_delta_xy": [
+        0.44,
+        0.44
+      ]
+    },
+    {
+      "path": "textures/water/water_basecolor.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 1085115,
+      "sha256": "3224d5ab4c63b4d022ec4f28dda162eebd48179cff474aebd3ca56a621bb5e9a",
+      "edge_mean_delta_xy": [
+        0.0,
+        0.18
+      ]
+    },
+    {
+      "path": "textures/water/water_normal.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 5046643,
+      "sha256": "846d845780bf69680b58daf0922d05d846daaff43f581a9fb3f829ee2557fed9",
+      "mean_normal_length_error": 0.00186,
+      "edge_mean_delta_xy": [
+        4.4,
+        2.32
+      ]
+    },
+    {
+      "path": "textures/water/water_normal_b.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 6373888,
+      "sha256": "2c564c037f9c4fbed68f36debcb677df1b86ddd180ab6a567829313fe9d3f762",
+      "mean_normal_length_error": 0.00185,
+      "edge_mean_delta_xy": [
+        5.04,
+        3.92
+      ]
+    },
+    {
+      "path": "textures/water/water_roughness.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "L",
+      "bytes": 910447,
+      "sha256": "2edbafacb421deeedfb243de2e050debb6f539331322dfffddea583a78493864",
+      "edge_mean_delta_xy": [
+        0.21,
+        0.18
+      ]
+    },
+    {
+      "path": "textures/water/waterfall_alpha.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "L",
+      "bytes": 495604,
+      "sha256": "ef29cf8aafbfa7ea0946bfc39657cc77f98fb3c0cf8717d2441f2b8bbf623148",
+      "edge_mean_delta_xy": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "path": "textures/water/waterfall_basecolor.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 1584981,
+      "sha256": "dc0f48b9b75a32768d3a8b3285d70a714bbc47eacf4e4d3035fae2b50e3e88e8",
+      "edge_mean_delta_xy": [
+        1.92,
+        0.0
+      ]
+    },
+    {
+      "path": "textures/water/waterfall_normal.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "bytes": 3071412,
+      "sha256": "3c5bac4a6140ef355181fc400c4639d5671772d91dd6a5fec5716be1afce118b",
+      "mean_normal_length_error": 0.0018,
+      "edge_mean_delta_xy": [
+        6.28,
+        0.68
+      ]
+    },
+    {
+      "path": "textures/water/waterfall_roughness.png",
+      "width": 2048,
+      "height": 2048,
+      "mode": "L",
+      "bytes": 472506,
+      "sha256": "7c66479e9de4b98d7d5757353ca9597ee62840e903be87e9d34163fa6d3a29aa",
+      "edge_mean_delta_xy": [
+        1.15,
+        0.0
+      ]
+    },
+    {
+      "path": "models/crystal_large.glb",
+      "bytes": 37100,
+      "sha256": "a76f9d7eb24ccaf0a5371a52b4f80912612fded3c60524213c4db59cada2349b",
+      "triangles": 396,
+      "geometry_count": 11,
+      "bounds": [
+        [
+          -0.882926881313324,
+          -0.06466026604175568,
+          -0.7959131598472595
+        ],
+        [
+          0.7515482902526855,
+          1.6927073001861572,
+          0.7922259569168091
+        ]
+      ],
+      "uv": false
+    },
+    {
+      "path": "models/crystal_medium.glb",
+      "bytes": 23976,
+      "sha256": "cfbb46144beba6840a2a92dbae84154c8df35bc567e1b94b80ebd5f88eb8c75b",
+      "triangles": 252,
+      "geometry_count": 7,
+      "bounds": [
+        [
+          -0.6246975660324097,
+          -0.06521999090909958,
+          -0.5208447575569153
+        ],
+        [
+          0.558815062046051,
+          1.6927073001861572,
+          0.6628302335739136
+        ]
+      ],
+      "uv": false
+    },
+    {
+      "path": "models/crystal_small.glb",
+      "bytes": 14144,
+      "sha256": "9a0db76046759db4e7f159cbb770487ccf10ec0cf1931acb790643b0fba7391e",
+      "triangles": 144,
+      "geometry_count": 4,
+      "bounds": [
+        [
+          -0.5092256665229797,
+          -0.06474490463733673,
+          -0.4429049491882324
+        ],
+        [
+          0.5074120759963989,
+          1.6927073001861572,
+          0.5193049907684326
+        ]
+      ],
+      "uv": false
+    }
+  ]
+}
