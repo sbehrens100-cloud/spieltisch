@@ -13,7 +13,10 @@ const RAssets=(()=>{
  function entry(name){return (manifest&&manifest[name])||{}}
  // GLB laden (mit Cache und Ersatzquelle). Rückgabe: {scene, animations, entry}
  function gltf(path){if(cache[path])return cache[path];
-  cache[path]=new Promise((res,rej)=>{if(!window.GLTFLoader)return rej(new Error('GLTFLoader fehlt'));const L=new GLTFLoader();const tryAt=i=>{if(i>=BASES.length)return rej(new Error('GLB nicht gefunden: '+path));L.load(BASES[i]+path,g=>{prepareMaterials(g.scene);res({scene:g.scene,animations:g.animations||[],path})},undefined,()=>tryAt(i+1))};tryAt(0)});return cache[path]}
+  cache[path]=new Promise((res,rej)=>{if(!window.GLTFLoader)return rej(new Error('GLTFLoader fehlt'));const L=new GLTFLoader();const done=g=>{prepareMaterials(g.scene);res({scene:g.scene,animations:g.animations||[],path})};
+   // Letzte Quelle: Base64-Text (assets/<pfad>.b64.txt) – für Auslieferungen, die keine .glb-Dateien und keinen Zugriff auf die Live-Seite haben (Claude-Artifact)
+   const tryB64=()=>fetch(BASES[0]+path+'.b64.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const b=atob(t.replace(/\s+/g,''));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);L.parse(u.buffer,'',done,e=>rej(e||new Error('GLB (b64) defekt: '+path)))}).catch(()=>rej(new Error('GLB nicht gefunden: '+path)));
+   const tryAt=i=>{if(i>=BASES.length)return tryB64();L.load(BASES[i]+path,done,undefined,()=>tryAt(i+1))};tryAt(0)});return cache[path]}
  // Texturen (JPG/PNG/WebP): Farbraum, Anisotropie, Wiederholung
  function texture(path,o={}){const key=path+JSON.stringify(o);if(texCache[key])return texCache[key];const t=new (T().TextureLoader)().load(BASES[0]+path);t.colorSpace=o.linear?T().LinearSRGBColorSpace:T().SRGBColorSpace;t.wrapS=t.wrapT=T().RepeatWrapping;t.anisotropy=o.aniso||8;if(o.repeat)t.repeat.set(o.repeat[0],o.repeat[1]);texCache[key]=t;return t}
  // Texturset auf ein Material legen (map, normalMap, roughnessMap, metalnessMap, aoMap, emissiveMap)

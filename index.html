@@ -463,7 +463,7 @@ body.has3d main .c3d{pointer-events:none}
 .rinfo .rstats{display:grid;gap:5px;margin-bottom:10px}.rinfo .st{display:grid;grid-template-columns:104px 1fr 22px;align-items:center;gap:8px;font:800 11.5px "Nunito Sans";color:#ddd}
 .rinfo .bar{height:8px;border-radius:4px;background:#2a2622;overflow:hidden}.rinfo .bar i{display:block;height:100%;border-radius:4px;box-shadow:0 0 8px currentColor}.rinfo .st b{text-align:right}
 .rinfo .rabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}.rinfo .ab{text-align:center;font:800 11px/1.2 "Nunito Sans";color:#eee}
-.rinfo .ab .ic{width:100%;aspect-ratio:1;border-radius:11px;background:#23201d;box-shadow:inset 0 0 0 2px rgba(255,255,255,.1);display:grid;place-items:center;margin-bottom:4px;position:relative}.rinfo .ab .ic svg{width:60%;height:60%}
+.rinfo .ab .ic{width:100%;aspect-ratio:1;border-radius:11px;background:#23201d;box-shadow:inset 0 0 0 2px rgba(255,255,255,.1);display:grid;place-items:center;margin-bottom:4px;position:relative}.rinfo .ab .ic svg,.rinfo .ab .ic .svgic,.rinfo .ab .ic img{width:60%!important;height:60%!important;max-width:40px;max-height:40px;display:block}.rinfo .ab .ic .svgic svg{width:100%!important;height:100%!important}
 .rinfo .ab .k{position:absolute;top:-7px;left:-5px;background:#111;color:#fff;font:900 11px/1 "Nunito Sans";padding:3px 6px;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}.rinfo .ab.ult .k{background:var(--c);color:#111}.rinfo .ab.ult .ic{box-shadow:inset 0 0 0 2px var(--c),0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
 .rinfo .rdesc{font-size:13px;color:#ccc;margin:0;line-height:1.45}
 body.has3d .rgar{background:transparent}
@@ -1164,7 +1164,10 @@ const RAssets=(()=>{
  function entry(name){return (manifest&&manifest[name])||{}}
  // GLB laden (mit Cache und Ersatzquelle). Rückgabe: {scene, animations, entry}
  function gltf(path){if(cache[path])return cache[path];
-  cache[path]=new Promise((res,rej)=>{if(!window.GLTFLoader)return rej(new Error('GLTFLoader fehlt'));const L=new GLTFLoader();const tryAt=i=>{if(i>=BASES.length)return rej(new Error('GLB nicht gefunden: '+path));L.load(BASES[i]+path,g=>{prepareMaterials(g.scene);res({scene:g.scene,animations:g.animations||[],path})},undefined,()=>tryAt(i+1))};tryAt(0)});return cache[path]}
+  cache[path]=new Promise((res,rej)=>{if(!window.GLTFLoader)return rej(new Error('GLTFLoader fehlt'));const L=new GLTFLoader();const done=g=>{prepareMaterials(g.scene);res({scene:g.scene,animations:g.animations||[],path})};
+   // Letzte Quelle: Base64-Text (assets/<pfad>.b64.txt) – für Auslieferungen, die keine .glb-Dateien und keinen Zugriff auf die Live-Seite haben (Claude-Artifact)
+   const tryB64=()=>fetch(BASES[0]+path+'.b64.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const b=atob(t.replace(/\s+/g,''));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);L.parse(u.buffer,'',done,e=>rej(e||new Error('GLB (b64) defekt: '+path)))}).catch(()=>rej(new Error('GLB nicht gefunden: '+path)));
+   const tryAt=i=>{if(i>=BASES.length)return tryB64();L.load(BASES[i]+path,done,undefined,()=>tryAt(i+1))};tryAt(0)});return cache[path]}
  // Texturen (JPG/PNG/WebP): Farbraum, Anisotropie, Wiederholung
  function texture(path,o={}){const key=path+JSON.stringify(o);if(texCache[key])return texCache[key];const t=new (T().TextureLoader)().load(BASES[0]+path);t.colorSpace=o.linear?T().LinearSRGBColorSpace:T().SRGBColorSpace;t.wrapS=t.wrapT=T().RepeatWrapping;t.anisotropy=o.aniso||8;if(o.repeat)t.repeat.set(o.repeat[0],o.repeat[1]);texCache[key]=t;return t}
  // Texturset auf ein Material legen (map, normalMap, roughnessMap, metalnessMap, aoMap, emissiveMap)

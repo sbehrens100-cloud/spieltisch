@@ -3,6 +3,7 @@
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
 ## 2026-12-17 (Nacht) · Claude
+- fix (10:50): Im Claude-Artifact luden keine GLBs (kein .glb-Hosting, Live-Seite aus der Sandbox nicht erreichbar) → `RAssets.gltf` hat eine dritte Quelle `assets/<pfad>.glb.b64.txt` (Base64, `GLTFLoader.parse`). Die Textdateien liegen nur im Artifact (23 MB), nicht im Repo. Garage-Icons mit fester Maximalgröße.
 - feat: **Fleet Battle komplett neu als Vollbild-Seeschlacht** (`src/41-flotte.js`, `src/08-flotte.html`; alter Tisch-Aufbau `33-3d-schiffe.js` nach `konzept/alt/`). Offenes Meer mit PBR-Wasser (Wellen im Vertex-Shader, zwei laufende Normal-Schichten, Himmel-Reflexe), Himmel mit Sonne und Wolken, zwei Gefechtsfelder mit Koordinaten.
   - Schiffe: Flugzeugträger aus Sebis `Flugzeugtraeger-78.glb` (Texturen auf 2048 verkleinert, Geometrie mit gltfpack auf 61k Dreiecke vereinfacht und quantisiert → 3,0 MB statt 14,9 MB; `konzept/glb_shrink_textures.py`), die vier anderen Typen eigene Loft-Modelle mit den Stahlplatten-Texturen des Trägers (`assets/ships/`).
   - Jede Klasse eigene Waffe mit eigener Flugbahn, Modell und synthetischem Klang: Träger = Jagdbomber (startet, wirft Bombe), Schlachtschiff = Hauptgeschütz (Granate im Bogen, Mündungsblitz), Kreuzer = Marschflugkörper (flach, Rauchspur, Sturzflug), Zerstörer = Torpedo (unter Wasser, Blasenspur), Schnellboot = Raketensalve (3 Raketen gestaffelt). Angriffsschiff wählbar (Liste, Dropdown oder Klick aufs Schiff).
