@@ -3,7 +3,21 @@
 ## Wer macht was
 | Aufgabe | Wer | Status |
 |---|---|---|
-| (hier eintragen, bevor man anfängt) | | |
+| Rallye 27 Karosserie, Branch feat/rallye27-body-chatgpt | ChatGPT | GLB-Entwurf erstellt; Blender-Import, visuelle Browserabnahme und Bot-LOD offen |
+
+| Start/Ziel-Tribüne, Branch feat/rallye-grandstand | ChatGPT | Geometrie und JS-Parser geprüft; Browserabnahme/FPS offen |
+
+| Fahrzeug-LOD, Branch feat/rallye-kart-lod | ChatGPT | Laufzeit-LOD implementiert; reale GLB-Primitivdaten und Umschaltung geprüft, Browserabnahme/FPS offen |
+
+| Naturdetails und Ufer, Branch feat/rallye-scenery | ChatGPT | Geometrie implementiert; Shader-/Browserabnahme offen |
+
+| Apex-Stadion, Garage, Touch, Branch feat/rallye-stadium-mobile | ChatGPT | Implementiert; Browser-/Touch-/FPS-Prüfung offen |
+
+| Schach-Springer und Fleet-Details, Branch feat/board-fleet-polish | ChatGPT | Geometrie implementiert; Browserabnahme und separate Schiffs-GLBs offen |
+
+| Browser-QA und mobile Gas-Taste | ChatGPT | 9/13 im ersten vollständigen Lauf; 4 Korrekturen implementiert, erneuter Test offen |
+
+| Fleet-GLBs, Tischgrafik, Partikelbudget, alle 10 Karts | ChatGPT | Implementiert; Browser-/FPS-/visuelle Abnahme offen |
 
 ## Offen (nach Priorität)
 0. **Entscheidung Sebi: Babylon.js + Havok?** Claude-Empfehlung: bei three.js bleiben (gleiche Grafikbasis, Gewinn nur Physik, Umstieg = Neubau aller 3D-Teile). Wenn doch gewünscht: eigenes Projekt/Branch, Rallye zuerst, mehrere Sitzungen.

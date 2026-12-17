@@ -44,17 +44,17 @@ function fAudio(){let ctx=null;const get=()=>{try{ctx??=new (window.AudioContext
 function fShipModel(T,type,M){
  const g=new T.Group();const L=type.len*.94,W=[1.05,.72,.6,.54,.46][type.t],H=[.3,.3,.27,.25,.22][type.t],K=[.26,.26,.2,.18,.14][type.t];
  // Rumpf (Querschnitte entlang z, Bug bei +z)
- const sec=[[-.5,.55,.55],[-.44,.9,.8],[-.3,1,1],[-.05,1,1],[.2,.97,1],[.38,.72,.85],[.49,.18,.4],[.5,.04,.12]]; // [z-Anteil, Breite-Anteil, Höhe-Anteil]
- const ring=(zf,wf,hf)=>{const z=zf*L,w=W*wf,h=H*hf,k=K*wf;return [[-w/2,h,z],[-w/2*.98,.02,z],[-w*.3,-k,z],[0,-k*1.1,z],[w*.3,-k,z],[w/2*.98,.02,z],[w/2,h,z]]};
- const rings=sec.map(s=>ring(...s));const pos=[],uv=[],idx=[];
- rings.forEach((r,i)=>r.forEach((p,j)=>{pos.push(...p);uv.push((i/(rings.length-1))*4,j/6)}));
- for(let i=0;i<rings.length-1;i++)for(let j=0;j<6;j++){const a=i*7+j,b=a+7;idx.push(a,a+1,b,a+1,b+1,b)}
+ const stations=[[-.5,.55],[-.44,.9],[-.3,1],[-.05,1],[.2,.97],[.38,.72],[.49,.18],[.5,.04]];
+ const sec=[];for(let i=0;i<stations.length-1;i++){const a=stations[i],b=stations[i+1];for(let j=0;j<4;j++){const t=j/4,u=t*t*(3-2*t);sec.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*u])}}sec.push(stations.at(-1));
+ const ring=(zf,wf)=>{const z=zf*L,w=W*wf,k=K*wf;return [[-w/2,H,z],[-w*.49,.02,z],[-w*.42,-k*.55,z],[-w*.27,-k*.94,z],[0,-k*1.1,z],[w*.27,-k*.94,z],[w*.42,-k*.55,z],[w*.49,.02,z],[w/2,H,z]]};
+ const rings=sec.map(s=>ring(...s));const pos=[],uv=[],idx=[],N=rings[0].length;
+ rings.forEach((r,i)=>r.forEach((p,j)=>{pos.push(...p);uv.push((i/(rings.length-1))*4,j/(N-1))}));
+ for(let i=0;i<rings.length-1;i++)for(let j=0;j<N-1;j++){const a=i*N+j,b=a+N;idx.push(a,a+1,b,a+1,b+1,b)}
  const hullG=new T.BufferGeometry();hullG.setAttribute('position',new T.Float32BufferAttribute(pos,3));hullG.setAttribute('uv',new T.Float32BufferAttribute(uv,2));hullG.setIndex(idx);hullG.computeVertexNormals();
  const hull=new T.Mesh(hullG,M.steel);g.add(hull);
- // Heckspiegel
- const r0=rings[0];const stern=new T.Shape();stern.moveTo(r0[0][0],r0[0][1]);r0.forEach(p=>stern.lineTo(p[0],p[1]));const sm=new T.Mesh(new T.ShapeGeometry(stern),M.dark);sm.position.z=r0[0][2];sm.rotation.y=Math.PI;g.add(sm);
+ for(const side of [0,1]){const r=side?rings.at(-1):rings[0],sh=new T.Shape();r.forEach((p,i)=>{i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1])});sh.closePath();const cap=new T.Mesh(new T.ShapeGeometry(sh),M.steel);cap.position.z=r[0][2];if(!side)cap.rotation.y=Math.PI;g.add(cap)}
  // Deck
- const deckS=new T.Shape();deckS.moveTo(rings[0][0][0],rings[0][0][2]);rings.forEach(r=>deckS.lineTo(r[0][0],r[0][2]));[...rings].reverse().forEach(r=>deckS.lineTo(r[6][0],r[6][2]));
+ const deckS=new T.Shape();deckS.moveTo(rings[0][0][0],rings[0][0][2]);rings.forEach(r=>deckS.lineTo(r[0][0],r[0][2]));[...rings].reverse().forEach(r=>deckS.lineTo(r[N-1][0],r[N-1][2]));
  const deck=new T.Mesh(new T.ShapeGeometry(deckS),M.deck);deck.rotation.x=-Math.PI/2;deck.position.y=H+.004;deck.scale.y=-1;g.add(deck);
  const box=(x,y,z,w,h,d,m)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m||M.steel);b.position.set(x,y,z);g.add(b);return b};
  const cyl=(x,y,z,r,h,m,rt=.0)=>{const c=new T.Mesh(new T.CylinderGeometry(r*(1-rt),r,h,14),m||M.dark);c.position.set(x,y,z);g.add(c);return c};
@@ -66,8 +66,20 @@ function fShipModel(T,type,M){
  else if(type.t===2){box(0,H+.12,-L*.02,W*.6,.22,L*.3);box(0,H+.3,L*.03,W*.44,.16,L*.13);cyl(0,H+.36,-L*.2,.06,.42,M.dark,.2);turret(L*.3,false);turret(-L*.36,false);box(0,H+.05,-L*.12,.26,.08,.3,M.dark);for(let i=0;i<3;i++)for(let j=0;j<3;j++)box(-.08+i*.08,H+.095,-L*.12-.09+j*.09,.06,.012,.06,M.black);mast(0,0,H+.46);rails()}
  else if(type.t===3){box(0,H+.11,-L*.03,W*.58,.2,L*.3);box(0,H+.27,L*.02,W*.42,.14,L*.12);cyl(0,H+.33,-L*.2,.05,.36,M.dark,.2);turret(L*.32,false);box(0,H+.05,-L*.33,.2,.08,.26,M.dark);for(let i=0;i<2;i++)for(let j=0;j<3;j++)box(-.045+i*.09,H+.095,-L*.33-.08+j*.08,.06,.012,.06,M.black);for(const s of[-1,1]){const t=new T.Mesh(new T.CylinderGeometry(.03,.03,.3,8),M.dark);t.rotation.x=Math.PI/2;t.position.set(s*.14,H+.06,L*.05);g.add(t)}mast(0,-L*.02,H+.41);rails()}
  else {box(0,H+.1,-L*.05,W*.6,.18,L*.36);box(0,H+.22,-L*.02,W*.44,.1,L*.14,M.dark);box(0,H+.16,L*.25,.22,.05,.22,M.dark);cyl(0,H+.22,L*.25,.05,.1,M.dark);const b=new T.Mesh(new T.CylinderGeometry(.012,.014,.28,8),M.dark);b.rotation.x=Math.PI/2;b.position.set(0,H+.25,L*.33);g.add(b);mast(0,-L*.1,H+.27)}
+ // Zusätzliche Silhouettendetails: Brückenfenster, Lüfter, Relingpfosten und Rettungsboote.
+ if(type.t>0){
+  const bz=type.t===4?-L*.02:L*.02,by=H+(type.t===1?.40:type.t===2?.33:type.t===3?.30:.23);
+  const bw=W*(type.t===1?.40:.38);
+  for(let i=0;i<5;i++){box((i-2)*bw*.18,by,bz+L*.071,bw*.13,.045,.009,M.glass)}
+  for(const side of [-1,1]){
+   for(let j=0;j<5;j++)box(side*W*.455,H+.047,-L*.32+j*L*.16,.018,.09,.018,M.rail);
+   if(type.t<4){const boat=new T.Mesh(new T.SphereGeometry(1,12,8),M.red);boat.scale.set(.075,.055,L*.075);boat.position.set(side*W*.34,H+.17,-L*.16);g.add(boat)}
+   for(let j=0;j<3;j++)box(side*W*.27,H+.02,L*.05+j*.07,.055,.04,.05,M.dark);
+  }
+  if(type.t===1||type.t===2){box(0,by+.23,bz,.21,.025,.07,M.rail);box(0,by+.19,bz,.025,.09,.025,M.dark)}
+ }
  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
- g.userData.len=L;return g}
+ g.userData.len=L;g.userData.ownGeometry=true;return g}
 /* ---- Partikel: Flammen (Sheet 4x4), Rauch, Funken – InstancedBufferGeometry, Billboards im Shader ---- */
 function fParticles(T,opts){
  const N=opts.max||300;const geo=new T.InstancedBufferGeometry();const q=new T.PlaneGeometry(1,1);geo.index=q.index;geo.attributes.position=q.attributes.position;geo.attributes.uv=q.attributes.uv;
@@ -153,12 +165,17 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
   deck:new T.MeshStandardMaterial({map:tex('plate.jpg',3,true),normalMap:tex('plateN.jpg',3,false),color:0x5a6166,roughness:.9,metalness:.1}),deckC:new T.MeshStandardMaterial({map:tex('plate.jpg',4,true),color:0x3f464b,roughness:.95}),
   dark:new T.MeshStandardMaterial({color:0x3a4248,roughness:.6,metalness:.5}),black:new T.MeshStandardMaterial({color:0x15181b,roughness:.8}),rail:new T.MeshStandardMaterial({color:0x9aa4aa,roughness:.5,metalness:.6}),
   red:new T.MeshStandardMaterial({color:0x7a2a22,roughness:.7,metalness:.1}),glass:new T.MeshPhysicalMaterial({color:0x183040,roughness:.15,metalness:.5})};
- const models={};let carrierAsset=null;
+ const shipAssets={};
  const shipGroups={own:new T.Group(),enemy:new T.Group()};scene.add(shipGroups.own,shipGroups.enemy);
- const mkShip=(t)=>{if(t===0&&carrierAsset){const g=new T.Group();const r=carrierAsset.scene.clone(true);const s=4.7/314;r.scale.setScalar(s);r.position.y=-.05;r.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.add(r);g.userData.len=4.7;return g}return fShipModel(T,{...FTYPES[t],t},M)};
- RAssets.gltf('ships/traeger.glb').then(a=>{if(!a||!alive)return;carrierAsset=a;rebuildShips()}).catch(()=>{});
  const shipObjs={own:[],enemy:[]};
- function rebuildShips(){for(const side of['own','enemy']){shipGroups[side].clear();shipObjs[side]=[];const bd=side==='own'?mine:foe;bd.ships.forEach((s,i)=>{const g=mkShip(s.t);const cells=fCells(s),a=cellPos(side,cells[0]),b=cellPos(side,cells.at(-1));g.position.set((a.x+b.x)/2,0,(a.z+b.z)/2);g.rotation.y=s.h?Math.PI/2:0;g.userData.ship=s;g.userData.side=side;g.userData.base=g.position.clone();g.userData.sink=s.sunk?1:0;g.visible=side==='own'||!!s.sunk;shipGroups[side].add(g);shipObjs[side][i]=g})}}
+ const freeFallback=g=>{if(!g.userData.ownGeometry)return;const geos=new Set();g.traverse(o=>{if(o.isMesh)geos.add(o.geometry)});geos.forEach(geo=>geo.dispose());g.userData.ownGeometry=false};
+ // Austausch erhält Gruppenobjekt, Treffer und Sinkanimation.
+ const putShipAsset=(g,t)=>{const a=shipAssets[t];if(!a)return false;const r=a.scene.clone(true);if(t===0){r.scale.setScalar(4.7/314);r.position.y=-.05}
+  r.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;if(t>0){const key=(o.material.name||'').replace(/^fleet_/,'');if(M[key])o.material=M[key]}});
+  freeFallback(g);g.clear();g.add(r);g.userData.asset=true;g.userData.len=t===0?4.7:FTYPES[t].len*.94;return true};
+ const mkShip=t=>{const g=new T.Group();return putShipAsset(g,t)?g:fShipModel(T,{...FTYPES[t],t},M)};
+ FTYPES.forEach((type,t)=>{RAssets.gltf('ships/'+type.id+'.glb').then(a=>{if(!a||!alive())return;shipAssets[t]=a;for(const side of ['own','enemy'])shipObjs[side].forEach(g=>{if(g.userData.ship.t===t&&!g.userData.asset)putShipAsset(g,t)})}).catch(e=>console.warn('Fleet-GLB fehlt:',type.id,e))});
+ function rebuildShips(){for(const side of['own','enemy']){shipGroups[side].children.forEach(freeFallback);shipGroups[side].clear();shipObjs[side]=[];const bd=side==='own'?mine:foe;bd.ships.forEach((s,i)=>{const g=mkShip(s.t);const cells=fCells(s),a=cellPos(side,cells[0]),b=cellPos(side,cells.at(-1));g.position.set((a.x+b.x)/2,0,(a.z+b.z)/2);g.rotation.y=s.h?Math.PI/2:0;g.userData.ship=s;g.userData.side=side;g.userData.base=g.position.clone();g.userData.sink=s.sunk?1:0;g.visible=side==='own'||!!s.sunk;shipGroups[side].add(g);shipObjs[side][i]=g})}}
  rebuildShips();
  /* ---- Effekte ---- */
  const fireTex=TL.load('assets/ships/fire_sheet.webp');fireTex.colorSpace=T.SRGBColorSpace;
@@ -294,8 +311,8 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
  let last=performance.now(),fpsN=0,fpsT=0;const onResize=()=>{renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();setFocus(focus)};addEventListener('resize',onResize);
  function loop(ts){if(!isAlive)return;requestAnimationFrame(loop);const dt=Math.min(.1,(ts-last)/1000);last=ts;if(plan)return;now+=dt;tick(dt);placeCam();renderer.render(scene,cam);fpsN++;fpsT+=dt;if(fpsT>1){H('ffps').textContent=Math.round(fpsN/fpsT)+' fps · Grafik: '+qLevel;fpsN=0;fpsT=0}}
  requestAnimationFrame(loop);
- const destroy=()=>{if(!isAlive)return;isAlive=false;removeEventListener('pointerdown',onDown);removeEventListener('pointermove',onMove);removeEventListener('pointerup',onUp);removeEventListener('pointercancel',onUp);removeEventListener('keydown',onKey);removeEventListener('resize',onResize);[PF,PS,PG,PW].forEach(p=>p.dispose());renderer.dispose();el.remove();document.body.classList.remove('has3d','flotte')};
+ const destroy=()=>{if(!isAlive)return;isAlive=false;removeEventListener('pointerdown',onDown);removeEventListener('pointermove',onMove);removeEventListener('pointerup',onUp);removeEventListener('pointercancel',onUp);removeEventListener('keydown',onKey);removeEventListener('resize',onResize);[PF,PS,PG,PW].forEach(p=>p.dispose());for(const side of ['own','enemy'])shipGroups[side].children.forEach(freeFallback);renderer.dispose();el.remove();document.body.classList.remove('has3d','flotte')};
  SCENES.push({destroy});const mo=new MutationObserver(()=>{if(!root.isConnected){destroy();mo.disconnect()}});mo.observe(document.body,{childList:true});
  setFocus('own');camS.dist=40;camS.pitch=1.2;ev('Flotte bereitmachen – Schiffe verschieben oder direkt starten');render();
- window.__flotte={camD,camS,M,step(sec){for(let i=0;i<sec*30;i++){now+=1/30;tick(1/30)}},get mine(){return mine},get foe(){return foe},fire,selectCell,launch,resolve,scene,cam,shipObjs,fires,get phase(){return phase},set phase(v){phase=v},get turn(){return turn},setTarget(i){target=i},render,botTurn,get over(){return over}};
+ window.__flotte={camD,camS,M,get assetModels(){return Object.keys(shipAssets).length},step(sec){for(let i=0;i<sec*30;i++){now+=1/30;tick(1/30)}},get mine(){return mine},get foe(){return foe},fire,selectCell,launch,resolve,scene,cam,shipObjs,fires,get phase(){return phase},set phase(v){phase=v},get turn(){return turn},setTarget(i){target=i},render,botTurn,get over(){return over}};
 };

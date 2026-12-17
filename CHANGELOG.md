@@ -2,6 +2,40 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-17 – ChatGPT: Fleet-GLBs, Tischgrafik und Partikelbudget
+- Commit a7817fc: vier neue Schiffs-GLBs mit feineren Rumpfquerschnitten, geschlossenen Endkappen, bündigem Deck, UVs und je Material zusammengefassten Primitiven. Größen 103–193 KB, 1.030–1.946 Dreiecke pro Modell. Reproduzierbar mit `node konzept/export_fleet.cjs`, ohne Blender. Manifest ergänzt. Asset-Wechsel im gleichen Gruppenobjekt erhält Treffer und Sinkzustand; Fallback-Geometrien werden freigegeben. GLB-Header, Puffergrenzen und endliche Geometriedaten geprüft.
+- Commit d09e2d2: abgerundete Holzbrettkanten, prozedurale Holz- und Filz-Bumptexturen, sichtbarer Würfelfokus; mobiles Schattenbudget 2048 statt 4096 und begrenzte Pixelratio. Sechs Brettabmessungen und Texturen mit Three.js technisch geprüft.
+- Staub und Drift-Funken zeitbasiert und profilabhängig begrenzt; entfernte Bots erzeugen weniger Effekte (keine Physikänderung). 12 Raten bei 30/60/120 Simulationsschritten pro Sekunde geprüft. Browser-QA erweitert: alle zehn Garage-Karts einzeln laden; Fleet wartet auf alle fünf Schiffs-GLBs. Syntax bestanden; CI-Ergebnis, vollständige visuelle Abnahme, reale FPS, komplette Spielregressionen weiterhin offen. Nicht live.
+
+## 2026-12-17 – ChatGPT: Browser-QA Runde 2 und mobile Steuerung
+- CI-Lauf 50068496716: HTML-Build und Syntax erfolgreich; 9 von 13 Browser-Kurztests erfolgreich (sieben Tischspiele und Rallye Lagune/Apex Desktop). Mühle SVG-Klick und Fleet-Battle Sichtbarkeitsprüfung waren Testfehler; Caldera Screenshot überschritt das Zeitbudget. Mobile Gas-Taste wurde vom Chat-Button überdeckt (echter UI-Fehler).
+- Chat-FAB ausschließlich während mobiler Rallye aus dem Touch-Bereich verschoben; Safe-Area für Tasten. Testskript korrigiert: DOM-Anbindung statt Sichtbarkeit beim Fleet-HUD, SVG-kompatibler Klick mit Mühle-Setzprüfung, längeres Screenshot-Zeitbudget und pausierte Render-Schleife nach Rennsimulation für reproduzierbare Screenshots. Syntax geprüft; neuer Browserlauf erforderlich. Keine Live-Veröffentlichung.
+
+## 2026-12-17 – ChatGPT: Schach-Springer und Fleet Battle Details (Entwurf)
+- Springer als vollplastischer geschlossener Loft-Körper mit gekrümmtem Hals, Maul, Augen, Ohren und Mähne statt flach extrudierter Silhouette. Vier prozedurale Fleet-Battle-Schiffe mit zusätzlichen Brückenfenstern, Relingpfosten, Lüftern, Booten und Radar-Details; späte Träger-Assetladung baut Schiffe nur noch in der Aufstellungsphase neu auf, damit laufende Treffer/Sinkanimationen nicht zurückgesetzt werden. Spielregeln unverändert.
+- JS-Parser, Springer-Topologie und Volumen sowie Modellabmessungen/Dreieckszahlen aller fünf Schiffstypen mit Three.js r160 geprüft. Separate Schiffs-GLBs, übrige Brettspielgrafik, visuelle Abnahme, Regression und FPS offen. Branch `feat/board-fleet-polish`.
+
+## 2026-12-17 – ChatGPT: Apex-Stadion, Fahrbahn, Garage und Touch (Entwurf)
+- Dritte Welt mit eigenem 595-m-Rundkurs, 90-m-Abkürzung, Starttribüne, Flutlichtmasten und reduzierter Vegetation; Fahrbahnrandmarkierungen in allen Welten. Lagunenlicht etwas neutraler; Garage mit Kamera-Reset und Drehung an/aus. Touch-Tasten für Gas, Bremse, Lenkung und Sprung/Drift; Tastenfreigabe bei Pointer-Cancel, Fokusverlust und Tabwechsel. Kein Eingriff in Fahrphysik.
+- JS-Parser für Quellcode und gebaute Skripte; Streckenlängen, Mast-Geometrie und Ressourcenfreigabe mit Three.js r160 geprüft. WebGL, vollständige Rennen, Touch-HUD und FPS offen; nicht live. Branch `feat/rallye-stadium-mobile`.
+
+## 2026-12-17 – ChatGPT: Naturdetails und Lagunen-Ufer (Entwurf)
+- Gezielte Grasgruppen mit sieben gebogenen Halmen, Wind-Vertexshader, Herbstlaub, geschichtete Gesteinsbänke an ausgewählten Canyon-Abschnitten und animierte Uferschaumsegmente entlang der Lagunen-Höhenlinie. Sanfte kontinuierliche Bodenvariation statt harter Kachelsprünge; Gesteinsstrata im Terrainshader. Tribünen-Fußabdruck auch bei straßennahen Pflanzen ausgespart. Keine Fahrphysikänderungen.
+- JS-Parser und Three.js-Geometrie-/Ressourcentest mit echten Streckenkurven, synthetischem Terrain und vier Dichteprofilen bestanden. WebGL-Shaderkompilierung, tatsächliche Terrainanpassung, visuelle Abnahme/FPS und Spielregressionen offen. Branch `feat/rallye-scenery` auf `feat/rallye-kart-lod`.
+
+## 2026-12-17 – ChatGPT: Fahrzeug-LOD (Entwurf)
+- Gegner-Karts behalten Nahgeometrie, in der Ferne werden ausschließlich geeignete statische Mesh-Geometrien durch vereinfachte Varianten ersetzt (Vertex-Clustering mit Normalen-/UV-Bins). Räder/Pivots, Sockets, Materialien, Fahrer, transparente Effekte und Spielphysik bleiben unverändert. Spieler-Kart und Garage bleiben in voller Detailstufe. Profilabhängige Distanz 22/34/48/65 m mit 17 % Hysterese; eigene LOD-Geometrien werden beim Verlassen freigegeben.
+- Prüfung: JS-Parser für Quellcode und gebaute Skripte; echte Rallye-27-GLB-Primitivdaten (vor Laufzeit-Meshmerge) 66625 → 55927 Dreiecke (16 % weniger), 10 vereinfachte Primitiv-Instanzen. Indexgrenzen, endliche Bounding-Spheres, Umschaltung/Hysterese aller vier Profile, Freigabe getestet. Tatsächliche GPU-FPS, Darstellung nach Meshmerge, sämtliche anderen Karts und Browserfahrt nicht gemessen. Keine neuen GLB-Dateien; Laufzeit-LOD. Branch `feat/rallye-kart-lod` auf `feat/rallye-grandstand`, nicht live.
+
+## 2026-12-17 – ChatGPT: Start/Ziel-Tribüne (Grafikentwurf)
+- Ersetzt die bisherige Vier-Stufen-Tribüne durch sechs Betonränge, Sitzschalen, Treppen, Stahlgeländer und geneigtes Dach; stilisierte sitzende 3D-Zuschauer statt Kugeln. Fünf InstancedMesh-Gruppen, Schatten auf Baukörpern, Zuschauerzahl nach Start-Grafikprofil; deterministische Positionen. Bäume, große Felsen und Unterholz werden aus dem Grundriss ausgeschlossen. Keine Änderungen an Strecke, Fahrphysik oder Spielregeln.
+- Prüfung: JS-Parser für Quellcode und gebaute HTML-Skripte, Three.js r160 Geometrie-/Abstands-/Dispose-Test in beiden Welten und vier Dichteprofilen bestanden. Kein WebGL-Render, keine Testfahrt und keine FPS-Messung möglich; vor Merge offen. Stacked Branch `feat/rallye-grandstand` auf `feat/rallye27-body-chatgpt` (nicht live).
+
+## 2026-12-17 – ChatGPT: Rallye 27 Karosserie (Entwurf)
+- Neue organische Karosserie als echtes GLB: 24 geschlossene Loft-Formen für Nase, Seitenkästen, Splitter, Diffusor, Lufteinlassrippen und Leuchten. Bestehende Räder, Motor, Cockpit, Rahmen, 64 Knoten und 14 Anker bleiben erhalten.
+- Reproduzierbar mit `node blender/scripts/rallye27_body.cjs INPUT.glb OUTPUT.glb` (Node 18+, keine Abhängigkeiten). Ausgangsdatei: Rallye 27 aus add6c59. In dieser Umgebung kein Blender/bpy und kein direkter Browserzugriff; GLB direkt aus Geometrie erzeugt, keine neue .blend-Datei, kein Ingame-Test. Geprüft: neue Flächen nicht degeneriert, positive Volumina, endliche Einheitsnormalen, UVs, GLB-Header und Pufferlängen. 66.625 Dreiecke (inkl. instanzierter Radknoten), 2.694.828 Bytes. Noch über 40k Zielbudget; visuelle Abnahme, LOD und Blender-Import offen.
+- Arbeitsbranch `feat/rallye27-body-chatgpt`, nicht live. Original bleibt in main unverändert.
+
 ## 2026-12-17 (15:30) – Blender Phase 2: Referenz-Kart „Rallye 27“ ausmodelliert
 - `blender/scripts/kart_build.py` (Quelle `blender/src/rallye-27.blend`, Original `konzept/alt/karts_orig/`): Karosserie mit Bevel + Kantenwinkel-Glättung (rundere Formen); **Räder komplett neu** – Reifen aus Querschnittsprofil (4 Umfangsrillen, Seitenwandwulst) + 56 Profilblöcke, offener Felgenring mit 5 Doppelspeichen, Nabe, 5 Radmuttern, Bremsscheibe + Sattel (Akzentfarbe); **sichtbare Federung** (Schraubenfeder-Helix + Dämpfer je Rad); **Auspuffanlage** (gebogene Rohre zu den Exhaust-Sockets, Chrom-Endrohre); **Motorblock** mit 4 Zylindern + Luftfilter; **Heckspoiler** (Carbon) mit Endplatten und Streben; Sitz = Leder. 70k Dreiecke (vorher 38k), 2,1 MB (später LOD/Quantisierung).
 - Alle Sockets (Attack/Exhaust/Shield/Ultimate/DriverSeat/CameraTarget) bleiben erhalten; Rad-Knoten `Wheel_*` als Empties mit Kindern – Lenken/Rollen funktioniert wie vorher.
