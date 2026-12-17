@@ -19,3 +19,8 @@ Auftrag von Sebi (00:17, vor dem Schlafen), Antworten auf Rückfragen blieben of
 - [x] 3 Zweite Welt „Lagune“ (03:10)
 - [~] 4 Startseiten-Kacheln als Renderbilder der 3D-Spiele (03:25); Higgsfield-Bilder weiter nur nach Freigabe
 - [ ] Babylon.js/Havok-Entscheidung → TODO 0 (Sebi)
+
+## Abschluss (07:30)
+- Alles gepusht, letzter Commit `243d295`. Live: https://sbehrens100-cloud.github.io/spieltisch/ (Cache: Strg+Shift+R). Artifact aktualisiert.
+- Nicht gemacht (bewusst): Babylon-Umbau (Entscheidung Sebi, TODO 0), Higgsfield-Bilder (Freigabe-Regel).
+- Nicht live getestet (nur headless/Swiftshader): echte FPS und Look des Meeres/der Bäume auf Sebis GPU → TODO 0b.
