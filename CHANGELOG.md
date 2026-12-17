@@ -2,6 +2,19 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-17 (Mittag 2) – Grafik-Qualitätssprung, Teil 1
+- **Karts:** Material-Upgrade nach Mesh-Namen in `prepareKart` – Reifen schwarzes Gummi (rough .93), Lack mit Clearcoat, Metall/Rahmen metallic, Glas, Lampen emissiv. Geprüft per Nahaufnahme (t83, drei Winkel).
+- **Fahrer sichtbar:** manifest `characters` je Kart-ID (blitz/brecher/trickser, Sitz `[0,.82,.38]`, Kart-Farbe), `attachCharacter` wartet auf Manifest. Geprüft (t82): alle 5 Karts haben Fahrer, 9–10 Meshes sichtbar, Box sitzt über dem Kart.
+- **Licht:** kein Blaustich mehr – Hemi 0xf2ead8/0x5a5a40, Sonne 0xffe6c4 2.4, Schatten-Radius 4, Nebel warmgrau, Env .45, Post ex 1.1/sat 1.02/con 1.05.
+- **Himmel:** Kuppel (Sphere 650, θ·0.56) mit umgerechnetem UV statt Zylinder – keine verzerrten Wolken mehr am Horizont; folgt der Kamera.
+- **Asphalt:** Kachel ≈1,3 m (vorher ~8 m) → feine Körnung.
+- **Bäume:** Ahorn/Kirsche nah = Paket-Modelle `baum_herbst.glb`/`baum_birke.glb` (ruhigere Kronen statt „zerknitterter“ V1-Blütenbäume); Eiche/Fichte bleiben V1.
+- **Wasser (PBR):** `mkWater()` – MeshPhysical mit Wellen-Shader, Normal-Map (fSeaNormal), Clearcoat, Env-Reflexion. Für Meer, Lagune, Fluss (mit Fließrichtung) und Wasserfall-Becken; keine türkise Fläche mehr.
+- **Schlucht-Abschnitt (gestaltet, nicht zufällig):** Streckenindex 370–500 (rund um den Wasserfall) – Terrain-Maske `canyonW()` hebt die Hänge beidseitig auf 30–45 m; Klippen (`klippe.glb`) alle 16 m beidseitig + Bergkamm-Reihe dahinter, deterministisch (pr(i)); Fels-Layer im Boden-Shader (4. Splat-Kanal `splatR`, triplanar, neue kachelbare Felstextur `rock.webp`/`rock_n.webp` – die alte war ein Moos-Foto und kachelte sichtbar); Wasserfall 32 m hoch vor Klippenwand, zwei Streifen-Lagen + Tint-Ebene, Becken PBR.
+- **Fahrbahn/Logik unverändert:** Karts bleiben auf y=0, Terrain hebt sich erst ab 14 m neben der Strecke. Bots beenden Rennen in beiden Welten (t75: Lagune 120 s, Wald 100 s, keine Fehler).
+- Test-Hook: `window.__rennen.MS`, `.WF` für Kamera-Tests.
+- Offen (siehe TODO): schwarzes Quadrat sporadisch nahe Wasserfall (3× in Headless-Screenshots gesehen, Raycast fand nichts – vermutlich Textur noch nicht geladen), Kamera-Geschwindigkeitsgefühl, Streckenbegrenzung, Kurven-Kulisse außerhalb der Schlucht.
+
 ## 2026-12-17 (Mittag) · Claude
 - feat: **Rallye-Grafik-Pass mit Sebis ChatGPT-Asset-Paket** (`rally-naturstudio-block-bc.zip`, README/Manifest gelesen): Bodentexturen Gras, trockenes Gras, Erde, Schotter, Asphalt; Farn/Strauch-Cutouts; Wolkenpanorama; Modelle Bergkamm, Klippe, LOD1-Bäume. Texturen auf 1024 px WebP, Normal Maps aus Helligkeit neu und kräftiger berechnet (die Paket-Normals waren fast flach), Modelle mit WebP-Texturen gepackt (`konzept/glb_shrink_textures.py … webp`).
   - **Boden**: Splat-Material (Gras/trockenes Gras/Erde/Schotter) mit Normal Maps, Gewichte je Vertex aus Abstand zur Strecke, Hangneigung, Höhe, Rauschen; Höhen-Blend für klare Übergänge, Makro-Variation gegen Kachelmuster. Weltkoordinaten-UVs (keine Kacheln sichtbar).

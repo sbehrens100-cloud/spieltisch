@@ -14,7 +14,97 @@
   "mondzauber": "karts/mondzauber.glb"
  },
  "characters": {
-  "_doc": "id → geriggtes GLB (Rally Asset Pack V2: 15 Gelenke, Clips Idle/Accelerate/SteerLeft/SteerRight/DriftLeft/DriftRight/Brake/Attack/Hit/Jump/Land/Ultimate/Victory; Spielnamen siehe ASSET-SPEC.md). Eintrag als Pfad oder {file, seat:[x,y,z] = Sitzpunkt im Fahrer-Raum, der auf den Kart-Knoten DriverSeat gelegt wird, recolor: Anzugfarbe, scale}. Leer = Fahrer aus dem Kart-GLB mit Ersatzbewegungen. Seit 17.12. keine Fahrerfiguren mehr (Sebis Wunsch: nur die Garage-Autos); Einträge leer = kein Fahrer."
+  "_doc": "id → geriggtes GLB (Rally Asset Pack V2: 15 Gelenke, Clips Idle/Accelerate/SteerLeft/SteerRight/DriftLeft/DriftRight/Brake/Attack/Hit/Jump/Land/Ultimate/Victory; Spielnamen siehe ASSET-SPEC.md). Eintrag als Pfad oder {file, seat:[x,y,z] = Sitzpunkt im Fahrer-Raum, der auf den Kart-Knoten DriverSeat gelegt wird, recolor: Anzugfarbe, scale}. Leer = Fahrer aus dem Kart-GLB mit Ersatzbewegungen. 17.12. mittags: Fahrer wieder an (Sebis Wunsch), V2-Fahrer im Wechsel, Anzug in Kart-Farbe.",
+  "rallye-27": {
+   "file": "characters/blitz.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ],
+   "recolor": "#57f3eb"
+  },
+  "hai-speed": {
+   "file": "characters/brecher.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ],
+   "recolor": "#66c5ff"
+  },
+  "brummblitz": {
+   "file": "characters/trickser.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ],
+   "recolor": "#ffda42"
+  },
+  "eisdrift": {
+   "file": "characters/blitz.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ],
+   "recolor": "#ff9fce"
+  },
+  "kaeptn-keks": {
+   "file": "characters/brecher.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ],
+   "recolor": "#ffc676"
+  },
+  "quak-cross": {
+   "file": "characters/trickser.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ],
+   "recolor": "#a3f650"
+  },
+  "zuendfunke": {
+   "file": "characters/blitz.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ],
+   "recolor": "#ff836c"
+  },
+  "lavabrocken": {
+   "file": "characters/brecher.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ],
+   "recolor": "#ff954b"
+  },
+  "quietschi": {
+   "file": "characters/trickser.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ],
+   "recolor": "#7deaff"
+  },
+  "mondzauber": {
+   "file": "characters/blitz.glb",
+   "seat": [
+    0,
+    0.82,
+    0.38
+   ],
+   "recolor": "#ce9dff"
+  }
  },
  "env": {
   "_doc": "hdr: equirektangulares HDRI (RGBE .hdr) für Umgebungslicht/Reflexionen; background: true = auch als Himmel",
