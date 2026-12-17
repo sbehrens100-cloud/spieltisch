@@ -9,6 +9,8 @@
 
 | Fahrzeug-LOD, Branch feat/rallye-kart-lod | ChatGPT | Laufzeit-LOD implementiert; reale GLB-Primitivdaten und Umschaltung geprüft, Browserabnahme/FPS offen |
 
+| Naturdetails und Ufer, Branch feat/rallye-scenery | ChatGPT | Geometrie implementiert; Shader-/Browserabnahme offen |
+
 ## Offen (nach Priorität)
 0. **Entscheidung Sebi: Babylon.js + Havok?** Claude-Empfehlung: bei three.js bleiben (gleiche Grafikbasis, Gewinn nur Physik, Umstieg = Neubau aller 3D-Teile). Wenn doch gewünscht: eigenes Projekt/Branch, Rallye zuerst, mehrere Sitzungen.
 0a. Rallye-Grafik: Live-Look von Sebi abnehmen (Boden-Blend, Laubfarbe, Himmelhelligkeit), dann Lagune-Strand feinschleifen; Gras-Büschel als Billboards; Laub am Boden; Lichtstrahlen (Block C-Rest)
