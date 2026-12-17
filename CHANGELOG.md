@@ -2,6 +2,14 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-17 (13 Uhr) – Sebis Live-Feedback
+- **Kurvenpfeile** zeigten in die falsche Richtung: Spiegelung jetzt bei `cross>0` (Linkskurve in Fahrtrichtung). Geprüft per Render vor Index 312 (Linkskurve → „<<<“ auf dem Schild).
+- **Falsche Richtung:** fährt der Spieler >1 s gegen die Streckenrichtung (Blick·Tangente < −.35, Tempo > 3 m/s), kommt das Banner „Falsche Richtung!“ (alle 2,4 s) und ein rot pulsierender Rahmen (`.rhud.wrong`). Headless geprüft (t93).
+- **Bots spielen nach denselben Regeln:** Fähigkeiten erst ab 100/250/450 verdienten Punkten (vorher ignorierten Bots die Freischaltung → Raketen ab Sekunde 1), Ulti kostet 600 Punkte wie beim Spieler (vorher Zeit-Aufladung). Platztausch nicht, wenn der Bot schon führt.
+- **Platzierung am Start:** Startaufstellung liegt bei u≈.99 vor der Linie und zählte als „fast eine Runde“ – wer die Linie zuerst überquerte, fiel auf den letzten Platz. Fortschritt zieht jetzt auf Runde 1 vor der Hälfte bei u>.85 eine Runde ab. Rundenzählung über 3 Runden + Ziel geprüft (t94), Platz bleibt stabil.
+- **Kamera:** höher (2,1 m) und weiter hinten (4,6 m), Blickpunkt 9 m voraus – mehr Übersicht (Sebis Wunsch).
+- Bots beenden Rennen in beiden Welten (t75, keine Fehler).
+
 ## 2026-12-17 (Mittag 2) – Grafik-Qualitätssprung, Teil 1
 - **Karts:** Material-Upgrade nach Mesh-Namen in `prepareKart` – Reifen schwarzes Gummi (rough .93), Lack mit Clearcoat, Metall/Rahmen metallic, Glas, Lampen emissiv. Geprüft per Nahaufnahme (t83, drei Winkel).
 - **Fahrer sichtbar:** manifest `characters` je Kart-ID (blitz/brecher/trickser, Sitz `[0,.82,.38]`, Kart-Farbe), `attachCharacter` wartet auf Manifest. Geprüft (t82): alle 5 Karts haben Fahrer, 9–10 Meshes sichtbar, Box sitzt über dem Kart.

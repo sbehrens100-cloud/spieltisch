@@ -490,7 +490,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
  const chevBM=new T.MeshStandardMaterial({map:chevT,roughness:.6});
  for(let i=0;i<MS.length;i+=12){const a=MS[(i+12)%MS.length].tg,b=MS[(i-12+MS.length)%MS.length].tg;const cross=b.x*a.z-b.z*a.x;if(Math.abs(cross)<.32)continue;const s=MS[i];const outer=cross>0?1:-1;if(outer<0&&(i>SC_I0-16&&i<SC_I0+16||i>SC_I1-16&&i<SC_I1+16))continue;
   const p=s.p.clone().addScaledVector(s.n,outer*(ROADW/2+2.6));const g=new T.Group();const bd=new T.Mesh(new T.BoxGeometry(3.6,1.1,.12),chevBM);bd.position.y=1.0;g.add(bd);[-1.4,1.4].forEach(x=>{const po=new T.Mesh(new T.CylinderGeometry(.07,.07,1.1,6),woodM);po.position.set(x,.5,-.1);g.add(po)});
-  g.position.copy(p);g.lookAt(p.clone().addScaledVector(s.n,-outer));if(cross<0)g.scale.x=-1;g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(g)}
+  g.position.copy(p);g.lookAt(p.clone().addScaledVector(s.n,-outer));if(cross>0)g.scale.x=-1; /* cross>0 = Linkskurve in Fahrtrichtung +tg → Pfeile nach links */g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(g)}
  // Rote Banner-Flaggen entlang der Strecke
  const flagM=new T.MeshStandardMaterial({map:rtex('redflag.png'),transparent:true,alphaTest:.3,roughness:.7,side:T.DoubleSide});
  for(let i=30;i<MS.length;i+=70){const s=MS[i];const p=s.p.clone().addScaledVector(s.n,ROADW/2+3.2);const g=new T.Group();const pole=new T.Mesh(new T.CylinderGeometry(.08,.1,5,8),woodM);pole.position.y=2.5;g.add(pole);const f=new T.Mesh(new T.PlaneGeometry(1.5,2.0),flagM);f.position.set(.8,3.9,0);g.add(f);g.position.copy(p);g.lookAt(p.clone().add(s.n));g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(g)}
@@ -555,7 +555,7 @@ const warp=(k,dist)=>{const S=k.track==='sc'?SS:MS;const n=S.length;let i=k.trac
   const s=S[i];const p=s.p.clone().addScaledVector(s.n,k.me?0:k.lane);ringFx(k.x,k.z,0xb07cff);puff(k.x,.9,k.z,0xb07cff,12,5,.6,.9);
   k.x=p.x;k.z=p.z;k.h=Math.atan2(s.tg.x,s.tg.z);if(k.track==='sc')k.ss=i;else{k.si=i;const u=MS[i].u;if(uBefore<.6&&u>=.45)k.half=true;k.u=u}k.m.position.set(k.x,k.y,k.z);k.m.rotation.y=k.h;k.hitT=.3;
   ringFx(k.x,k.z,0xe9d8ff);puff(k.x,.9,k.z,0xffd23a,10,5,.6,.8);if(k.me){flash('Portal!');camBob=.2}};
- const useAb=(k,i,target)=>{const a=k.ch.ab[i];if(!a||k.cd[i]>0||k.spin>0||k.stun>0||state==='count'||k.fin)return false;if(k.me&&!k.unlocked[i])return false;
+ const useAb=(k,i,target)=>{const a=k.ch.ab[i];if(!a||k.cd[i]>0||k.spin>0||k.stun>0||state==='count'||k.fin)return false;if(!k.unlocked[i])return false; /* gilt für Spieler UND Bots */
   k.cd[i]=a.cd;const fwd=new T.Vector3(Math.sin(k.h),0,Math.cos(k.h));const rs=k.m.userData.sockets&&k.m.userData.sockets.AttackSocket_Rear;const back=rs?rs.getWorldPosition(new T.Vector3()).addScaledVector(fwd,-.8):k.m.position.clone().addScaledVector(fwd,-2.2);back.y=0;
   switch(a.id){
    case'boost':k.boost=Math.max(k.boost,2.2);puff(k.x,.5,k.z,0x66c4ff,10,6,.6);break;
@@ -588,7 +588,7 @@ const warp=(k,dist)=>{const S=k.track==='sc'?SS:MS;const n=S.length;let i=k.trac
  // Punkte klauen (Hai): nur was der Gegner hat; die Beute zählt beim Dieb wie erspielte Punkte
  const steal=(o,by,n)=>{n=Math.min(n,o.pts);if(n<=0)return;o.pts-=n;addPts(by,n,by.me?`+${n} geklaut`:null);if(o.me)flash(`-${n} Punkte (${by.name})`)};
  const waves=[];const starG=new T.OctahedronGeometry(.32,0),starM=new T.MeshStandardMaterial({color:0xffe28a,emissive:0xffb020,emissiveIntensity:1.6,roughness:.3});
- const useUlt=k=>{if(state==='count'||k.ultT>0||k.fin)return false;if(k.me){if(k.pts<RULT_COST)return false;if(k.ch.ult.id==='platztausch'&&[...karts].filter(x=>!x.fin).sort((a,b)=>b.prog-a.prog)[0]===k){flash('Du bist schon Erster!');return false}k.pts-=RULT_COST}else{if(k.ult<1)return false;k.ult=0}
+ const useUlt=k=>{if(state==='count'||k.ultT>0||k.fin)return false;if(k.me){if(k.pts<RULT_COST)return false;if(k.ch.ult.id==='platztausch'&&[...karts].filter(x=>!x.fin).sort((a,b)=>b.prog-a.prog)[0]===k){flash('Du bist schon Erster!');return false}k.pts-=RULT_COST}else{if(k.pts<RULT_COST)return false;if(k.ch.ult.id==='platztausch'&&[...karts].filter(x=>!x.fin).sort((a,b)=>b.prog-a.prog)[0]===k)return false;k.pts-=RULT_COST}
   const u=k.ch.ult.id;k.ultT=u==='ueberschall'?5:u==='erdbeben'?3:u==='raubzug'?5:u==='finsternis'?4:u==='turbo'?6:u==='eiszeit'?4:1.2;if(k.char)k.char.play('ultimate');
   if(u==='turbo'){k.boost=6;k.shield=Math.max(k.shield,6);k.wave.visible=true;if(k.me){banner('Turbo-Runde!');H('hflash').style.opacity=1;setTimeout(()=>H('hflash').style.opacity=0,900)}else flash(`${k.name}: Turbo-Runde!`)}
   if(u==='doppel'){const fwd=new T.Vector3(Math.sin(k.h),0,Math.cos(k.h));const fs=k.m.userData.sockets&&k.m.userData.sockets.AttackSocket_Front;const fp=fs?fs.getWorldPosition(new T.Vector3()):new T.Vector3(k.x+fwd.x*2,.9,k.z+fwd.z*2);
@@ -607,7 +607,7 @@ const warp=(k,dist)=>{const S=k.track==='sc'?SS:MS;const n=S.length;let i=k.trac
   if(by&&by!==o){addPts(by,25,by.me?'+25 Treffer':null)}if(o.me){H('hko').style.opacity=1;setTimeout(()=>H('hko').style.opacity=0,500)}};
 
  /* -- Punkte / HUD -- */
- const addPts=(k,n,txt)=>{k.pts+=n;k.earned+=n;if(k.bot)k.ult=Math.min(1,k.ult+n/RULT_COST);if(k.me){for(let i=0;i<3;i++)if(!k.unlocked[i]&&k.earned>=RUNLOCK[i]){k.unlocked[i]=true;flash(`${k.ch.ab[i].n} freigeschaltet!`);const sl=$$('.slot')[i];sl.classList.remove('lock');const lk=sl.querySelector('.lk');lk&&lk.remove()}if(txt)flash(txt)}};
+ const addPts=(k,n,txt)=>{k.pts+=n;k.earned+=n;if(k.bot){for(let i=0;i<3;i++)if(!k.unlocked[i]&&k.earned>=RUNLOCK[i])k.unlocked[i]=true}if(k.me){for(let i=0;i<3;i++)if(!k.unlocked[i]&&k.earned>=RUNLOCK[i]){k.unlocked[i]=true;flash(`${k.ch.ab[i].n} freigeschaltet!`);const sl=$$('.slot')[i];sl.classList.remove('lock');const lk=sl.querySelector('.lk');lk&&lk.remove()}if(txt)flash(txt)}};
  let flashT=0;const flash=t=>{const d=document.createElement('div');d.className='fx';d.textContent=t;d.style.top=(36+((flashT++)%3)*6)+'%';H('rhud').append(d);setTimeout(()=>d.remove(),1700)};
  const banner=(t,gold)=>{const b=H('hban');b.textContent=t;b.className='ban'+(gold?' gold':'');void b.offsetWidth;b.classList.add('show')};
  const rank=k=>[...karts].sort((a,b)=>b.prog-a.prog).indexOf(k)+1;
@@ -651,7 +651,7 @@ const warp=(k,dist)=>{const S=k.track==='sc'?SS:MS;const n=S.length;let i=k.trac
    k.botT-=dt;if(k.botT<=0&&state!=='count'&&!k.fin){k.botT=1.2+Math.random()*2;if(Math.random()<DIFF.ab){const fwd=new T.Vector3(Math.sin(k.h),0,Math.cos(k.h));let aheadK=null,behindK=null;karts.forEach(o=>{if(o===k)return;const d=new T.Vector3(o.x-k.x,0,o.z-k.z);const L=d.length();const dot=d.normalize().dot(fwd);if(L<45&&dot>.4)aheadK=o;if(L<14&&dot<-.4)behindK=o});
      const ids=k.ch.ab.map(a=>a.id);const tryA=id=>{const i=ids.indexOf(id);return i>=0&&k.cd[i]<=0&&useAb(k,i,aheadK)};const aheadD=aheadK?Math.hypot(aheadK.x-k.x,aheadK.z-k.z):99;
      (aheadK&&(tryA('rakete')||tryA('ramm')||(aheadD<6&&tryA('biss'))||tryA('stern')||tryA('fluch')||(aheadD<14&&tryA('welle'))||tryA('sog')))||(behindK&&(tryA('oel')||tryA('mine')||tryA('rauch')))||(Math.random()<.5&&(tryA('boost')||tryA('sprung')||tryA('portal')))||(behindK&&(tryA('schild')||tryA('panzer')))}
-    if(k.ult>=1&&!k.fin&&Math.random()<DIFF.ab*.8)useUlt(k)}
+    if(k.pts>=RULT_COST&&!k.fin&&Math.random()<DIFF.ab*.8)useUlt(k)}
    if(k.si>SC_I0-40&&k.si<SC_I0&&k.track==='main'&&!k.wantSC)k.wantSC=Math.random()<DIFF.ab*.6?1:-1;
    if(k.wantSC===1&&k.track==='main'&&k.si>=SC_I0-30&&k.si<SC_I0+30){const tp=SS[k.si<SC_I0-8?2:10].p;let want=Math.atan2(tp.x-k.x,tp.z-k.z);let d=want-k.h;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;st=Math.max(-1,Math.min(1,d*2.2))}
    if(k.si>SC_I1+30&&k.track==='main')k.wantSC=false;
@@ -675,6 +675,7 @@ const warp=(k,dist)=>{const S=k.track==='sc'?SS:MS;const n=S.length;let i=k.trac
    if(Math.abs(side)>lim&&!gate){const push=(Math.abs(side)-lim);k.x-=s.n.x*Math.sign(side)*push*.6;k.z-=s.n.z*Math.sign(side)*push*.6;k.v*=.96;if(push>.3&&Math.abs(k.v)>6){k.v*=.8;puff(k.x,.5,k.z,0xd9c39a,2,2,.4,.6);puff(k.x,.4,k.z,0xffe08a,6,7,.35,.18)}}
    // Übergang zur Abkürzung (erst wenn der Weg sich von der Straße gelöst hat)
    if(i>=SC_I0-6&&i<=SC_I0+40&&(k.me||k.wantSC===1)){const [j,dd]=nearest(SS,10,k.x,k.z,8);if(dd<SCW/2-.5&&j>=8&&j<=18){k.track='sc';k.ss=j;k.sc={in:true,s:j/SS.length}}}
+   if(k.me){const fw=Math.sin(k.h)*s.tg.x+Math.cos(k.h)*s.tg.z;if(fw<-.35&&Math.abs(k.v)>3&&state==='race'){k.wrongT=(k.wrongT||0)+dt;if(k.wrongT>1&&(!k.wrongShown||k.wrongShown<raceT-2.4)){banner('Falsche Richtung!');k.wrongShown=raceT;H('rhud').classList.add('wrong')}}else{k.wrongT=0;if(k.wrongShown){k.wrongShown=0;H('rhud').classList.remove('wrong')}}}
    const u=s.u;if(k.half&&u<.1&&k.u>.9){k.lap++;k.half=false;if(k.me&&k.lap<=RLAPS)flash(`Runde ${k.lap}/${RLAPS}`);if(k.lap>RLAPS&&!k.fin){k.fin=raceT;if(k.me)finishRace()}}if(u>.45&&u<.6)k.half=true;k.u=u}
   else{const [j,d]=nearest(SS,k.ss,k.x,k.z,20);k.ss=j;const s=SS[j];const side=sideOf(s,k.x,k.z);const lim=SCW/2+1.2;surf=.92;
    if(j<24&&Math.abs(side)>SCW/2+.6){k.track='main';k.si=SC_I0+Math.round(j*.5);k.sc={in:false,s:0}} // wieder zurück auf die Straße
@@ -700,10 +701,9 @@ const warp=(k,dist)=>{const S=k.track==='sc'?SS:MS;const n=S.length;let i=k.trac
   if(k.char){k.char.setBase(Math.abs(k.v)>2?'drive':'idle');k.char.steer(k.drift?k.driftDir*1.2:k.steer);k.char.brake(brk&&k.v>4?1:0);if(k.boost>0&&!k._boostAnim){k._boostAnim=true;k.char.play('boost')}if(k.boost<=0)k._boostAnim=false}
   // Timer
   for(let i=0;i<3;i++)if(k.cd[i]>0)k.cd[i]-=dt;['boost','shield','armor','stun','dash','hitT','smoke','curse','sogT','frenzy','slowT'].forEach(p=>{if(k[p]>0)k[p]-=dt});if(k.ultT>0){k.ultT-=dt;if(k.ultT<=0)k.wave.visible=false}
-  if(k.bot&&state==='race')k.ult=Math.min(1,k.ult+dt*.012*DIFF.ab);
   if(k.smoke>0)maxV*=.65;
   // Fortschritt
-  k.prog=k.fin?100-k.fin*.001:k.lap+uMain(k);
+  {const um=uMain(k);k.prog=k.fin?100-k.fin*.001:k.lap+um-(k.lap===1&&!k.half&&um>.85?1:0)} // Startaufstellung (u≈.99 vor der Linie) zählt nicht als fast eine Runde
   // Fallen
   traps.forEach(tr=>{if(tr.owner===k&&tr.t>(tr.kind==='mine'?28:20))return;if(tr.arm>0)return;const dd=(tr.x-k.x)**2+(tr.z-k.z)**2;if(dd<tr.r*tr.r&&k.y<.6){if(tr.kind==='oel'){if(k.spin<=0&&k.hitT<=0&&tr.owner!==k)hit(k,tr.owner,1.1)}else if(tr.kind==='mine'){if(tr.owner!==k||tr.t<28){hit(k,tr.owner,1.4);tr.t=0;ringFx(tr.x,tr.z,0xff6a20);puff(tr.x,.8,tr.z,0xff8a30,16,8,.7,1.3)}}else if(tr.kind==='rauch'){if(tr.owner!==k)k.smoke=.4}}});
   // Münzen / Kisten
@@ -743,7 +743,7 @@ const warp=(k,dist)=>{const S=k.track==='sc'?SS:MS;const n=S.length;let i=k.trac
  let camBob=0;const CAMFX=store.get('r_camfx',1);const windStreaks=[];for(let i=0;i<14;i++){const w=new T.Sprite(new T.SpriteMaterial({map:puffT,color:0xffffff,transparent:true,opacity:0,depthWrite:false,depthTest:false}));w.t=Math.random();w.live=false;w.visible=false;w.renderOrder=5;scene.add(w);windStreaks.push(w)} // 0 = ruhige Kamera, 1 = volle Effekte
  function camera(dt){if(window.__camLock){const L=window.__camLock;cam.position.set(L.pos[0],L.pos[1],L.pos[2]);cam.lookAt(L.look[0],L.look[1],L.look[2]);cam.far=2000;cam.updateProjectionMatrix();return}const k=player;const fwd=new T.Vector3(Math.sin(k.h),0,Math.cos(k.h));const right=new T.Vector3(fwd.z,0,-fwd.x);const spd=Math.min(1,Math.abs(k.v)/27);
   const look=(k.drift?k.driftDir*.9:k.steer*.6)*spd*CAMFX; // vorausschauend in Kurven
-  const tgt=new T.Vector3(k.x,0,k.z).addScaledVector(fwd,-(3.6-spd*.5*CAMFX)).addScaledVector(right,-look*.6).add(new T.Vector3(0,1.5-spd*.32*CAMFX+k.y*.6,0)); /* schnell = tiefer */const lk=new T.Vector3(k.x,.85+k.y*.8,k.z).addScaledVector(fwd,7).addScaledVector(right,look*2.2);
+  const tgt=new T.Vector3(k.x,0,k.z).addScaledVector(fwd,-(4.6-spd*.4*CAMFX)).addScaledVector(right,-look*.6).add(new T.Vector3(0,2.1-spd*.25*CAMFX+k.y*.6,0)); /* schnell = tiefer */const lk=new T.Vector3(k.x,.9+k.y*.8,k.z).addScaledVector(fwd,9).addScaledVector(right,look*2.2);
   if(camBob>0)camBob-=dt;
   if(!camInit){camPos.copy(tgt);camLook.copy(lk);camInit=true}const f=1-Math.pow(.001,dt);camPos.lerp(tgt,f*(k.spin>0?.4:1));camLook.lerp(lk,f);
   cam.position.copy(camPos);bills.forEach(b=>{b.rotation.y=Math.atan2(camPos.x-b.position.x,camPos.z-b.position.z)});karts.forEach(o=>{if(!o.me)o.m.visible=o.m.position.distanceToSquared(camPos)>5.5});if(shake>0){shake-=dt;cam.position.x+=(Math.random()-.5)*shake*.6*CAMFX;cam.position.y+=(Math.random()-.5)*shake*.4*CAMFX}if(camBob>0)cam.position.y-=Math.sin(camBob/.35*Math.PI)*.35*CAMFX;const nowS=performance.now()/1000;if(spd>.3){const vib=(spd-.3)*.02*CAMFX*(k.boost>0?2.2:1);cam.position.y+=Math.sin(nowS*41)*vib;cam.position.x+=Math.sin(nowS*53+1)*vib*.6} // Fahrt-Vibration
