@@ -1487,6 +1487,49 @@ function prepareKart(T,asset,ch){const src=asset.scene||asset;const root=src.clo
  const sockets={};['AttackSocket_Rear','AttackSocket_Front','ShieldSocket','UltimateSocket','CameraTarget'].forEach(n=>{const o=root.getObjectByName(n);if(o)sockets[n]=o});
  const seat=root.getObjectByName('DriverSeat');g.userData={wheels,flames,sockets,glb:true,root,driver:drv,seat,animations:asset.animations||[]};return g}
 
+// Fahrzeug-LOD: nur Geometrien wechseln; Radpivots, Materialien und Sockets bleiben identisch.
+// Vertex-Clustering je Material mit Normalen- und UV-Bins, damit harte Kanten und UV-Inseln erhalten bleiben.
+function rSimplifyKartGeo(T,g){
+ const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;
+ if(!p||!n||g.groups.length||g.morphAttributes.position||Object.keys(g.attributes).some(k=>!['position','normal','uv'].includes(k)))return null;
+ const count=g.index?g.index.count:p.count;if(count<900||count%3)return null;
+ g.computeBoundingBox();const b=g.boundingBox,size=b.getSize(new T.Vector3()),cell=Math.max(size.x,size.y,size.z)*.045;
+ if(!Number.isFinite(cell)||cell<=0)return null;
+ const map=new Map(),remap=new Uint32Array(p.count),pos=[],norm=[],tex=[];
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i),nx=n.getX(i),ny=n.getY(i),nz=n.getZ(i),u=uv?uv.getX(i):0,v=uv?uv.getY(i):0;
+  if(![x,y,z,nx,ny,nz,u,v].every(Number.isFinite))return null;
+  const key=[Math.floor((x-b.min.x)/cell),Math.floor((y-b.min.y)/cell),Math.floor((z-b.min.z)/cell),Math.round(nx*2),Math.round(ny*2),Math.round(nz*2),Math.floor(u*12),Math.floor(v*12)].join(',');
+  let j=map.get(key);if(j===undefined){j=pos.length/3;map.set(key,j);pos.push(x,y,z);norm.push(nx,ny,nz);if(uv)tex.push(u,v)}remap[i]=j;
+ }
+ const out=[],seen=new Set(),a=new T.Vector3(),bb=new T.Vector3(),cc=new T.Vector3(),ab=new T.Vector3(),ac=new T.Vector3();
+ for(let i=0;i<count;i+=3){
+  const ia=remap[g.index?g.index.getX(i):i],ib=remap[g.index?g.index.getX(i+1):i+1],ic=remap[g.index?g.index.getX(i+2):i+2];
+  if(ia===ib||ib===ic||ic===ia)continue;
+  a.fromArray(pos,ia*3);bb.fromArray(pos,ib*3);cc.fromArray(pos,ic*3);if(ab.subVectors(bb,a).cross(ac.subVectors(cc,a)).lengthSq()<1e-14)continue;
+  // Gleich orientierte doppelte Flächen entfernen, Gegenflächen erhalten.
+  const key=ia<ib&&ia<ic?ia+','+ib+','+ic:ib<ic?ib+','+ic+','+ia:ic+','+ia+','+ib;
+  if(seen.has(key))continue;seen.add(key);out.push(ia,ib,ic);
+ }
+ if(out.length<12||out.length>count*.85)return null;
+ // Nicht genutzte Cluster entfernen, damit der GPU-Upload ebenfalls kleiner wird.
+ const used=new Map(),pp=[],nn=[],tt=[];for(let i=0;i<out.length;i++){const old=out[i];let id=used.get(old);if(id===undefined){id=pp.length/3;used.set(old,id);pp.push(...pos.slice(old*3,old*3+3));nn.push(...norm.slice(old*3,old*3+3));if(uv)tt.push(...tex.slice(old*2,old*2+2))}out[i]=id}
+ const low=new T.BufferGeometry();low.setAttribute('position',new T.Float32BufferAttribute(pp,3));low.setAttribute('normal',new T.Float32BufferAttribute(nn,3));if(uv)low.setAttribute('uv',new T.Float32BufferAttribute(tt,2));low.setIndex(out);low.computeBoundingBox();low.computeBoundingSphere();return low;
+}
+const R_KART_LOD={niedrig:22,mittel:34,hoch:48,ultra:65};
+function rKartLOD(T,model){
+ const entries=[];const root=model.userData.root;if(!root)return null;
+ root.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.geometry||!o.material||Array.isArray(o.material)||o.material.transparent||o.material.alphaTest>0)return;
+  // Fahrer, Effekt-Anker und Flammen nicht vereinfachen.
+  for(let p=o;p&&p!==root;p=p.parent)if(p===model.userData.driver||/Socket|DriverSeat/.test(p.name))return;
+  const high=o.geometry;const low=rSimplifyKartGeo(T,high);if(low)entries.push({mesh:o,high,low});
+ });
+ let level=0;return {entries,get level(){return level},update(distance,quality){const threshold=R_KART_LOD[quality]||48;
+  const next=level?+(distance>threshold*.83):+(distance>threshold);
+  if(next!==level){for(const e of entries)e.mesh.geometry=next?e.low:e.high;level=next}return level},
+  dispose(){for(const e of entries){e.mesh.geometry=e.high;e.low.dispose()}entries.length=0;level=0}};
+}
+
 /* ---------- Kart-Modell (prozeduraler Platzhalter: nur solange das GLB lädt oder wenn es fehlt) ---------- */
 function buildKart(T,ch,hero){
  const g=new T.Group();const col=hero?0xd8301f:ch.col;const buggy=ch.body==='buggy',hover=ch.body==='hover';
@@ -1908,7 +1951,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
    if(ud.driver)ud.driver.visible=false;const anchor=ud.seat||ud.root;anchor.add(root);k.char=RCharacter(T,root,a.animations);k.charRoot=root;return}catch(e){console.warn('Charakter-GLB fehlt/fehlerhaft, nutze Kart-Fahrer:',e)}}
   if(ud.driver){ud.driver.visible=true}};
  const mkKart=(ch,isMe,grid)=>{const m=buildKart(T,ch,isMe);scene.add(m);
-  loadKartGLB(KART_GLB[ch.id]||'blitz').then(asset=>{if(!alive)return;swapModel(k,prepareKart(T,asset,{...ch,recolor:KART_RECOLOR[ch.id]}));return attachCharacter(k)}).then(()=>precompile()).catch(e=>{console.warn('Kart-GLB konnte nicht geladen werden, Platzhalter bleibt:',e);glbFailed=true});const s=MS[(MS.length-3-grid*4)%MS.length];const off=(grid%2?1:-1)*2.6;const p=s.p.clone().addScaledVector(s.n,off);
+  loadKartGLB(KART_GLB[ch.id]||'blitz').then(asset=>{if(!alive)return;swapModel(k,prepareKart(T,asset,{...ch,recolor:KART_RECOLOR[ch.id]}));if(!isMe)k.lod=rKartLOD(T,k.m);return attachCharacter(k)}).then(()=>precompile()).catch(e=>{console.warn('Kart-GLB konnte nicht geladen werden, Platzhalter bleibt:',e);glbFailed=true});const s=MS[(MS.length-3-grid*4)%MS.length];const off=(grid%2?1:-1)*2.6;const p=s.p.clone().addScaledVector(s.n,off);
   const k={ch,me:isMe,m,x:p.x,z:p.z,y:0,vy:0,h:Math.atan2(s.tg.x,s.tg.z),v:0,steer:0,si:MS.length-3-grid*4,ss:0,track:'main',u:s.u,prog:0,lap:1,half:false,fin:0,pts:0,earned:0,
    cd:[0,0,0],ult:0,ultT:0,boost:0,shield:0,armor:0,spin:0,stun:0,dash:0,smoke:0,air:0,spinAcc:0,hitT:0,sc:{in:false,s:0},slot:0,unlocked:[false,false,false],bot:!isMe,botT:Math.random()*2,lane:off,wantSC:false,name:ch.name};
   m.position.set(k.x,0,k.z);m.rotation.y=k.h;return k};let glbFailed=false;
@@ -2154,7 +2197,7 @@ const warp=(k,dist)=>{const S=k.track==='sc'?SS:MS;const n=S.length;let i=k.trac
   if(state==='count'){countT-=dt;const c=H('hcnt');const n=Math.ceil(countT);if(countT>0.4){c.textContent=n>3?'':n;c.className='cnt'}else{c.textContent='LOS!';c.className='cnt go';if(countT<=0){state='race';c.textContent='';raceT=0}}}
   if(state==='race'||state==='done'){raceT+=dt;karts.forEach(k=>stepKart(k,dt));collide();stepRockets(dt)}
   const nowA=performance.now();anims.forEach(f=>f(nowA));stepFx(dt);studio.update(dt);aim();camera(dt);treeInst.forEach(i=>i.update(cam,nowA));bushInst.forEach(i=>i.update(cam,nowA));rockInst.forEach(i=>i.update(cam,nowA));mountInst.forEach(i=>i.update(cam,nowA));crystalInst.forEach(c=>c.inst.update(cam,nowA));plantInst.forEach(i=>i.update(cam,nowA));karts.forEach(k=>{if(k.char)k.char.update(dt);if(k.blob)k.blob.set(k.x,k.y,k.z,k.h)});hudT+=dt;if(hudT>.1){hudT=0;hud()}}
- const post=makePost(T,renderer,scene,cam);let usePost=Q0.post;const draw=()=>{if(usePost)post.render();else renderer.render(scene,cam)};
+ const post=makePost(T,renderer,scene,cam);let usePost=Q0.post;const draw=()=>{for(const k of karts)if(k.lod)k.lod.update(k.m.position.distanceTo(cam.position),qLevel);if(usePost)post.render();else renderer.render(scene,cam)};
  // Grafikprofil live anwenden (Pixelverhältnis, Nachbearbeitung, Schatten); Vegetationsdichte erst beim nächsten Start
  function applyQ(level){const q=RQUAL[level];if(!q)return;qLevel=level;renderer.setPixelRatio(Math.min(q.pr,devicePixelRatio||1));renderer.setSize(innerWidth,innerHeight,false);post.resize();usePost=q.post;
   const sh=q.shadow>0;if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.isMesh&&o.material)o.material.needsUpdate=true})}
@@ -2173,7 +2216,7 @@ const warp=(k,dist)=>{const S=k.track==='sc'?SS:MS;const n=S.length;let i=k.trac
    if(qSel==='auto'&&state==='race'){autoT++;const ix=RQ_ORDER.indexOf(qLevel);/* Auto-Grafik nach Render-Zeit (nicht fps, die der Limiter deckelt): >15 ms runter, <5,5 ms rauf */if((fpsNow<45||drawAvg>15)&&ix>0&&autoT>=2){applyQ(RQ_ORDER[ix-1]);autoT=0;toast('Grafik automatisch auf „'+qLevel+'“ gesetzt ('+drawAvg.toFixed(1)+' ms/Frame)')}else if(drawAvg<5.5&&ix<RQ_ORDER.length-1&&autoT>=6){applyQ(RQ_ORDER[ix+1]);autoT=0}}}}
  let last0=performance.now(),drawAvg=8;
  const onResize=()=>{renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();post&&post.resize()};addEventListener('resize',onResize);
- const api={destroy(){if(!alive)return;alive=false;removeEventListener('keydown',onKey);removeEventListener('keyup',onKey);removeEventListener('pointermove',onMove);removeEventListener('resize',onResize);post&&post.dispose();studio.dispose();skid.dispose();grandstand.dispose();treeInst.forEach(i=>i.dispose());rockInst.forEach(i=>i.dispose());mountInst.forEach(i=>i.dispose());crystalInst.forEach(c=>c.inst.dispose());plantInst.forEach(i=>i.dispose());bushInst.forEach(i=>i.dispose());karts.forEach(k=>{k.char&&k.char.dispose();k.blob&&k.blob.dispose()});renderer.dispose();el.remove();document.body.classList.remove('has3d');const i=SCENES.indexOf(api);i>=0&&SCENES.splice(i,1)}};SCENES.push(api);
+ const api={destroy(){if(!alive)return;alive=false;removeEventListener('keydown',onKey);removeEventListener('keyup',onKey);removeEventListener('pointermove',onMove);removeEventListener('resize',onResize);post&&post.dispose();studio.dispose();skid.dispose();grandstand.dispose();treeInst.forEach(i=>i.dispose());rockInst.forEach(i=>i.dispose());mountInst.forEach(i=>i.dispose());crystalInst.forEach(c=>c.inst.dispose());plantInst.forEach(i=>i.dispose());bushInst.forEach(i=>i.dispose());karts.forEach(k=>{k.lod&&k.lod.dispose();k.char&&k.char.dispose();k.blob&&k.blob.dispose()});renderer.dispose();el.remove();document.body.classList.remove('has3d');const i=SCENES.indexOf(api);i>=0&&SCENES.splice(i,1)}};SCENES.push(api);
  // Debug-Gruppen (Fehlersuche schwarze Rechtecke): window.__dbg.hide('sprites'), .show('sprites'), .list()
  const DBG_CLASSES={sprites:o=>o.isSprite,bills:o=>bills.includes(o),instanced:o=>o.isInstancedMesh,transparent:o=>o.isMesh&&!o.isInstancedMesh&&o.material&&o.material.transparent,alphatest:o=>o.isMesh&&o.material&&o.material.alphaTest>0,karts:o=>karts.some(k=>k.m===o),water:o=>o.isMesh&&o.material&&o.material.userData&&o.material.userData.sh,planes:o=>o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry',basic:o=>o.isMesh&&o.material&&o.material.type==='MeshBasicMaterial',coins:o=>coins.some(c=>c.m===o),crates:o=>crates.some(c=>c.m===o),wind:o=>windStreaks.includes(o),smoke:o=>parts.some(q=>q.m===o)};
  const dbgHidden={};window.__dbg={classes:Object.keys(DBG_CLASSES),list(){const out={};scene.traverse(o=>{for(const [n,f] of Object.entries(DBG_CLASSES))if(f(o))out[n]=(out[n]||0)+1});return out},hide(n){const f=DBG_CLASSES[n];if(!f)return 'unknown';const arr=dbgHidden[n]=dbgHidden[n]||[];scene.traverse(o=>{if(f(o)&&o.visible){o.visible=false;arr.push(o)}});return arr.length},show(n){(dbgHidden[n]||[]).forEach(o=>o.visible=true);dbgHidden[n]=[]},showAll(){Object.keys(dbgHidden).forEach(n=>this.show(n))},shadows(b){renderer.shadowMap.enabled=b;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})},
