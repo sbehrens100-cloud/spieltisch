@@ -88,6 +88,11 @@ function fSoftTex(T,kind){const c=document.createElement('canvas');c.width=c.hei
  else if(kind==='spark'){const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,240,200,.9)');g.addColorStop(.6,'rgba(255,150,60,.35)');g.addColorStop(1,'rgba(255,80,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
  else {const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.5,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+function fSeaNormal(T){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const img=x.createImageData(256,256);const h=new Float32Array(257*257);
+ const waves=[[3,1,.9,.2],[5,-2,.7,1.1],[-2,6,.5,2.3],[8,3,.35,.7],[-6,-5,.3,3.1],[11,-7,.2,1.9],[14,9,.15,.4]];
+ for(let y=0;y<=256;y++)for(let x2=0;x2<=256;x2++){let v=0;for(const[a,b,amp,ph]of waves)v+=amp*Math.sin((a*x2+b*y)/256*Math.PI*2+ph);h[y*257+x2]=v}
+ for(let y=0;y<256;y++)for(let x2=0;x2<256;x2++){const dx=(h[y*257+((x2+1)%256)]-h[y*257+((x2+255)%256)])*.9,dy=(h[((y+1)%256)*257+x2]-h[((y+255)%256)*257+x2])*.9;const l=Math.hypot(dx,dy,1);const i=(y*256+x2)*4;img.data[i]=(-dx/l*.5+.5)*255;img.data[i+1]=(-dy/l*.5+.5)*255;img.data[i+2]=(1/l*.5+.5)*255;img.data[i+3]=255}
+ x.putImageData(img,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
 /* ================= Spiel ================= */
 GAMEFN.schiffe=(root,{diff,bots},api)=>{
  const bot=bots[0];const T=THREE;
@@ -122,12 +127,7 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
  const cloudM=new T.MeshStandardMaterial({color:0xffffff,roughness:1,emissive:0xd9e6f2,emissiveIntensity:.3,fog:false});
  for(let i=0;i<14;i++){const c=new T.Group();const n=3+rnd(4);for(let j=0;j<n;j++){const s=new T.Mesh(new T.SphereGeometry(5+Math.random()*7,10,8),cloudM);s.position.set(j*7-n*3.5,Math.random()*2-(j%2),Math.random()*4);s.scale.y=.5;c.add(s)}const a=Math.random()*Math.PI*2,rr=200+Math.random()*90;c.position.set(Math.cos(a)*rr,45+Math.random()*40,Math.sin(a)*rr);c.scale.setScalar(1+Math.random());scene.add(c)}
  /* ---- Meer: PBR-Wasser mit Wellen (Vertex) und zwei laufenden Normal-Schichten, Reflexe aus dem Himmel ---- */
- const normalTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const img=x.createImageData(256,256);const h=new Float32Array(257*257);for(let i=0;i<h.length;i++)h[i]=0;
-  // Summe von Sinus-Wellen → Höhenfeld, daraus Normalen
-  const waves=[[3,1,.9,.2],[5,-2,.7,1.1],[-2,6,.5,2.3],[8,3,.35,.7],[-6,-5,.3,3.1],[11,-7,.2,1.9],[14,9,.15,.4]];
-  for(let y=0;y<=256;y++)for(let x2=0;x2<=256;x2++){let v=0;for(const[a,b,amp,ph]of waves)v+=amp*Math.sin((a*x2+b*y)/256*Math.PI*2+ph);h[y*257+x2]=v}
-  for(let y=0;y<256;y++)for(let x2=0;x2<256;x2++){const dx=(h[y*257+((x2+1)%256)]-h[y*257+((x2+255)%256)])*.9,dy=(h[((y+1)%256)*257+x2]-h[((y+255)%256)*257+x2])*.9;const l=Math.hypot(dx,dy,1);const i=(y*256+x2)*4;img.data[i]=(-dx/l*.5+.5)*255;img.data[i+1]=(-dy/l*.5+.5)*255;img.data[i+2]=(1/l*.5+.5)*255;img.data[i+3]=255}
-  x.putImageData(img,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t})();
+ const normalTex=fSeaNormal(T);
  const seaMat=new T.MeshPhysicalMaterial({color:0x0b3550,roughness:.12,metalness:0,normalMap:normalTex,normalScale:new T.Vector2(.55,.55),envMapIntensity:1.0,clearcoat:.3,clearcoatRoughness:.15});
  seaMat.onBeforeCompile=sh=>{sh.uniforms.uT={value:0};seaMat.userData.sh=sh;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <begin_vertex>','vec3 transformed=vec3(position);float wx=transformed.x,wz=transformed.y;transformed.z+=.045*sin(wx*.9+uT*1.4)+.03*sin(wz*1.3-uT*1.1+wx*.4)+.02*sin((wx+wz)*2.1+uT*2.2);');

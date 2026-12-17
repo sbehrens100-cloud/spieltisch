@@ -97,6 +97,8 @@ function RInstancer(T,scene,geosByLod,dist,max,hideNear){const hide2=(hideNear||
   update(cam,now){if(now-lastT<(hide2?60:250))return;lastT=now;const counts=lods.map(()=>0);const cp=cam.position;
    items.forEach(it=>{if(hide2&&it.p.distanceToSquared(cp)<hide2)return;const d=it.p.distanceTo(cp);let l=0;while(l<dist.length&&d>dist[l])l++;if(l>=lods.length)return;const i=counts[l]++;lods[l].forEach(im=>{im.setMatrixAt(i,it.m);if(it.c!=null&&im.instanceColor!==undefined)im.setColorAt&&im.setColorAt(i,new T.Color(it.c))})});
    lods.forEach((parts,l)=>parts.forEach(im=>{im.count=counts[l];im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}))},
+  // Eine LOD-Stufe nachträglich ersetzen (z. B. prozedural → GLB, sobald geladen)
+  setLod(l,parts){(lods[l]||[]).forEach(im=>{scene.remove(im);im.dispose()});lods[l]=parts.map(({geo,mat})=>{const im=new T.InstancedMesh(geo,mat,max);im.count=0;im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;im.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(im);return im});lastT=-1},
   get count(){return items.length},lods,items,
   dispose(){lods.flat().forEach(im=>{scene.remove(im);im.dispose()})}};
  return api}
