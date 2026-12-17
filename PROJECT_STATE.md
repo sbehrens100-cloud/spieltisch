@@ -1,5 +1,9 @@
 # PROJECT_STATE – Spieltisch
 
+## 2026-12-17 – ChatGPT: Start/Ziel-Tribüne (Grafikentwurf)
+- Ersetzt die bisherige Vier-Stufen-Tribüne durch sechs Betonränge, Sitzschalen, Treppen, Stahlgeländer und geneigtes Dach; stilisierte sitzende 3D-Zuschauer statt Kugeln. Fünf InstancedMesh-Gruppen, Schatten auf Baukörpern, Zuschauerzahl nach Start-Grafikprofil; deterministische Positionen. Bäume, große Felsen und Unterholz werden aus dem Grundriss ausgeschlossen. Keine Änderungen an Strecke, Fahrphysik oder Spielregeln.
+- Prüfung: JS-Parser für Quellcode und gebaute HTML-Skripte, Three.js r160 Geometrie-/Abstands-/Dispose-Test in beiden Welten und vier Dichteprofilen bestanden. Kein WebGL-Render, keine Testfahrt und keine FPS-Messung möglich; vor Merge offen. Stacked Branch `feat/rallye-grandstand` auf `feat/rallye27-body-chatgpt` (nicht live).
+
 ## 2026-12-17 – ChatGPT: Rallye 27 Karosserie (Entwurf)
 - Neue organische Karosserie als echtes GLB: 24 geschlossene Loft-Formen für Nase, Seitenkästen, Splitter, Diffusor, Lufteinlassrippen und Leuchten. Bestehende Räder, Motor, Cockpit, Rahmen, 64 Knoten und 14 Anker bleiben erhalten.
 - Reproduzierbar mit `node blender/scripts/rallye27_body.cjs INPUT.glb OUTPUT.glb` (Node 18+, keine Abhängigkeiten). Ausgangsdatei: Rallye 27 aus add6c59. In dieser Umgebung kein Blender/bpy und kein direkter Browserzugriff; GLB direkt aus Geometrie erzeugt, keine neue .blend-Datei, kein Ingame-Test. Geprüft: neue Flächen nicht degeneriert, positive Volumina, endliche Einheitsnormalen, UVs, GLB-Header und Pufferlängen. 66.625 Dreiecke (inkl. instanzierter Radknoten), 2.694.828 Bytes. Noch über 40k Zielbudget; visuelle Abnahme, LOD und Blender-Import offen.
