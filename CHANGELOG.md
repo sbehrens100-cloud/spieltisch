@@ -2,6 +2,10 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-17 – ChatGPT: Notfall-Rollback des neuen Fleet-Wassers
+- Live-Fehler von Sebi: Browser hängt / lädt nicht mehr nach Veröffentlichung 37361c1. Ursache noch nicht reproduziert; der teurere Wasser-Shader ist ein Verdacht, keine bestätigte Diagnose. CI 50083462426 hatte den Kurztest bestanden, aber keine reale Hardware-Performance abgesichert.
+- Laufzeitdateien, Build, Tests und Workflow werden exakt auf den zuvor veröffentlichten Stand 61832611 zurückgesetzt; der bestandene Fleet-Treffermarkertest (50080833758) und alle früheren Grafikverbesserungen bleiben erhalten. Keine Änderung der Spielregeln. Neue Wasserentwicklung bleibt im Git-Verlauf erhalten. Branch fix/fleet-water-rollback. Rückrollentscheidung wegen Live-Störung; erneute Live-Bestätigung durch Sebi erforderlich. Vor erneuter Wasserfreigabe günstiger Shader, messbare Framezeit und echter Gerätevergleich.
+
 ## 2026-12-17 – ChatGPT: Fleet Battle – neues offenes Meer
 - Sebis visuelle Rückmeldung: Wasser dunkel und künstlich. Alte wiederholte Normal-Textur und getrennten Horizontring durch eine durchgehende Wasserfläche mit sieben gerichteten Wellen, analytischen Normalen, blaugrüner Eigenfarbe, Fresnel-Himmelsreflexion, Sonnenlicht, weichen Schaumkämmen und Dunst ersetzt. Detaillierte Wellen werden nach Pixelgröße ausgeblendet; niedriges Profil reduziert Gitter und Details. Ringwellen an echten Schüssen, Kontaktwasser nur an sichtbaren Schiffen; keine Offenlegung ungetroffener Gegner. Permanente Treffer-/Sinkmarker und Regeln bleiben erhalten. Wasser bleibt absichtlich undurchsichtig; Reflexionen sind analytisch, keine zusätzliche Spiegelkamera. Shader erhält keine echten gerichteten Schatten, stattdessen lokales Kontaktwasser.
 - Browser-QA erweitert um tatsächlichen Pixelreadback des animierten Wasser-Shaders, Ringwellen und Screenshots; bestehender Treffermarkertest bleibt. Syntax bestanden; Browserprüfung, visuelle Abnahme, Hardware-FPS offen. Branch `feat/fleet-realistic-water`. Lagunenwasser noch nicht verändert.
