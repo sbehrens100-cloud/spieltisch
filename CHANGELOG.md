@@ -13,6 +13,8 @@ Format: Datum · Wer · Was. Neueste Einträge oben.
 - **Schlucht-Abschnitt (gestaltet, nicht zufällig):** Streckenindex 370–500 (rund um den Wasserfall) – Terrain-Maske `canyonW()` hebt die Hänge beidseitig auf 30–45 m; Klippen (`klippe.glb`) alle 16 m beidseitig + Bergkamm-Reihe dahinter, deterministisch (pr(i)); Fels-Layer im Boden-Shader (4. Splat-Kanal `splatR`, triplanar, neue kachelbare Felstextur `rock.webp`/`rock_n.webp` – die alte war ein Moos-Foto und kachelte sichtbar); Wasserfall 32 m hoch vor Klippenwand, zwei Streifen-Lagen + Tint-Ebene, Becken PBR.
 - **Fahrbahn/Logik unverändert:** Karts bleiben auf y=0, Terrain hebt sich erst ab 14 m neben der Strecke. Bots beenden Rennen in beiden Welten (t75: Lagune 120 s, Wald 100 s, keine Fehler).
 - Test-Hook: `window.__rennen.MS`, `.WF` für Kamera-Tests.
+- **Kamera-Geschwindigkeitsgefühl:** bei Tempo tiefer und näher am Kart, FOV 60→72 (+7 Boost), leichte Fahrt-Vibration (Sinus, kein Zufalls-Jitter), Kurvenneigung, 14 Fahrtwind-Streifen (Sprites, radial zum Fluchtpunkt) ab ~55 % Tempo/Boost. Alles über `r_camfx` abschaltbar (ruhige Kamera).
+- **Streckenbegrenzung:** Holzpfosten+Seil (ca. 480 Einzel-Meshes) ersetzt durch Leitplanken-Band (W-Profil-Textur, Metall) + instanzierte Stahlpfosten je Seite und rot/weiß/schwarze Reifenstapel an den Außenkurven (deterministisch nach Krümmung, 3 Reifen hoch). Bots fahren weiter beide Welten durch (t75: Lagune 100 s, Wald 160 s, keine Fehler).
 - Offen (siehe TODO): schwarzes Quadrat sporadisch nahe Wasserfall (3× in Headless-Screenshots gesehen, Raycast fand nichts – vermutlich Textur noch nicht geladen), Kamera-Geschwindigkeitsgefühl, Streckenbegrenzung, Kurven-Kulisse außerhalb der Schlucht.
 
 ## 2026-12-17 (Mittag) · Claude
