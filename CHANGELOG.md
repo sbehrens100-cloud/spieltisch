@@ -2,6 +2,11 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-17 – ChatGPT: Rallye 27 Karosserie (Entwurf)
+- Neue organische Karosserie als echtes GLB: 24 geschlossene Loft-Formen für Nase, Seitenkästen, Splitter, Diffusor, Lufteinlassrippen und Leuchten. Bestehende Räder, Motor, Cockpit, Rahmen, 64 Knoten und 14 Anker bleiben erhalten.
+- Reproduzierbar mit `node blender/scripts/rallye27_body.cjs INPUT.glb OUTPUT.glb` (Node 18+, keine Abhängigkeiten). Ausgangsdatei: Rallye 27 aus add6c59. In dieser Umgebung kein Blender/bpy und kein direkter Browserzugriff; GLB direkt aus Geometrie erzeugt, keine neue .blend-Datei, kein Ingame-Test. Geprüft: neue Flächen nicht degeneriert, positive Volumina, endliche Einheitsnormalen, UVs, GLB-Header und Pufferlängen. 66.625 Dreiecke (inkl. instanzierter Radknoten), 2.694.828 Bytes. Noch über 40k Zielbudget; visuelle Abnahme, LOD und Blender-Import offen.
+- Arbeitsbranch `feat/rallye27-body-chatgpt`, nicht live. Original bleibt in main unverändert.
+
 ## 2026-12-17 (15:30) – Blender Phase 2: Referenz-Kart „Rallye 27“ ausmodelliert
 - `blender/scripts/kart_build.py` (Quelle `blender/src/rallye-27.blend`, Original `konzept/alt/karts_orig/`): Karosserie mit Bevel + Kantenwinkel-Glättung (rundere Formen); **Räder komplett neu** – Reifen aus Querschnittsprofil (4 Umfangsrillen, Seitenwandwulst) + 56 Profilblöcke, offener Felgenring mit 5 Doppelspeichen, Nabe, 5 Radmuttern, Bremsscheibe + Sattel (Akzentfarbe); **sichtbare Federung** (Schraubenfeder-Helix + Dämpfer je Rad); **Auspuffanlage** (gebogene Rohre zu den Exhaust-Sockets, Chrom-Endrohre); **Motorblock** mit 4 Zylindern + Luftfilter; **Heckspoiler** (Carbon) mit Endplatten und Streben; Sitz = Leder. 70k Dreiecke (vorher 38k), 2,1 MB (später LOD/Quantisierung).
 - Alle Sockets (Attack/Exhaust/Shield/Ultimate/DriverSeat/CameraTarget) bleiben erhalten; Rad-Knoten `Wheel_*` als Empties mit Kindern – Lenken/Rollen funktioniert wie vorher.

@@ -3,7 +3,7 @@
 ## Wer macht was
 | Aufgabe | Wer | Status |
 |---|---|---|
-| (hier eintragen, bevor man anfängt) | | |
+| Rallye 27 Karosserie, Branch feat/rallye27-body-chatgpt | ChatGPT | GLB-Entwurf erstellt; Blender-Import, visuelle Browserabnahme und Bot-LOD offen |
 
 ## Offen (nach Priorität)
 0. **Entscheidung Sebi: Babylon.js + Havok?** Claude-Empfehlung: bei three.js bleiben (gleiche Grafikbasis, Gewinn nur Physik, Umstieg = Neubau aller 3D-Teile). Wenn doch gewünscht: eigenes Projekt/Branch, Rallye zuerst, mehrere Sitzungen.
