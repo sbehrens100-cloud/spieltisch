@@ -32,7 +32,17 @@ async function board(id){
    vier:async()=>{await domClick(page,'.c4col[data-c="3"]');await page.locator('#c4 .c4d').first().waitFor({state:'attached'});},
    memory:async()=>{await domClick(page,'.mpc[data-i="0"]');await domClick(page,'.mpc[data-i="1"]');await wait(1000);},
    ttt:async()=>{await domClick(page,'.tc[data-i="4"]');assert.equal(await page.locator('.tc[data-i="4"]').textContent(),'✕');},
-   schiffe:async()=>{await page.waitForFunction(()=>window.__flotte?.assetModels===5,{},{timeout:90000});await domClick(page,'#fgo');assert.equal(await page.evaluate(()=>window.__flotte.phase),'play');await page.evaluate(()=>{const f=window.__flotte;f.setTarget(0);f.fire();f.step(4)});await page.waitForFunction(()=>window.__flotte.foe.shot[0]===1,{},{timeout:20000});}
+   schiffe:async()=>{await page.waitForFunction(()=>window.__flotte?.assetModels===5,{},{timeout:90000});await domClick(page,'#fgo');assert.equal(await page.evaluate(()=>window.__flotte.phase),'play');await page.evaluate(()=>{const f=window.__flotte;f.setTarget(0);f.fire();f.step(4)});await page.waitForFunction(()=>window.__flotte.foe.shot[0]===1,{},{timeout:20000});
+    const result=await page.evaluate(()=>{const f=window.__flotte,details=[];
+     const marker=(side,cell)=>f.marks.children.find(m=>m.userData.side===side&&m.userData.cell===cell);
+     for(const side of ['own','enemy']){const bd=side==='own'?f.mine:f.foe,s=bd.ships.find(s=>!s.sunk&&s.hits===0&&s.len>1),si=bd.ships.indexOf(s),cells=bd.occ.map((v,i)=>v===si?i:-1).filter(i=>i>=0),miss=bd.occ.findIndex((v,i)=>v<0&&!bd.shot[i]);
+      f.resolve(bd,side,cells[0],side==='enemy');f.resolve(bd,side,miss,side==='enemy');f.render();
+      const hit=marker(side,cells[0])?.userData.kind,water=marker(side,miss)?.userData.kind,hidden=marker(side,cells[1])===undefined,unrevealed=side!=='enemy'||!f.shipObjs[side][si].visible;
+      for(const i of cells.slice(1))f.resolve(bd,side,i,side==='enemy');f.render();f.step(20);f.render();
+      details.push({side,hit,water,hidden,unrevealed,sunk:s.sunk,afterSink:f.shipObjs[side][si].userData.sink,markers:cells.map(i=>marker(side,i)?.userData.kind),overlays:cells.every(i=>marker(side,i)?.children.every(m=>m.material.depthTest===false)),unshot:bd.shot.every((v,i)=>!!v===!!marker(side,i))});
+     }return details});
+    for(const d of result){assert.equal(d.hit,'hit');assert.equal(d.water,'miss');assert.equal(d.hidden,true);assert.equal(d.unrevealed,true);assert.equal(d.sunk,true);assert.equal(d.afterSink,1);assert.ok(d.markers.every(m=>m==='sunk'));assert.equal(d.overlays,true);assert.equal(d.unshot,true)}
+    fs.writeFileSync(output+'/fleet-markers.json',JSON.stringify(result,null,2));await shot(page,'fleet-after-sink');}
   };
   await actions[id]();await shot(page,id);checks.push(id+': gestartet und Spielaktion ausgeführt');
  }finally{await page.close()}
@@ -74,11 +84,12 @@ async function race(world,mobile=false){
   for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break}catch{}await wait(100)}
   browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   // Einzeln in eigenen Seiten: keine überlebenden Szenen oder WebGL-Kontexte.
-  for(const id of ['wuerfel','ludo','maumau','schach','muehle','schiffe','vier','memory','ttt']){try{await board(id)}catch(e){errors.push(id+': '+e.stack)}}
-  try{await allKarts()}catch(e){errors.push('alle-karts: '+e.stack)}
-  for(const [world,mobile] of [['wald',false],['lagune',false],['stadion',false],['stadion',true]]){try{await race(world,mobile)}catch(e){errors.push(world+': '+e.stack)}}
+  const fleetOnly=process.argv.includes('--fleet-only');
+  for(const id of (fleetOnly?['schiffe']:['wuerfel','ludo','maumau','schach','muehle','schiffe','vier','memory','ttt'])){try{await board(id)}catch(e){errors.push(id+': '+e.stack)}}
+  if(!fleetOnly)try{await allKarts()}catch(e){errors.push('alle-karts: '+e.stack)}
+  for(const [world,mobile] of (fleetOnly?[]:[['wald',false],['lagune',false],['stadion',false],['stadion',true]])){try{await race(world,mobile)}catch(e){errors.push(world+': '+e.stack)}}
  }finally{
   if(browser)await browser.close();server.kill();fs.writeFileSync(output+'/report.json',JSON.stringify({checks,errors},null,2));console.log(JSON.stringify({checks,errors},null,2));
  }
- if(errors.length||checks.length!==14)process.exitCode=1;
+ if(errors.length||checks.length!==(process.argv.includes('--fleet-only')?1:14))process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1});

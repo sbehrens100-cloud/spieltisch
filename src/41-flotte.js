@@ -292,10 +292,21 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
   ghostG.clear();if(setup){const s=mine.ships[selShip];for(const k of fCells(s)){const m=new T.Mesh(new T.PlaneGeometry(.96,.96),hiMat);m.rotation.x=-Math.PI/2;m.position.copy(cellPos('own',k)).setY(.075);ghostG.add(m)}}
   else if(play&&!over){const s=mine.ships[atkShip];if(s)for(const k of fCells(s)){const m=new T.Mesh(new T.PlaneGeometry(.96,.96),new T.MeshBasicMaterial({color:0x7fe0c0,transparent:true,opacity:.22,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.copy(cellPos('own',k)).setY(.075);ghostG.add(m)}}
   tgtRing.visible=target!=null;if(target!=null)tgtRing.position.copy(cellPos('enemy',target)).setY(.08);
-  // Schuss-Marker (Wasser = heller Ring, Treffer = Feuer bleibt)
-  marks.clear();for(const side of['own','enemy']){const bd=side==='own'?mine:foe;bd.shot.forEach((v,i)=>{if(!v||bd.occ[i]>=0)return;const m=new T.Mesh(new T.RingGeometry(.1,.3,20),missMat);m.rotation.x=-Math.PI/2;m.position.copy(cellPos(side,i)).setY(.07);marks.add(m)})}
+  // Permanente, vom Feuer und vom sinkenden Modell unabhängige Schuss-Marker.
+  marks.clear();for(const side of ['own','enemy']){const bd=side==='own'?mine:foe;bd.shot.forEach((v,i)=>{if(!v)return;const si=bd.occ[i],kind=si<0?'miss':bd.ships[si].sunk?'sunk':'hit';const m=shotMarker(kind);
+   m.position.copy(cellPos(side,i)).setY(.16);m.userData={side,cell:i,kind};marks.add(m)})}
   if(plan)renderPlan()}
- const marks=new T.Group();scene.add(marks);const missMat=new T.MeshBasicMaterial({color:0xdff3ff,transparent:true,opacity:.75,depthWrite:false});
+ const marks=new T.Group();marks.name='FleetShotMarkers';scene.add(marks);
+ const markerMat=(color,opacity=1)=>new T.MeshBasicMaterial({color,transparent:opacity<1,opacity,depthWrite:false,depthTest:false,toneMapped:false,fog:false,side:T.DoubleSide});
+ const mm={miss:markerMat(0xdff3ff,.9),hit:markerMat(0xff5148),sink:markerMat(0xff5148,.42),edge:markerMat(0xff7668),dark:markerMat(0x371014,.85)};
+ const mg={ring:new T.RingGeometry(.13,.25,28),tile:new T.PlaneGeometry(.88,.88),border:new T.RingGeometry(.51,.61,4),bar:new T.PlaneGeometry(.62,.10),diamond:new T.PlaneGeometry(.32,.32),outline:new T.PlaneGeometry(.39,.39)};
+ function shotMarker(kind){const g=new T.Group();
+  const add=(geo,mat,angle=0,level=0)=>{const m=new T.Mesh(geo,mat);m.rotation.set(-Math.PI/2,0,angle);m.position.y=level*.003;m.renderOrder=10+level;g.add(m)};
+  if(kind==='miss')add(mg.ring,mm.miss);
+  else if(kind==='hit'){add(mg.bar,mm.hit,Math.PI/4,2);add(mg.bar,mm.hit,-Math.PI/4,2)}
+  else{add(mg.tile,mm.sink,0,0);add(mg.border,mm.edge,Math.PI/4,1);add(mg.outline,mm.dark,Math.PI/4,2);add(mg.diamond,mm.hit,Math.PI/4,3)}
+  return g;
+ }
  function renderPlan(){const mk=(id,side)=>{const bd=side==='own'?mine:foe;const el2=H(id);let h='<span></span>'+[...Array(10)].map((_,i)=>`<span class="ax">${i+1}</span>`).join('');
    for(let r=0;r<10;r++){h+=`<span class="ax">${'ABCDEFGHIJ'[r]}</span>`;for(let c=0;c<10;c++){const i=r*10+c,sh=bd.occ[i],s=sh>=0?bd.ships[sh]:null,v=bd.shot[i],known=side==='own'||(s&&s.sunk);const cls=['fcell',known&&s?'ship':'',phase==='setup'&&side==='own'&&sh===selShip?'ssel':'',v&&s?(s.sunk?'sunk':'hit'):v?'miss':'',side==='enemy'&&target===i?'tgt':''].filter(Boolean).join(' ');
     const en=phase==='setup'?side==='own':phase==='play'&&turn==='player'&&!busy&&(side==='enemy'?!v:!!s&&!s.sunk);const mark=v&&s?(s.sunk?'◆':'×'):v?'○':known&&s&&fCells(s)[0]===i?FTYPES[s.t].code:'';h+=`<button class="${cls}" data-i="${i}" ${en?'':'disabled'}>${mark}</button>`}}
@@ -311,8 +322,8 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
  let last=performance.now(),fpsN=0,fpsT=0;const onResize=()=>{renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();setFocus(focus)};addEventListener('resize',onResize);
  function loop(ts){if(!isAlive)return;requestAnimationFrame(loop);const dt=Math.min(.1,(ts-last)/1000);last=ts;if(plan)return;now+=dt;tick(dt);placeCam();renderer.render(scene,cam);fpsN++;fpsT+=dt;if(fpsT>1){H('ffps').textContent=Math.round(fpsN/fpsT)+' fps · Grafik: '+qLevel;fpsN=0;fpsT=0}}
  requestAnimationFrame(loop);
- const destroy=()=>{if(!isAlive)return;isAlive=false;removeEventListener('pointerdown',onDown);removeEventListener('pointermove',onMove);removeEventListener('pointerup',onUp);removeEventListener('pointercancel',onUp);removeEventListener('keydown',onKey);removeEventListener('resize',onResize);[PF,PS,PG,PW].forEach(p=>p.dispose());for(const side of ['own','enemy'])shipGroups[side].children.forEach(freeFallback);renderer.dispose();el.remove();document.body.classList.remove('has3d','flotte')};
+ const destroy=()=>{if(!isAlive)return;isAlive=false;removeEventListener('pointerdown',onDown);removeEventListener('pointermove',onMove);removeEventListener('pointerup',onUp);removeEventListener('pointercancel',onUp);removeEventListener('keydown',onKey);removeEventListener('resize',onResize);[PF,PS,PG,PW].forEach(p=>p.dispose());Object.values(mg).forEach(g=>g.dispose());Object.values(mm).forEach(m=>m.dispose());marks.clear();scene.remove(marks);for(const side of ['own','enemy'])shipGroups[side].children.forEach(freeFallback);renderer.dispose();el.remove();document.body.classList.remove('has3d','flotte')};
  SCENES.push({destroy});const mo=new MutationObserver(()=>{if(!root.isConnected){destroy();mo.disconnect()}});mo.observe(document.body,{childList:true});
  setFocus('own');camS.dist=40;camS.pitch=1.2;ev('Flotte bereitmachen – Schiffe verschieben oder direkt starten');render();
- window.__flotte={camD,camS,M,get assetModels(){return Object.keys(shipAssets).length},step(sec){for(let i=0;i<sec*30;i++){now+=1/30;tick(1/30)}},get mine(){return mine},get foe(){return foe},fire,selectCell,launch,resolve,scene,cam,shipObjs,fires,get phase(){return phase},set phase(v){phase=v},get turn(){return turn},setTarget(i){target=i},render,botTurn,get over(){return over}};
+ window.__flotte={camD,camS,M,get assetModels(){return Object.keys(shipAssets).length},marks,step(sec){for(let i=0;i<sec*30;i++){now+=1/30;tick(1/30)}},get mine(){return mine},get foe(){return foe},fire,selectCell,launch,resolve,scene,cam,shipObjs,fires,get phase(){return phase},set phase(v){phase=v},get turn(){return turn},setTarget(i){target=i},render,botTurn,get over(){return over}};
 };

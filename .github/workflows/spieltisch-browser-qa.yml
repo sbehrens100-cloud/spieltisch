@@ -1,7 +1,7 @@
 name: Spieltisch Browser QA
 on:
   push:
-    branches: ['feat/spieltisch-release-qa']
+    branches: ['feat/spieltisch-release-qa', 'fix/fleet-hit-markers']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +25,12 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/qa" --no-audit --no-fund playwright@1.51.1
           "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install --with-deps chromium
       - name: Test local build, do not deploy
-        run: NODE_PATH="$RUNNER_TEMP/qa/node_modules" node tests/browser-smoke.cjs
+        run: |
+          if [ "$GITHUB_REF_NAME" = 'fix/fleet-hit-markers' ]; then
+            NODE_PATH="$RUNNER_TEMP/qa/node_modules" node tests/browser-smoke.cjs --fleet-only
+          else
+            NODE_PATH="$RUNNER_TEMP/qa/node_modules" node tests/browser-smoke.cjs
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
