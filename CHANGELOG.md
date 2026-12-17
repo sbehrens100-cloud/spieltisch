@@ -2,6 +2,10 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-17 – ChatGPT: Fleet Battle – neues offenes Meer
+- Sebis visuelle Rückmeldung: Wasser dunkel und künstlich. Alte wiederholte Normal-Textur und getrennten Horizontring durch eine durchgehende Wasserfläche mit sieben gerichteten Wellen, analytischen Normalen, blaugrüner Eigenfarbe, Fresnel-Himmelsreflexion, Sonnenlicht, weichen Schaumkämmen und Dunst ersetzt. Detaillierte Wellen werden nach Pixelgröße ausgeblendet; niedriges Profil reduziert Gitter und Details. Ringwellen an echten Schüssen, Kontaktwasser nur an sichtbaren Schiffen; keine Offenlegung ungetroffener Gegner. Permanente Treffer-/Sinkmarker und Regeln bleiben erhalten. Wasser bleibt absichtlich undurchsichtig; Reflexionen sind analytisch, keine zusätzliche Spiegelkamera. Shader erhält keine echten gerichteten Schatten, stattdessen lokales Kontaktwasser.
+- Browser-QA erweitert um tatsächlichen Pixelreadback des animierten Wasser-Shaders, Ringwellen und Screenshots; bestehender Treffermarkertest bleibt. Syntax bestanden; Browserprüfung, visuelle Abnahme, Hardware-FPS offen. Branch `feat/fleet-realistic-water`. Lagunenwasser noch nicht verändert.
+
 ## 2026-12-17 – ChatGPT: Dauerhafte Fleet-Battle-Treffermarker
 - Sebis Live-Test: getroffene und versenkte Schiffsfelder waren nach Feuer/Sinkanimation nicht mehr erkennbar. Ursache: 3D-Markierung zeigte ausschließlich Wasserfehlschüsse. Beide Spielfelder erhalten dauerhafte Symbole aus dem Schusszustand: weißer Ring (Wasser), rotes X (Treffer), rote Kachel mit Raute (versenkt). Sichtbar unabhängig von Modellen, Wasserwellen und Partikeln; unbeschossene Gegnerfelder bleiben verborgen. Sinkanimation und Spielregeln unverändert. Gemeinsame Geometrien/Materialien beim Szenenende freigeben. Browserprüfung prüft Treffer, Wasser, verborgene Felder und Marker nach 20 Sekunden Sinkanimation beider Seiten; gezielter Workflow läuft für `fix/fleet-hit-markers`. Syntaxprüfung bestanden, Browserabnahme noch offen.
 
