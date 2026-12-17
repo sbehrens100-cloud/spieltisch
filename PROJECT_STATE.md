@@ -1,5 +1,9 @@
 # PROJECT_STATE – Spieltisch
 
+## 2026-12-17 – ChatGPT: Fahrzeug-LOD (Entwurf)
+- Gegner-Karts behalten Nahgeometrie, in der Ferne werden ausschließlich geeignete statische Mesh-Geometrien durch vereinfachte Varianten ersetzt (Vertex-Clustering mit Normalen-/UV-Bins). Räder/Pivots, Sockets, Materialien, Fahrer, transparente Effekte und Spielphysik bleiben unverändert. Spieler-Kart und Garage bleiben in voller Detailstufe. Profilabhängige Distanz 22/34/48/65 m mit 17 % Hysterese; eigene LOD-Geometrien werden beim Verlassen freigegeben.
+- Prüfung: JS-Parser für Quellcode und gebaute Skripte; echte Rallye-27-GLB-Primitivdaten (vor Laufzeit-Meshmerge) 66625 → 55927 Dreiecke (16 % weniger), 10 vereinfachte Primitiv-Instanzen. Indexgrenzen, endliche Bounding-Spheres, Umschaltung/Hysterese aller vier Profile, Freigabe getestet. Tatsächliche GPU-FPS, Darstellung nach Meshmerge, sämtliche anderen Karts und Browserfahrt nicht gemessen. Keine neuen GLB-Dateien; Laufzeit-LOD. Branch `feat/rallye-kart-lod` auf `feat/rallye-grandstand`, nicht live.
+
 ## 2026-12-17 – ChatGPT: Start/Ziel-Tribüne (Grafikentwurf)
 - Ersetzt die bisherige Vier-Stufen-Tribüne durch sechs Betonränge, Sitzschalen, Treppen, Stahlgeländer und geneigtes Dach; stilisierte sitzende 3D-Zuschauer statt Kugeln. Fünf InstancedMesh-Gruppen, Schatten auf Baukörpern, Zuschauerzahl nach Start-Grafikprofil; deterministische Positionen. Bäume, große Felsen und Unterholz werden aus dem Grundriss ausgeschlossen. Keine Änderungen an Strecke, Fahrphysik oder Spielregeln.
 - Prüfung: JS-Parser für Quellcode und gebaute HTML-Skripte, Three.js r160 Geometrie-/Abstands-/Dispose-Test in beiden Welten und vier Dichteprofilen bestanden. Kein WebGL-Render, keine Testfahrt und keine FPS-Messung möglich; vor Merge offen. Stacked Branch `feat/rallye-grandstand` auf `feat/rallye27-body-chatgpt` (nicht live).
