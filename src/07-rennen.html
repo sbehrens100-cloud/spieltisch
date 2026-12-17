@@ -1,5 +1,28 @@
 <style>
 /* ===== Rallye: 3D-Kart-Rennen – Fahrerwahl + HUD ===== */
+/* Garage: Kart-Auswahl mit 3D-Vorschau */
+.rgar{position:relative;min-height:calc(100vh - 90px);padding:10px 16px 30px;pointer-events:auto;background:radial-gradient(ellipse at 50% 0%,rgba(255,200,120,.18),transparent 55%),linear-gradient(#262120,#15100e 60%,#0d0a08);border-radius:18px;overflow:hidden}
+.rgar .rtop{display:flex;align-items:center;gap:12px;margin-bottom:8px}.rgar .rtitle{flex:1;text-align:center;font:italic 900 clamp(26px,4.2vw,44px)/1 "Nunito Sans";color:#fff;text-shadow:0 3px 0 #000,0 0 24px rgba(255,210,80,.35)}.rgar .rhint{font:800 12px "Nunito Sans";color:#bbb}
+.rgrid{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.rgrid{grid-template-columns:1fr}}
+.rlist{display:grid;gap:6px;max-height:70vh;overflow:auto;padding-right:4px}
+.rk{--c:#fff;display:flex;align-items:center;gap:10px;background:#1b1715;border:2px solid #2a2622;border-radius:12px;padding:6px 8px;color:#fff;font:800 14px "Nunito Sans";cursor:pointer;text-align:left;transition:transform .15s,box-shadow .15s}
+.rk img{width:54px;height:54px;border-radius:9px;background:#0d0a08;object-fit:cover;flex:none}.rk span{display:grid}.rk small{font-weight:700;color:#aaa;font-size:11px}.rk b{color:var(--c)}
+.rk:hover{transform:translateX(3px)}.rk.on{border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent)}
+.rview{display:grid;grid-template-columns:1fr 320px;gap:14px;align-items:stretch}
+@media(max-width:1100px){.rview{grid-template-columns:1fr}}
+.rcanvas{position:relative;min-height:380px;height:min(52vh,520px);border-radius:16px;background:radial-gradient(ellipse at 50% 60%,#3a322c,#120e0b 70%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.06),0 14px 30px rgba(0,0,0,.6);overflow:hidden}
+.rcanvas .rload{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 14px "Nunito Sans";color:#ddd;background:#0008;padding:6px 12px;border-radius:9px;pointer-events:none}
+.rinfo{background:linear-gradient(#1b1715,#0f0c0a);border-radius:16px;padding:14px 16px;box-shadow:0 0 0 2px rgba(255,255,255,.06)}
+.rinfo h2{font:italic 900 30px/1 "Nunito Sans";margin:0 0 4px;text-transform:uppercase;text-shadow:0 2px 0 #000}.rinfo .rklasse{font:800 12px "Nunito Sans";color:#bbb;margin-bottom:10px}
+.rinfo .rstats{display:grid;gap:5px;margin-bottom:10px}.rinfo .st{display:grid;grid-template-columns:104px 1fr 22px;align-items:center;gap:8px;font:800 11.5px "Nunito Sans";color:#ddd}
+.rinfo .bar{height:8px;border-radius:4px;background:#2a2622;overflow:hidden}.rinfo .bar i{display:block;height:100%;border-radius:4px;box-shadow:0 0 8px currentColor}.rinfo .st b{text-align:right}
+.rinfo .rabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}.rinfo .ab{text-align:center;font:800 11px/1.2 "Nunito Sans";color:#eee}
+.rinfo .ab .ic{width:100%;aspect-ratio:1;border-radius:11px;background:#23201d;box-shadow:inset 0 0 0 2px rgba(255,255,255,.1);display:grid;place-items:center;margin-bottom:4px;position:relative}.rinfo .ab .ic svg{width:60%;height:60%}
+.rinfo .ab .k{position:absolute;top:-7px;left:-5px;background:#111;color:#fff;font:900 11px/1 "Nunito Sans";padding:3px 6px;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}.rinfo .ab.ult .k{background:var(--c);color:#111}.rinfo .ab.ult .ic{box-shadow:inset 0 0 0 2px var(--c),0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.rinfo .rdesc{font-size:13px;color:#ccc;margin:0;line-height:1.45}
+body.has3d .rgar{background:transparent}
+
 .rsel{position:relative;min-height:calc(100vh - 90px);padding:10px 16px 30px;pointer-events:auto;
  background:radial-gradient(ellipse at 50% 0%,rgba(255,200,120,.22),transparent 55%),linear-gradient(#2b2320,#15100e 60%,#0d0a08);border-radius:18px;overflow:hidden}
 .rsel::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(255,255,255,.025) 118px 120px),repeating-linear-gradient(0deg,transparent 0 118px,rgba(255,255,255,.025) 118px 120px);pointer-events:none}

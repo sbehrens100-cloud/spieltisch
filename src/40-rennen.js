@@ -16,6 +16,11 @@ const RI={ // Icons (SVG) für Attacken
  rauch:'<svg viewBox="0 0 48 48"><circle cx="16" cy="30" r="9" fill="#9a9a9a"/><circle cx="28" cy="26" r="11" fill="#b5b5b5"/><circle cx="36" cy="32" r="7" fill="#8a8a8a"/><circle cx="24" cy="16" r="7" fill="#c8c8c8"/></svg>',
  sprung:'<svg viewBox="0 0 48 48"><path d="M6 38l24-14v14z" fill="#d9a520"/><path d="M6 38h24" stroke="#8a6a10" stroke-width="3"/><path d="M30 20c4-8 8-10 12-10" stroke="#4fc3ff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M38 6l6 4-5 5z" fill="#4fc3ff"/></svg>',
  ult_trickser:'<svg viewBox="0 0 48 48"><path d="M10 18h20l-4-6h6l8 9-8 9h-6l4-6H10z" fill="#ff5fa0"/><path d="M38 32H18l4 6h-6l-8-9 8-9h6l-4 6h20z" fill="#9b6bff" opacity=".9"/></svg>',
+ ult_turbo:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="none" stroke="#57f3eb" stroke-width="5" stroke-dasharray="70 25"/><path d="M14 24l8-10v7h8l-8 10v-7z" fill="#fff"/></svg>',
+ ult_doppel:'<svg viewBox="0 0 48 48"><path d="M12 4l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM36 4l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM12 26l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM36 26l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffda42"/></svg>',
+ ult_eiszeit:'<svg viewBox="0 0 48 48"><path d="M24 4v40M7 14l34 20M7 34l34-20" stroke="#9fe8ff" stroke-width="4" stroke-linecap="round"/><path d="M24 4l-5 6M24 4l5 6M24 44l-5-6M24 44l5-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+ ult_breitseite:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="7" fill="#ffc676"/><path d="M24 4v8M24 36v8M4 24h8M36 24h8M10 10l6 6M32 32l6 6M38 10l-6 6M16 32l-6 6" stroke="#ff6a3a" stroke-width="4" stroke-linecap="round"/></svg>',
+ ult_frosch:'<svg viewBox="0 0 48 48"><path d="M6 40c6-22 14-30 30-32" stroke="#a3f650" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M30 6l12 2-4 11z" fill="#a3f650"/><ellipse cx="10" cy="40" rx="6" ry="3" fill="#5a9a2a"/></svg>',
  ult_rosa:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#ff5fa0"/></svg>',
  ult_blau:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#3a7bd5"/></svg>',
  // Hai (Garage-Kart 2) – neue Attacken
@@ -29,32 +34,41 @@ const RI={ // Icons (SVG) für Attacken
  fluch:'<svg viewBox="0 0 48 48"><path d="M24 6c-9 0-14 7-14 14 0 9 7 12 7 20h14c0-8 7-11 7-20 0-7-5-14-14-14z" fill="#b07cff"/><circle cx="18" cy="20" r="3" fill="#2a1a4a"/><circle cx="30" cy="20" r="3" fill="#2a1a4a"/><path d="M17 42h14" stroke="#2a1a4a" stroke-width="3"/></svg>',
  ult_mond:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#2a1a4a"/><path d="M30 8a17 17 0 1 0 10 28 13 13 0 0 1-10-28z" fill="#ffd23a"/><path d="M10 10l2 3 3 1-3 1-2 3-2-3-3-1 3-1z" fill="#fff"/></svg>'
 };
-const RCHARS=[
- {id:'blitz',name:'Blitz',col:0xf2c020,ui:'#f2c020',hair:0x5a3a1a,stats:[5,2,3],speed:1.08,grip:1.0,body:'flach',
-  ab:[{id:'boost',n:'Boost',cd:7},{id:'oel',n:'Ölspur',cd:9},{id:'schild',n:'Schild',cd:12}],ult:{id:'ueberschall',n:'Überschall',ic:'ult_blitz'},
-  desc:'Der Schnellste im Feld. Boost, Ölspur für Verfolger, Schild gegen Treffer. Ulti: 5 Sekunden Überschall – nichts hält dich auf.'},
- {id:'brecher',name:'Brecher',col:0x4caf3c,ui:'#5ed44a',hair:0x222222,stats:[2,5,2],speed:.96,grip:1.1,body:'buggy',
-  ab:[{id:'ramm',n:'Rammstoß',cd:8},{id:'mine',n:'Minen',cd:9},{id:'panzer',n:'Panzerung',cd:12}],ult:{id:'erdbeben',n:'Erdbeben',ic:'ult_brecher'},
-  desc:'Schwer und stark. Rammt Gegner weg, legt Minen, ist gepanzert. Ulti: Erdbeben – alle anderen Fahrer sind 3 Sekunden gelähmt.'},
- {id:'trickser',name:'Trickser',col:0x9b3fd6,ui:'#b55cff',hair:0x7a2bb5,stats:[3,3,5],speed:1.0,grip:.95,body:'hover',
-  ab:[{id:'rakete',n:'Rakete',cd:7},{id:'rauch',n:'Rauch',cd:9},{id:'sprung',n:'Sprung',cd:8}],ult:{id:'platztausch',n:'Platztausch',ic:'ult_trickser'},
-  desc:'Der Gerissene. Zielsuchende Rakete, Rauchwolke, großer Sprung für Stunts. Ulti: Platztausch – du tauschst mit dem Erstplatzierten.'},
- // Aus der Turbo-Tails-Garage übernommen (Modelle hai.glb / mondzauber.glb), Attacken neu für den Spieltisch
- {id:'hai',name:'Hai',col:0x2a7fd6,ui:'#4fa3ff',hair:0x1a3a7a,stats:[4,3,4],speed:1.04,grip:1.0,body:'flach',
-  ab:[{id:'biss',n:'Biss',cd:8},{id:'welle',n:'Welle',cd:10},{id:'sog',n:'Sog',cd:9}],ult:{id:'raubzug',n:'Raubzug',ic:'ult_hai'},
-  desc:'Der Räuber. Biss klaut dem Vordermann Punkte, Welle wirbelt alle vor dir herum, Sog bremst den Gegner vor dir und zieht dich ran. Ulti: Raubzug – 5 Sekunden Raserei, jeder Rempler klaut 30 Punkte.'},
- {id:'mondzauber',name:'Mondzauber',col:0x6b3fb5,ui:'#b07cff',hair:0x3a1a6a,stats:[3,2,5],speed:1.0,grip:1.05,body:'flach',
-  ab:[{id:'stern',n:'Sternschnuppe',cd:7},{id:'portal',n:'Portal',cd:12},{id:'fluch',n:'Fluch',cd:10}],ult:{id:'finsternis',n:'Mondfinsternis',ic:'ult_mond'},
-  desc:'Der Magier. Sternschnuppen-Fächer nach vorn, Portal springt dich 25 Meter die Strecke entlang, Fluch verdreht dem Vordermann die Lenkung. Ulti: Mondfinsternis – 4 Sekunden Dunkelheit, alle anderen werden langsam.'},
- // Nur als Bots (Reserve; bei 5 wählbaren Fahrern fahren die vier nicht gewählten als Bots)
- {id:'rosa',name:'Rosa',col:0xff5fa0,ui:'#ff5fa0',hair:0xff8ac0,stats:[4,2,4],speed:1.02,grip:1,body:'flach',bot:true,
-  ab:[{id:'boost',n:'Boost',cd:7},{id:'rakete',n:'Rakete',cd:8},{id:'schild',n:'Schild',cd:12}],ult:{id:'ueberschall',n:'Überschall',ic:'ult_rosa'}},
- {id:'blau',name:'Kobalt',col:0x3a7bd5,ui:'#5a9bf5',hair:0x1a3a7a,stats:[3,4,3],speed:1.0,grip:1,body:'buggy',bot:true,
-  ab:[{id:'rakete',n:'Rakete',cd:8},{id:'mine',n:'Minen',cd:9},{id:'panzer',n:'Panzerung',cd:12}],ult:{id:'erdbeben',n:'Erdbeben',ic:'ult_blau'}}
+const RCHARS=[ // die 10 Karts aus der Turbo-Tails-Garage (Modelle assets/karts/<id>.glb, Fahrwerte und Attacken vom Spieltisch)
+ {id:'rallye-27',name:'Rallye 27',klasse:'Allrounder',col:0x57f3eb,ui:'#57f3eb',gstats:[7,7,7,7,7,7],stats:[4,4,4],speed:1.0,grip:1.0,acc:1.0,weight:7,body:'flach',
+  ab:[{id:'boost',n:'Boost',cd:7},{id:'schild',n:'Schild',cd:12},{id:'rakete',n:'Rakete',cd:7}],ult:{id:'turbo',n:'Turbo-Runde',ic:'ult_turbo'},trick:'Perfekter Start',
+  desc:'Ideal für deine erste Runde auf dem Caldera Circuit. Verzeiht kleine Lenkfehler, erreicht auf langen Geraden aber kein Spitzentempo. Boost · Schild · Rakete. Ulti: Turbo-Runde – 6 Sekunden Boost und Schild zugleich.'},
+ {id:'hai-speed',name:'Hai-Speed',klasse:'Tempo in Steilkurven',col:0x66c5ff,ui:'#66c5ff',gstats:[9,6,7,8,4,8],stats:[4,4,4],speed:1.024,grip:1.0,acc:0.98,weight:8,body:'flach',
+  ab:[{id:'biss',n:'Biss',cd:8},{id:'welle',n:'Welle',cd:10},{id:'sog',n:'Sog',cd:9}],ult:{id:'raubzug',n:'Raubzug',ic:'ult_hai'},trick:'Flossen-Boost',
+  desc:'Hält in schnellen Steilkurven die Linie und zieht am Ausgang vorbei. Auf Sand verlierst du schnell den Anschluss. Biss · Welle · Sog. Ulti: Raubzug – 5 Sekunden Boost, jeder Rempler klaut 30 Punkte.'},
+ {id:'brummblitz',name:'Brummblitz',klasse:'Blitzstart',col:0xffda42,ui:'#ffda42',gstats:[6,10,9,8,6,3],stats:[3,2,4],speed:0.988,grip:1.03,acc:1.06,weight:3,body:'flach',
+  ab:[{id:'boost',n:'Boost',cd:7},{id:'stern',n:'Sternschnuppe',cd:7},{id:'sprung',n:'Sprung',cd:8}],ult:{id:'doppel',n:'Doppelzündung',ic:'ult_doppel'},trick:'Zweiter Anlauf',
+  desc:'Kommt nach einem Treffer sofort wieder auf Touren. Halte dich aus dem Gedränge schwerer Karts heraus. Boost · Sternschnuppe · Sprung. Ulti: Doppelzündung – Vier Sterne auf einmal und ein kräftiger Schub.'},
+ {id:'eisdrift',name:'Eisdrift',klasse:'Drift-Profi',col:0xff9fce,ui:'#ff9fce',gstats:[6,8,9,10,4,5],stats:[3,2,5],speed:0.988,grip:1.03,acc:1.02,weight:5,body:'flach',
+  ab:[{id:'oel',n:'Ölspur',cd:9},{id:'rauch',n:'Rauch',cd:9},{id:'fluch',n:'Fluch',cd:10}],ult:{id:'eiszeit',n:'Eiszeit',ic:'ult_eiszeit'},trick:'Doppelkugel',
+  desc:'Auf kurvigen Stadtstrecken kannst du einen Drift an den nächsten hängen. Bleib dabei auf dem Asphalt. Ölspur · Rauch · Fluch. Ulti: Eiszeit – Alle anderen fahren 4 Sekunden auf Eis – 60 % Tempo.'},
+ {id:'kaeptn-keks',name:'Käpt’n Keks',klasse:'Zweikampf',col:0xffc676,ui:'#ffc676',gstats:[8,5,6,6,8,9],stats:[4,4,3],speed:1.012,grip:0.985,acc:0.96,weight:9,body:'flach',
+  ab:[{id:'ramm',n:'Rammstoß',cd:8},{id:'mine',n:'Minen',cd:9},{id:'panzer',n:'Panzerung',cd:12}],ult:{id:'breitseite',n:'Volle Breitseite',ic:'ult_breitseite'},trick:'Volle Breitseite',
+  desc:'Auf schmalen Holzbrücken lässt du dich kaum abdrängen. Nach einem Dreher brauchst du Platz zum Beschleunigen. Rammstoß · Minen · Panzerung. Ulti: Volle Breitseite – Wirft alle in 6 m um und legt drei Minen rundherum.'},
+ {id:'quak-cross',name:'Quak Cross',klasse:'Geländespezialist',col:0xa3f650,ui:'#a3f650',gstats:[6,7,8,5,10,6],stats:[3,3,2],speed:0.988,grip:1.015,acc:1.0,weight:6,body:'flach',
+  ab:[{id:'sprung',n:'Sprung',cd:8},{id:'oel',n:'Ölspur',cd:9},{id:'welle',n:'Welle',cd:10}],ult:{id:'frosch',n:'Froschsprung',ic:'ult_frosch'},trick:'Froschsprung',
+  desc:'Nimm die Abkürzung durch Gras oder Schlamm. Auf einer reinen Asphaltstrecke fallen die kurzen Mini-Turbos auf. Sprung · Ölspur · Welle. Ulti: Froschsprung – Riesensprung 45 m die Strecke entlang, mit Schub bei der Landung.'},
+ {id:'zuendfunke',name:'Zündfunke',klasse:'Höchsttempo',col:0xff836c,ui:'#ff836c',gstats:[10,8,4,9,4,7],stats:[5,4,4],speed:1.036,grip:0.955,acc:1.02,weight:7,body:'flach',
+  ab:[{id:'boost',n:'Boost',cd:7},{id:'rakete',n:'Rakete',cd:7},{id:'stern',n:'Sternschnuppe',cd:7}],ult:{id:'ueberschall',n:'Nachbrenner',ic:'ult_blitz'},trick:'Nachbrenner',
+  desc:'Auf der Geraden und vor dem Looping ist die Rakete am schnellsten. Enge Kurven musst du früh anfahren. Boost · Rakete · Sternschnuppe. Ulti: Nachbrenner – 5 Sekunden Überschall – nichts hält dich auf.'},
+ {id:'lavabrocken',name:'Lavabrocken',klasse:'Schwergewicht',col:0xff954b,ui:'#ff954b',gstats:[9,4,4,6,9,10],stats:[4,5,3],speed:1.024,grip:0.955,acc:0.94,weight:10,body:'flach',
+  ab:[{id:'ramm',n:'Rammstoß',cd:8},{id:'panzer',n:'Panzerung',cd:12},{id:'mine',n:'Minen',cd:9}],ult:{id:'erdbeben',n:'Felsfest',ic:'ult_brecher'},trick:'Felsfest',
+  desc:'Auf Schotter und im dichten Feld bleibst du auf Kurs. Nach einem Treffer kostet der langsame Antritt Zeit. Rammstoß · Panzerung · Minen. Ulti: Felsfest – Alle anderen Fahrer sind 3 Sekunden gelähmt.'},
+ {id:'quietschi',name:'Quietschi',klasse:'Wendigkeit',col:0x7deaff,ui:'#7deaff',gstats:[5,9,10,7,8,3],stats:[2,2,4],speed:0.976,grip:1.045,acc:1.04,weight:3,body:'flach',
+  ab:[{id:'rauch',n:'Rauch',cd:9},{id:'sprung',n:'Sprung',cd:8},{id:'sog',n:'Sog',cd:9}],ult:{id:'platztausch',n:'Schaumbad',ic:'ult_trickser'},trick:'Schaumbad',
+  desc:'Nimmt selbst engste Haarnadeln und fühlt sich in Pfützen wohl. Auf breiten Geraden können dich schwere Karts leicht verdrängen. Rauch · Sprung · Sog. Ulti: Schaumbad – Du tauschst mit dem Erstplatzierten.'},
+ {id:'mondzauber',name:'Mondzauber',klasse:'Sprungtricks',col:0xce9dff,ui:'#ce9dff',gstats:[8,6,8,9,5,6],stats:[4,3,4],speed:1.012,grip:1.015,acc:0.98,weight:6,body:'flach',
+  ab:[{id:'stern',n:'Sternschnuppe',cd:7},{id:'portal',n:'Portal',cd:12},{id:'fluch',n:'Fluch',cd:10}],ult:{id:'finsternis',n:'Sternenstaub',ic:'ult_mond'},trick:'Sternenstaub',
+  desc:'Verbindet Rampen mit schnellen Drifts. Auf flachen Strecken ohne Sprünge fehlt dir der Landeboost. Sternschnuppe · Portal · Fluch. Ulti: Sternenstaub – 4 Sekunden Dunkelheit, alle anderen auf 60 % Tempo.'},
 ];
 const RAB_IC={boost:'boost',oel:'oel',schild:'schild',ramm:'ramm',mine:'mine',panzer:'panzer',rakete:'rakete',rauch:'rauch',sprung:'sprung'};
 const RIMG={boost:'ic_blitz_0',oel:'ic_blitz_1',schild:'ic_blitz_2',ueberschall:'ic_blitz_3',ramm:'ic_brecher_0',mine:'ic_brecher_1',panzer:'ic_brecher_2',erdbeben:'ic_brecher_3',rakete:'ic_trickser_0',rauch:'ic_trickser_1',sprung:'ic_trickser_2',platztausch:'ic_trickser_3'};
-const RPOR={blitz:'por_blitz',brecher:'por_brecher',trickser:'por_trickser',rosa:'por_rosa',blau:'por_blau',hai:'por_hai',mondzauber:'por_mondzauber'};
+const RPOR=Object.fromEntries(RCHARS.map(c=>[c.id,'por_'+c.id]));
 // Attacken-Symbol: Bild aus den Konzeptgrafiken, sonst SVG
 const abIcon=id=>RIMG[id]?`<img src="assets/r/${RIMG[id]}.png" alt="">`:`<span class="svgic">${RI[id]||''}</span>`;
 const RUNLOCK=[100,250,450],RULT_COST=600,RLAPS=3;
@@ -64,21 +78,45 @@ const RQ_ORDER=['niedrig','mittel','hoch','ultra'];
 
 /* ---------- Fahrerwahl ---------- */
 function rallye(){gameToken++;clearScenes();setChatPlayers([]);
- let sel=store.get('r_char','blitz'),diff=store.get('diff','mittel'),qual=store.get('r_quality','auto');
- const zones={blitz:[3.2,48,29.3,34],brecher:[35.6,48,29.3,34],trickser:[68,48,29.3,34]}; // % im Bild: links, oben, breit, hoch
- app.innerHTML=`<div class="rsel2"><div class="rimg"><img src="assets/r/select.jpg" alt="Fahrer wählen">
-  ${Object.entries(zones).map(([id,z])=>`<button class="zone ${id===sel?'on':''}" data-c="${id}" style="left:${z[0]}%;top:${z[1]}%;width:${z[2]}%;height:${z[3]}%" aria-label="${id}"></button>`).join('')}
-  <button class="zone go" id="rgo" style="left:31%;top:83.5%;width:38%;height:9.5%" aria-label="Rennen starten"></button>
-  <button class="btn ghost sm rback" id="back">← Lobby</button></div>
-  <div class="rchars">${RCHARS.filter(c=>!c.bot).map(c=>`<button class="rc ${c.id===sel?'on':''}" data-c="${c.id}" style="--c:${c.ui}"><img src="assets/r/${RPOR[c.id]}.png" alt=""><span><b>${c.name}${zones[c.id]?'':'<span class="new">NEU</span>'}</b><small>${c.ab.map(a=>a.n).join(' · ')} · Ulti: ${c.ult.n}</small></span></button>`).join('')}</div>
-  <div class="rdesc" id="rdesc"></div>
-  <div class="rbar2"><span>Bots:</span>${['leicht','mittel','schwer'].map(d=>`<button class="btn sm ${d===diff?'':'ghost'}" data-d="${d}">${d}</button>`).join('')}<span style="width:14px"></span><span>Grafik:</span>${['auto','niedrig','mittel','hoch','ultra'].map(q=>`<button class="btn sm ${q===qual?'':'ghost'}" data-q="${q}">${q}</button>`).join('')}<span class="sp"></span><span class="hint">Ulti: <kbd>4</kbd> · Hüpfen: <kbd>Leertaste</kbd> · in der Luft <kbd>A</kbd>/<kbd>D</kbd> = Stunt</span></div></div>`;
- const pick=id=>{sel=id;store.set('r_char',sel);$$('.zone[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===sel));$$('.rc[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===sel));const c=RCHARS.find(x=>x.id===sel);$('#rdesc').textContent=c?c.desc:''};
- $$('.zone[data-c],.rc[data-c]').forEach(el=>el.onclick=()=>pick(el.dataset.c));pick(RCHARS.some(c=>c.id===sel&&!c.bot)?sel:'blitz');
+ let sel=store.get('r_char','rallye-27'),diff=store.get('diff','mittel'),qual=store.get('r_quality','auto');if(!RCHARS.some(c=>c.id===sel))sel='rallye-27';
+ const GL=['Höchsttempo','Beschleunigung','Lenkung','Mini-Turbo','Gelände','Gewicht'];
+ app.innerHTML=`<div class="rgar"><div class="rtop"><button class="btn ghost sm" id="back">← Lobby</button><div class="rtitle">Spieltisch Rallye</div><span class="rhint">Garage · wähle dein Kart</span></div>
+  <div class="rgrid"><div class="rlist">${RCHARS.map(c=>`<button class="rk ${c.id===sel?'on':''}" data-c="${c.id}" style="--c:${c.ui}"><img src="assets/r/${RPOR[c.id]}.png" alt="" loading="lazy"><span><b>${c.name}</b><small>${c.klasse}</small></span></button>`).join('')}</div>
+   <div class="rview"><div class="rcanvas" id="rcanvas"><div class="rload" id="rload">Lade Modell …</div></div>
+    <div class="rinfo"><h2 id="rname"></h2><div class="rklasse" id="rklasse"></div><div class="rstats" id="rstats"></div><div class="rabs" id="rabs"></div><p class="rdesc" id="rdesc"></p></div></div></div>
+  <div class="rstart"><button class="big" id="rgo">Rennen starten</button>
+   <div class="rbar2"><span>Bots:</span>${['leicht','mittel','schwer'].map(d=>`<button class="btn sm ${d===diff?'':'ghost'}" data-d="${d}">${d}</button>`).join('')}<span style="width:14px"></span><span>Grafik:</span>${['auto','niedrig','mittel','hoch','ultra'].map(q=>`<button class="btn sm ${q===qual?'':'ghost'}" data-q="${q}">${q}</button>`).join('')}</div>
+   <div class="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fahren · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Attacke · Maus feuert · <kbd>4</kbd> Ulti · <kbd>Leertaste</kbd> hüpfen/driften</div></div></div>`;
+ /* 3D-Vorschau: eigener kleiner Renderer, Orbit per Ziehen, Auto-Drehung */
+ const T=THREE;const host=$('#rcanvas');let W=host.clientWidth||600,Hh=host.clientHeight||380;
+ const renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(W,Hh,false);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.domElement.style.cssText='width:100%;height:100%;display:block;cursor:grab';host.prepend(renderer.domElement);
+ const scene=new T.Scene();const cam=new T.PerspectiveCamera(32,W/Hh,.1,100);
+ scene.add(new T.HemisphereLight(0xffffff,0x332a22,.9));const key=new T.DirectionalLight(0xfff2e0,2.6);key.position.set(4,7,5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:20});scene.add(key);
+ const rim=new T.DirectionalLight(0x9fd0ff,1.2);rim.position.set(-5,4,-6);scene.add(rim);
+ try{const pm=new T.PMREMGenerator(renderer);const es=new T.Scene();es.background=new T.Color(0x2a2520);const add=(c,i,x,y,z,sx,sy)=>{const m=new T.Mesh(new T.PlaneGeometry(sx,sy),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i)}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};add(0xffffff,6,0,8,0,6,3);add(0xfff0d8,3,6,3,4,4,3);add(0xcfe4ff,2,-6,3,-4,4,3);scene.environment=pm.fromScene(es,.04).texture;pm.dispose()}catch(e){}
+ const floor=new T.Mesh(new T.CircleGeometry(3.2,48),new T.MeshStandardMaterial({color:0x1a1715,roughness:.35,metalness:.2}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ const ring=new T.Mesh(new T.RingGeometry(3.1,3.3,64),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35}));ring.rotation.x=-Math.PI/2;ring.position.y=.005;scene.add(ring);
+ let model=null,yaw=.6,pitch=.42,dist=6.2,auto=true,dragging=false,lx=0,ly=0,alive=true;
+ const place=()=>{cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist+.5,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,.6,0)};
+ const el=renderer.domElement;el.onpointerdown=e=>{dragging=true;auto=false;lx=e.clientX;ly=e.clientY;el.setPointerCapture(e.pointerId);el.style.cursor='grabbing'};el.onpointermove=e=>{if(!dragging)return;yaw-=(e.clientX-lx)*.01;pitch=Math.min(1.2,Math.max(.08,pitch+(e.clientY-ly)*.006));lx=e.clientX;ly=e.clientY};el.onpointerup=el.onpointercancel=()=>{dragging=false;el.style.cursor='grab';setTimeout(()=>auto=true,2500)};
+ el.addEventListener('wheel',e=>{e.preventDefault();dist=Math.min(10,Math.max(3.5,dist*Math.exp(e.deltaY*.001)))},{passive:false});
+ let loadTok=0;const show=async id=>{const c=RCHARS.find(x=>x.id===id);const tk=++loadTok;$('#rload').style.display='';ring.material.color.set(c.ui);
+  try{const a=await loadKartGLB(KART_GLB[id]);if(!alive||tk!==loadTok)return;if(model){scene.remove(model)}model=prepareKart(T,a,c);model.traverse(o=>{if(o.isMesh)o.castShadow=true});if(model.userData.driver)model.userData.driver.visible=false;model.userData.flames.forEach(f=>f.visible=false);scene.add(model)}catch(e){console.warn('Vorschau',e)}$('#rload').style.display='none'};
+ const bar=(v,c)=>`<i style="width:${v*10}%;background:${c}"></i>`;
+ const info=id=>{const c=RCHARS.find(x=>x.id===id);$('#rname').textContent=c.name;$('#rname').style.color=c.ui;$('#rklasse').textContent=c.klasse+' · Trick: '+c.trick;
+  $('#rstats').innerHTML=GL.map((l,i)=>`<div class="st"><span>${l}</span><div class="bar">${bar(c.gstats[i],c.ui)}</div><b>${c.gstats[i]}</b></div>`).join('');
+  $('#rabs').innerHTML=c.ab.map((a,i)=>`<div class="ab"><div class="ic">${abIcon(a.id)}<span class="k">${i+1}</span></div>${a.n}</div>`).join('')+`<div class="ab ult" style="--c:${c.ui}"><div class="ic">${abIcon(c.ult.ic)}<span class="k">4</span></div>${c.ult.n}</div>`;$('#rdesc').textContent=c.desc};
+ const pick=id=>{sel=id;store.set('r_char',sel);$$('.rk[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===sel));info(id);show(id)};
+ $$('.rk[data-c]').forEach(b=>b.onclick=()=>pick(b.dataset.c));pick(sel);
  $$('.rbar2 button[data-d]').forEach(b=>b.onclick=()=>{diff=b.dataset.d;store.set('diff',diff);$$('.rbar2 button[data-d]').forEach(x=>x.classList.toggle('ghost',x.dataset.d!==diff))});
  $$('.rbar2 button[data-q]').forEach(b=>b.onclick=()=>{qual=b.dataset.q;store.set('r_quality',qual);$$('.rbar2 button[data-q]').forEach(x=>x.classList.toggle('ghost',x.dataset.q!==qual))});
+ const onResize=()=>{W=host.clientWidth||600;Hh=host.clientHeight||380;renderer.setSize(W,Hh,false);cam.aspect=W/Hh;cam.updateProjectionMatrix()};addEventListener('resize',onResize);
+ let last=performance.now();const loop=ts=>{if(!alive)return;requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/1000);last=ts;if(auto&&!dragging)yaw+=dt*.35;if(model){model.userData.wheels.forEach(w=>{w.roll.rotation.x+=dt*2})}place();renderer.render(scene,cam)};requestAnimationFrame(loop);
+ const destroy=()=>{if(!alive)return;alive=false;removeEventListener('resize',onResize);renderer.dispose();el.remove()};SCENES.push({destroy});
  $('#back').onclick=()=>{location.hash='lobby';lobby()};
  $('#rgo').onclick=()=>startRennen(sel,diff);
+ window.__garage={pick,chars:RCHARS,get sel(){return sel},get model(){return model},scene,cam,renderer};
  scrollTo(0,0)}
 
 /* ---------- Grafik-Helfer: Rauschen, Geometrie-Verschmelzung, Nachbearbeitung ---------- */
@@ -106,7 +144,7 @@ function makePost(T,renderer,scene,cam){
   resize:size,dispose(){rtS.dispose();rtA.dispose();rtB.dispose()},comp}}
 
 /* ---------- GLB-Karts (assets/karts/*.glb, Front -Z, Y hoch; Radknoten Wheel_FL/FR/RL/RR, Sockets) ---------- */
-const KART_GLB={blitz:'blitz',brecher:'brecher',trickser:'trickser',rosa:'trickser',blau:'blitz',hai:'hai',mondzauber:'mondzauber'};
+const KART_GLB=Object.fromEntries(RCHARS.map(c=>[c.id,c.id]));
 // Laden über RAssets (Cache, Ersatzquelle). Ein Kart-Asset = {scene, animations}
 function loadKartGLB(file){return RAssets.gltf('karts/'+file+'.glb')}
 const mergeByMaterial=(T,root,skip)=>RAssets.mergeByMaterial(root,skip);
@@ -177,7 +215,7 @@ function buildKart(T,ch,hero){
  add(new T.Mesh(new T.SphereGeometry(.25,20,16),skin),0,1.24,-.18);
  add(new T.Mesh(new T.SphereGeometry(.05,8,6),white),-.09,1.27,.05);add(new T.Mesh(new T.SphereGeometry(.05,8,6),white),.09,1.27,.05);
  add(new T.Mesh(new T.SphereGeometry(.025,6,5),dark),-.09,1.27,.09);add(new T.Mesh(new T.SphereGeometry(.025,6,5),dark),.09,1.27,.09);
- add(new T.Mesh(new T.IcosahedronGeometry(.27,1),new T.MeshStandardMaterial({color:ch.hair,roughness:.8,flatShading:true})),0,1.36,-.26,1,.7,1);
+ add(new T.Mesh(new T.IcosahedronGeometry(.27,1),new T.MeshStandardMaterial({color:ch.hair||0x222222,roughness:.8,flatShading:true})),0,1.36,-.26,1,.7,1);
  const helmC=ch.col===0xe03a2a?0xffffff:0xe03a2a;
  add(new T.Mesh(new T.SphereGeometry(.29,20,16,0,Math.PI*2,0,Math.PI*.58),new T.MeshPhysicalMaterial({color:helmC,roughness:.25,clearcoat:1})),0,1.25,-.18);
  add(new T.Mesh(new T.BoxGeometry(.09,.02,.5),white),0,1.53,-.18);add(new T.Mesh(new T.TorusGeometry(.285,.03,6,24),dark),0,1.23,-.18,1,1,1,Math.PI/2);
@@ -190,7 +228,7 @@ function buildKart(T,ch,hero){
 /* ---------- Rennen ---------- */
 function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;const T=THREE;
  const me=RCHARS.find(c=>c.id===charId)||RCHARS[0];
- const botChars=RCHARS.filter(c=>c.id!==me.id).slice(0,4);
+ const botChars=RCHARS.filter(c=>c.id!==me.id).sort(()=>Math.random()-.5).slice(0,4);
  const DIFF={leicht:{sp:.82,ab:.25,rb:.5},mittel:{sp:.92,ab:.55,rb:.8},schwer:{sp:1.0,ab:.9,rb:1.1}}[diff]||{sp:.92,ab:.55,rb:.8};
  setChatPlayers(botChars.map(c=>({name:c.name,color:c.ui})));
  /* -- HUD -- */
@@ -368,7 +406,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
  const crates=[];for(let i=60;i<MS.length;i+=140){const s=MS[i];for(const lane of[-3,3]){const p=s.p.clone().addScaledVector(s.n,lane);const g=new T.Sprite(new T.SpriteMaterial({map:crateT,transparent:true,alphaTest:.2}));g.scale.set(2.0,1.65,1);g.position.set(p.x,1.2,p.z);scene.add(g);crates.push({m:g,x:p.x,z:p.z,on:true,t:0})}}
 
  /* -- Fahrer -- */
- const karts=[];const KART_RECOLOR={rosa:0xff5fa0,blau:0x3a7bd5};
+ const karts=[];const KART_RECOLOR={};
  const attachFx=k=>{// Schild/Ulti-Effekte an das aktuelle Modell hängen
   if(k.sh){k.sh.parent&&k.sh.parent.remove(k.sh);k.m.add(k.sh);const ss=k.m.userData.sockets&&k.m.userData.sockets.ShieldSocket;k.sh.position.set(0,ss?.9:.9,0)}
   if(k.wave){k.wave.parent&&k.wave.parent.remove(k.wave);k.m.add(k.wave)}if(k.dome){k.dome.parent&&k.dome.parent.remove(k.dome);k.m.add(k.dome)}};
@@ -380,7 +418,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
    RAssets.prepareMaterials(root);if(ent.recolor)RAssets.recolor(root,ent.recolor,/suit|lacquer|accent/);RAssets.mergeSkinned(root);
    const so=ent.seat||[0,0,0];root.position.set(-so[0],-so[1],-so[2]);if(ent.scale)root.scale.setScalar(ent.scale);
    if(ud.driver)ud.driver.visible=false;const anchor=ud.seat||ud.root;anchor.add(root);k.char=RCharacter(T,root,a.animations);k.charRoot=root;return}catch(e){console.warn('Charakter-GLB fehlt/fehlerhaft, nutze Kart-Fahrer:',e)}}
-  if(ud.driver){k.char=RCharacter(T,ud.driver,ud.animations);k.charRoot=ud.driver}};
+  if(ud.driver){ud.driver.visible=false}};
  const mkKart=(ch,isMe,grid)=>{const m=buildKart(T,ch,isMe);scene.add(m);
   loadKartGLB(KART_GLB[ch.id]||'blitz').then(asset=>{if(!alive)return;swapModel(k,prepareKart(T,asset,{...ch,recolor:KART_RECOLOR[ch.id]}));return attachCharacter(k)}).catch(e=>{console.warn('Kart-GLB konnte nicht geladen werden, Platzhalter bleibt:',e);glbFailed=true});const s=MS[(MS.length-3-grid*4)%MS.length];const off=(grid%2?1:-1)*2.6;const p=s.p.clone().addScaledVector(s.n,off);
   const k={ch,me:isMe,m,x:p.x,z:p.z,y:0,vy:0,h:Math.atan2(s.tg.x,s.tg.z),v:0,steer:0,si:MS.length-3-grid*4,ss:0,track:'main',u:s.u,prog:0,lap:1,half:false,fin:0,pts:0,earned:0,
@@ -413,6 +451,11 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
  const uMain=k=>k.track==='sc'?SC_U0+(SC_U1-SC_U0)*k.ss/(SS.length-1):MS[k.si].u;
 
  /* -- Attacken -- */
+const warp=(k,dist)=>{const S=k.track==='sc'?SS:MS;const n=S.length;let i=k.track==='sc'?k.ss:k.si,d=0;const uBefore=k.track==='sc'?0:MS[k.si].u;
+  while(d<dist){const j=k.track==='sc'?Math.min(n-3,i+1):Math.min(n-1,i+1);if(j===i)break;d+=S[j].p.distanceTo(S[i].p);i=j}
+  const s=S[i];const p=s.p.clone().addScaledVector(s.n,k.me?0:k.lane);ringFx(k.x,k.z,0xb07cff);puff(k.x,.9,k.z,0xb07cff,12,5,.6,.9);
+  k.x=p.x;k.z=p.z;k.h=Math.atan2(s.tg.x,s.tg.z);if(k.track==='sc')k.ss=i;else{k.si=i;const u=MS[i].u;if(uBefore<.6&&u>=.45)k.half=true;k.u=u}k.m.position.set(k.x,k.y,k.z);k.m.rotation.y=k.h;k.hitT=.3;
+  ringFx(k.x,k.z,0xe9d8ff);puff(k.x,.9,k.z,0xffd23a,10,5,.6,.8);if(k.me){flash('Portal!');camBob=.2}};
  const useAb=(k,i,target)=>{const a=k.ch.ab[i];if(!a||k.cd[i]>0||k.spin>0||k.stun>0||state==='count'||k.fin)return false;if(k.me&&!k.unlocked[i])return false;
   k.cd[i]=a.cd;const fwd=new T.Vector3(Math.sin(k.h),0,Math.cos(k.h));const rs=k.m.userData.sockets&&k.m.userData.sockets.AttackSocket_Rear;const back=rs?rs.getWorldPosition(new T.Vector3()).addScaledVector(fwd,-.8):k.m.position.clone().addScaledVector(fwd,-2.2);back.y=0;
   switch(a.id){
@@ -438,11 +481,7 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
    /* -- Mondzauber -- */
    case'stern':{const fs=k.m.userData.sockets&&k.m.userData.sockets.AttackSocket_Front;const fp=fs?fs.getWorldPosition(new T.Vector3()):new T.Vector3(k.x+fwd.x*2,.9,k.z+fwd.z*2);
     [-.2,0,.2].forEach(sp=>{const g=new T.Group();const b=new T.Mesh(starG,starM);g.add(b);const gl=new T.Sprite(new T.SpriteMaterial({map:puffT,color:0xffd23a,transparent:true,opacity:.8,depthWrite:false}));gl.scale.setScalar(1.3);g.add(gl);g.position.set(fp.x,Math.max(.7,fp.y),fp.z);scene.add(g);rockets.push({m:g,x:g.position.x,z:g.position.z,h:k.h+sp,v:34,tg:null,owner:k,t:1.3,kind:'stern'})});break}
-   case'portal':{const S=k.track==='sc'?SS:MS;const n=S.length;let i=k.track==='sc'?k.ss:k.si,dist=0;const i0=i;const uBefore=k.track==='sc'?0:MS[k.si].u;
-    while(dist<25){const j=k.track==='sc'?Math.min(n-3,i+1):Math.min(n-1,i+1);if(j===i)break;dist+=S[j].p.distanceTo(S[i].p);i=j} // kein Sprung über die Ziellinie / das Abkürzungsende
-    const s=S[i];const p=s.p.clone().addScaledVector(s.n,k.me?0:k.lane);ringFx(k.x,k.z,0xb07cff);puff(k.x,.9,k.z,0xb07cff,12,5,.6,.9);
-    k.x=p.x;k.z=p.z;k.h=Math.atan2(s.tg.x,s.tg.z);if(k.track==='sc')k.ss=i;else{k.si=i;const u=MS[i].u;if(uBefore<.6&&u>=.45)k.half=true;k.u=u}k.m.position.set(k.x,k.y,k.z);k.m.rotation.y=k.h;k.hitT=.3;
-    ringFx(k.x,k.z,0xe9d8ff);puff(k.x,.9,k.z,0xffd23a,10,5,.6,.8);if(k.me){flash('Portal!');camBob=.2}break}
+   case'portal':warp(k,25);break;
    case'fluch':{let tg=null,bd=1e9;karts.forEach(o=>{if(o===k)return;const d=new T.Vector3(o.x-k.x,0,o.z-k.z);const L=d.length();if(L<30&&d.normalize().dot(fwd)>.3&&L<bd){bd=L;tg=o}});
     if(tg&&!(tg.shield>0)){tg.curse=3;if(tg.me){flash('Fluch! Lenkung verdreht');H('hko').style.opacity=1;setTimeout(()=>H('hko').style.opacity=0,500)}else if(k.me)flash(`Fluch auf ${tg.name}`);addPts(k,10,k.me?'+10 Fluch':null)}else if(tg&&tg.shield>0){tg.shield=0;puff(tg.x,1,tg.z,0x66c4ff,6,4,.4)}
     puff(k.x,1.2,k.z,0xb07cff,8,4,.5,.7);break}
@@ -451,7 +490,13 @@ function startRennen(charId,diff){gameToken++;clearScenes();const tok=gameToken;
  const steal=(o,by,n)=>{n=Math.min(n,o.pts);if(n<=0)return;o.pts-=n;addPts(by,n,by.me?`+${n} geklaut`:null);if(o.me)flash(`-${n} Punkte (${by.name})`)};
  const waves=[];const starG=new T.OctahedronGeometry(.32,0),starM=new T.MeshStandardMaterial({color:0xffe28a,emissive:0xffb020,emissiveIntensity:1.6,roughness:.3});
  const useUlt=k=>{if(state==='count'||k.ultT>0||k.fin)return false;if(k.me){if(k.pts<RULT_COST)return false;if(k.ch.ult.id==='platztausch'&&[...karts].filter(x=>!x.fin).sort((a,b)=>b.prog-a.prog)[0]===k){flash('Du bist schon Erster!');return false}k.pts-=RULT_COST}else{if(k.ult<1)return false;k.ult=0}
-  const u=k.ch.ult.id;k.ultT=u==='ueberschall'?5:u==='erdbeben'?3:u==='raubzug'?5:u==='finsternis'?4:1.2;if(k.char)k.char.play('ultimate');
+  const u=k.ch.ult.id;k.ultT=u==='ueberschall'?5:u==='erdbeben'?3:u==='raubzug'?5:u==='finsternis'?4:u==='turbo'?6:u==='eiszeit'?4:1.2;if(k.char)k.char.play('ultimate');
+  if(u==='turbo'){k.boost=6;k.shield=Math.max(k.shield,6);k.wave.visible=true;if(k.me){banner('Turbo-Runde!');H('hflash').style.opacity=1;setTimeout(()=>H('hflash').style.opacity=0,900)}else flash(`${k.name}: Turbo-Runde!`)}
+  if(u==='doppel'){const fwd=new T.Vector3(Math.sin(k.h),0,Math.cos(k.h));const fs=k.m.userData.sockets&&k.m.userData.sockets.AttackSocket_Front;const fp=fs?fs.getWorldPosition(new T.Vector3()):new T.Vector3(k.x+fwd.x*2,.9,k.z+fwd.z*2);
+   [-.36,-.12,.12,.36].forEach(sp=>{const g=new T.Group();g.add(new T.Mesh(starG,starM));const gl=new T.Sprite(new T.SpriteMaterial({map:puffT,color:0xffd23a,transparent:true,opacity:.8,depthWrite:false}));gl.scale.setScalar(1.3);g.add(gl);g.position.set(fp.x,Math.max(.7,fp.y),fp.z);scene.add(g);rockets.push({m:g,x:g.position.x,z:g.position.z,h:k.h+sp,v:36,tg:null,owner:k,t:1.6,kind:'stern'})});k.boost=Math.max(k.boost,2.5);if(k.me)banner('Doppelzündung!');else flash(`${k.name}: Doppelzündung!`)}
+  if(u==='eiszeit'){karts.forEach(o=>{if(o!==k&&!(o.shield>0))o.slowT=4});ringFx(k.x,k.z,0x9fe8ff);ringFx(k.x,k.z,0xffffff);if(k.me)banner('Eiszeit!');else flash(`${k.name}: Eiszeit!`)}
+  if(u==='breitseite'){karts.forEach(o=>{if(o===k)return;const d=new T.Vector3(o.x-k.x,0,o.z-k.z);if(d.length()<6)hit(o,k,1.2,d.normalize())});for(let j=0;j<3;j++){const a=k.h+Math.PI+(j-1)*.9;const bx=k.x+Math.sin(a)*3,bz=k.z+Math.cos(a)*3;let g=fxModel('mine',1.7),blink=null;if(g){g.traverse(o=>{if(o.isMesh&&/alert/.test(o.material.name))blink=o});g.position.set(bx,.02,bz)}else{g=new T.Mesh(mineG,mineM);g.position.set(bx,.45,bz)}scene.add(g);traps.push({m:g,kind:'mine',x:bx,z:bz,r:1.9,owner:k,t:30,arm:1,blink})}shake=.6;ringFx(k.x,k.z,0xffc676);if(k.me)banner('Volle Breitseite!');else flash(`${k.name}: Breitseite!`)}
+  if(u==='frosch'){warp(k,45);k.vy=7;k.boost=Math.max(k.boost,1.5);if(k.me)banner('Froschsprung!');else flash(`${k.name}: Froschsprung!`)}
   if(u==='raubzug'){k.frenzy=5;k.boost=Math.max(k.boost,5);if(k.me){banner('Raubzug!');H('hflash').style.opacity=1;setTimeout(()=>H('hflash').style.opacity=0,900)}else flash(`${k.name}: Raubzug!`)}
   if(u==='finsternis'){eclipse=4;karts.forEach(o=>{if(o!==k&&!(o.shield>0))o.slowT=4});ringFx(k.x,k.z,0xb07cff);ringFx(k.x,k.z,0x2a1a4a);if(k.me)banner('Mondfinsternis!');else flash(`${k.name}: Mondfinsternis!`)}
   if(u==='ueberschall'){k.boost=5.2;k.shield=Math.max(k.shield,5.2);k.wave.visible=true;if(k.me){banner('Überschall!');H('hflash').style.opacity=1;setTimeout(()=>H('hflash').style.opacity=0,900)}}

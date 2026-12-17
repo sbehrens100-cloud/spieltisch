@@ -2,74 +2,19 @@
  "_doc": "Asset-Manifest der Rallye. Pfade relativ zu assets/. Felder siehe ASSET-SPEC.md. Fehlende Einträge = eingebaute Standardwerte.",
  "karts": {
   "_doc": "id → GLB-Datei. Knotennamen siehe assets/karts/README.md",
-  "blitz": "karts/blitz.glb",
-  "brecher": "karts/brecher.glb",
-  "trickser": "karts/trickser.glb",
-  "hai": "karts/hai.glb",
+  "rallye-27": "karts/rallye-27.glb",
+  "hai-speed": "karts/hai-speed.glb",
+  "brummblitz": "karts/brummblitz.glb",
+  "eisdrift": "karts/eisdrift.glb",
+  "kaeptn-keks": "karts/kaeptn-keks.glb",
+  "quak-cross": "karts/quak-cross.glb",
+  "zuendfunke": "karts/zuendfunke.glb",
+  "lavabrocken": "karts/lavabrocken.glb",
+  "quietschi": "karts/quietschi.glb",
   "mondzauber": "karts/mondzauber.glb"
  },
  "characters": {
-  "_doc": "id → geriggtes GLB (Rally Asset Pack V2: 15 Gelenke, Clips Idle/Accelerate/SteerLeft/SteerRight/DriftLeft/DriftRight/Brake/Attack/Hit/Jump/Land/Ultimate/Victory; Spielnamen siehe ASSET-SPEC.md). Eintrag als Pfad oder {file, seat:[x,y,z] = Sitzpunkt im Fahrer-Raum, der auf den Kart-Knoten DriverSeat gelegt wird, recolor: Anzugfarbe, scale}. Leer = Fahrer aus dem Kart-GLB mit Ersatzbewegungen.",
-  "blitz": {
-   "file": "characters/blitz.glb",
-   "seat": [
-    0,
-    0.82,
-    0.38
-   ]
-  },
-  "brecher": {
-   "file": "characters/brecher.glb",
-   "seat": [
-    0,
-    0.82,
-    0.38
-   ]
-  },
-  "trickser": {
-   "file": "characters/trickser.glb",
-   "seat": [
-    0,
-    0.82,
-    0.38
-   ]
-  },
-  "hai": {
-   "file": "characters/trickser.glb",
-   "seat": [
-    0,
-    0.82,
-    0.38
-   ],
-   "recolor": "#2a7fd6"
-  },
-  "mondzauber": {
-   "file": "characters/brecher.glb",
-   "seat": [
-    0,
-    0.82,
-    0.38
-   ],
-   "recolor": "#6b3fb5"
-  },
-  "rosa": {
-   "file": "characters/trickser.glb",
-   "seat": [
-    0,
-    0.82,
-    0.38
-   ],
-   "recolor": "#ff5fa0"
-  },
-  "blau": {
-   "file": "characters/blitz.glb",
-   "seat": [
-    0,
-    0.82,
-    0.38
-   ],
-   "recolor": "#3a7bd5"
-  }
+  "_doc": "id → geriggtes GLB (Rally Asset Pack V2: 15 Gelenke, Clips Idle/Accelerate/SteerLeft/SteerRight/DriftLeft/DriftRight/Brake/Attack/Hit/Jump/Land/Ultimate/Victory; Spielnamen siehe ASSET-SPEC.md). Eintrag als Pfad oder {file, seat:[x,y,z] = Sitzpunkt im Fahrer-Raum, der auf den Kart-Knoten DriverSeat gelegt wird, recolor: Anzugfarbe, scale}. Leer = Fahrer aus dem Kart-GLB mit Ersatzbewegungen. Seit 17.12. keine Fahrerfiguren mehr (Sebis Wunsch: nur die Garage-Autos); Einträge leer = kein Fahrer."
  },
  "env": {
   "_doc": "hdr: equirektangulares HDRI (RGBE .hdr) für Umgebungslicht/Reflexionen; background: true = auch als Himmel",
