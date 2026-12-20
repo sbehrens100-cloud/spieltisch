@@ -43,7 +43,7 @@
 14. Rallye: offen aus dem Master-Auftrag: Steinbrücke, Wind-Shader für Vegetation, Props-Platzierung aus `assets/tracks/<strecke>/props.json`, 3D-Garage mit den GLB-Karts (Vorbild: Orbit/Zoom-Viewer der Turbo-Tails-Garage), Draco/KTX2-Decoder, Sound. Wartet auf Assets von ChatGPT: Umgebungs-GLBs mit LOD0/LOD1, Textursets mit Normal-Maps, HDRI; optional eigene Fahrer-Modelle für Hai und Mondzauber (heute umgefärbte V2-Fahrer) und ein V2-Kart-Umstieg (71–90k Dreiecke) nach FPS-Messung
 16. Rallye: eigene Fahrerfiguren sind seit 17.12. aus (Sebis Wunsch); falls wieder gewünscht: Manifest `characters` befüllen (V2-Fahrer liegen in `assets/characters/`), Fahrer-LOD dann nötig
 17. Rallye Lagune: Strecke feinschleifen (Kurvenradien, Abkürzungs-Sprung über die Lagune mit Münzen), Strand-Props (Boote, Sonnenschirme), Wellen-Schaum am Ufer, Unterwasser-Sicht wenn Kart ins Wasser fällt
-18. Fleet Battle: Mobile-Layout prüfen (Panels ausgeblendet < 1000 px, 2D-Plan als Ersatz)
+18. ~~Fleet Battle: Mobile-Layout prüfen~~ erledigt 20.12. (Claude) – echte Geräteprüfung durch Sebi offen
 14b. Rallye: weitere Strecken aus dem Master-Auftrag – Küste (Bild 2), Stadion (Bild 3), Kristallhöhle (Bild 5)
 15. Rallye: zweite Strecke, Zeitfahren, Online-Rennen (braucht Server)
 

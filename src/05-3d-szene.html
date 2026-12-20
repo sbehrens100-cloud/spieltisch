@@ -52,6 +52,26 @@ header.top,.gbar,.side,.panel,#chat,#chatFab,#cams,#modal,#toast,#fx,.stamp,.wpc
 header.top{z-index:4}#chatFab,#chat{position:fixed}#modal,#fx,#toast{position:fixed}.stamp{position:fixed}
 main{pointer-events:none}main .gbar,main .side,main .panel,main button,main .players,main .status,main .dlrow,main .wpctl,main .dltop,main .banner,main .sheet,main .clipb,main .tray3d,main .mm,main .wait,main .lob,main .sec,main .hero,main .ral,main .c4,main .ttt,main .mpg,main .grid10,main .cboard,main .lboard,main .mboard{pointer-events:auto}
 body.has3d main .c3d{pointer-events:none}
+/* Leere Flächen der Titelleiste lassen Tipps zum 3D-Brett durch; nur ihre Buttons fangen Tipps */
+main .gbar{pointer-events:none}main .gbar>*{pointer-events:auto}
+/* Handy quer (≤ 500 px hoch): kompakte Kopfzeile, Bedienfelder als Spalte rechts, links bleibt das 3D-Brett frei antippbar */
+@media (orientation:landscape) and (max-height:500px){
+ body.has3d header.top{padding-top:4px;padding-bottom:4px}body.has3d header.top .logo{font-size:30px}body.has3d header.top .logo+*{display:none}
+ body.has3d main .gbar{margin:0 0 4px;gap:6px}body.has3d main .gbar h2{font-size:18px}
+ body.has3d main .side,body.has3d main .status,body.has3d main .players{position:fixed;right:8px;width:min(240px,34vw);z-index:3}
+ body.has3d main .side{top:96px;max-height:calc(100vh - 104px);overflow:auto;padding:10px;gap:6px}
+ body.has3d main .status{top:96px;font-size:16px;padding:6px 14px 6px 10px}
+ body.has3d main .players{top:142px;flex-direction:column;flex-wrap:nowrap;max-height:calc(100vh - 150px);overflow:auto}
+ body.has3d main .side .status,body.has3d main .side .players{position:static;width:auto;max-height:none}
+ body.has3d main .side .players{flex-direction:column}
+ body.has3d main .ludo-wrap,body.has3d main .ch-wrap{display:block}
+ body.has3d main .ludo-wrap,body.has3d main .ch-wrap,body.has3d main .bs>section,body.has3d main .mm{perspective:none;transform:none} /* sonst ist position:fixed relativ zum Container */
+}
+/* Handy hoch: Bedienfeld kompakter, damit das Brett größer wird */
+@media (max-width:700px) and (orientation:portrait){
+ body.has3d main .side{padding:10px;gap:6px}
+ body.has3d main .side .players{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+}
 </style>
 <style>
 .mm.flat{background:none;box-shadow:none;min-height:0;padding:6px;transform:none;pointer-events:none}

@@ -54,5 +54,14 @@
 .fhud .fbanner.on{opacity:1}
 .fhud .ffade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,#06141c88);pointer-events:none}
 @media(max-width:1000px){.fhud .fpanel{display:none}.fhud .fbottom{grid-template-columns:1fr auto;gap:8px;padding:10px 12px}.fhud .fstats{display:none}.fhud .fview{bottom:86px}.fhud .fqc,.fhud .ffps{display:none}.fhud .fevent{top:70px;font-size:12px;max-width:92%}.fhud .fplan{inset:70px 0 88px;flex-direction:column;align-items:center}.fhud .fplan section{width:min(100%,360px)}}
+/* Chat-Button (unten rechts, 58 px) darf Feuer/Start nicht überdecken */
+@media(max-width:1000px),(max-height:500px){.fhud .facts{padding-right:72px}}
+/* Handy quer: Ansicht-Leiste links oben statt über den unteren Gegnerfeldern */
+@media(max-height:500px) and (orientation:landscape){.fhud .fview{top:44px;bottom:auto;left:50%;transform:translateX(-50%);padding:3px}.fhud .fview button{padding:6px 8px;font-size:11px}.fhud .fevent{top:84px;left:auto;right:12px;transform:none;max-width:38%}}
+/* Handy hochkant: untere Leiste umbrechen, Ansicht-Buttons oben als scrollbare Leiste, Hinweis kompakt */
+@media(max-width:560px){.fhud .fbottom{grid-template-columns:1fr;gap:6px;padding:8px 10px max(10px,env(safe-area-inset-bottom))}.fhud .fbottom .fturn{font-size:15px}.fhud .fhint{font-size:11.5px;line-height:1.3}
+ .fhud .facts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;padding-right:64px}.fhud .facts .fbtn{padding:9px 12px}.fhud .fweapon{flex:1 1 100%}.fhud .fweapon select{width:100%}
+ .fhud .fview{top:118px;bottom:auto;left:8px;right:8px;transform:none;overflow-x:auto;justify-content:flex-start;-webkit-overflow-scrolling:touch}.fhud .fview button{padding:7px 9px;font-size:11.5px}
+ .fhud .fevent{top:168px}}
 body.flotte .gbar h2{font-size:18px}body.flotte .gbar .tag{display:none}body.flotte main .wrap{padding-bottom:0}
 </style>

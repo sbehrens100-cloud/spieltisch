@@ -2,6 +2,18 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-20 – Claude: Alle Spiele auf dem Handy spielbar
+Gemessen in Chrome-Handyemulation (390×844, 360×740, quer 844×390, Touch) mit echten Touch-Tipps; Desktop-Suite `tests/browser-smoke.cjs` 14/14 bestanden.
+- **3D-Brettspiele (Race & Roll, Color Clash, Schach, Mühle, Connect Four Lines, Match Pairs, Tic Tac Toe):** Auf dem Handy lag die Spielerliste/Würfeln-Button über dem Brett (z. B. Schach quer 90 von 96 Feldern verdeckt, Race & Roll 8 von 17 Figuren). `Scene3D` passt das Brett auf kleinen Bildschirmen (≤ 860 px breit oder ≤ 500 px hoch) per `setViewOffset` in die freie Fläche unter bzw. links neben den Bedienfeldern ein und hält Abstand zum Chat-Button; Desktop unverändert. Jetzt in allen drei Größen 100 % der antippbaren Objekte frei (`tests/mobile_board_coverage.py`).
+- Querformat: kompakte Kopfzeile, Bedienfelder als Spalte rechts; `perspective` der Spiel-Container im Querformat aus (machte `position:fixed` relativ). Hochformat: Spielerliste zweispaltig.
+- Leere Bereiche der Titelleiste (`.gbar`) lassen Tipps zum Brett durch; nur ihre Buttons fangen Tipps.
+- **Schach:** Auf dem Handy verdeckten hohe Figuren der ersten Reihe die dahinter (Tipp auf e2 traf den König). Handy-Kamera steiler (`mobileEl:1.12`). Touch-Zug e2-e4 geprüft.
+- **Dice Lounge:** Spielblock war auf dem Handy 0 px breit – Punkte eintragen war unmöglich. Breite repariert; ganze Zeile ist jetzt antippbar. Würfeln, Halten, Eintragen per Touch geprüft (hoch und quer).
+- **Fleet Battle:** Hochformat zoomt bei Zugwechsel automatisch aufs aktive Feld (dein Zug → Gegner, Gegnerzug → eigene Flotte; manuell umschaltbar), Kamera so, dass alle 100 Felder sichtbar sind; Chat-Button überdeckte im Querformat „Feuer!“; Ansicht-Leiste im Hochformat oben, im Querformat in der Titelzeile; untere Leiste bricht um. Alle 200 Felder (Aufstellen + Gegner) in allen drei Größen erreichbar, Touch-Schuss trifft das angetippte Feld.
+- **Rallye:** Touch-Tasten erschienen nur bei `pointer:coarse` – nicht auf jedem Gerät zuverlässig. Neue Klasse `html.touch` (Touchscreen erkannt oder erste Berührung). „Rennen starten“ auf dem Handy fest unten sichtbar (vorher erst nach langem Scrollen), Tastatur-Hinweis auf Touch aus. Gas, Attacken-Slots und Ulti per Touch geprüft.
+- Test-Hook `window.__scenes` (aktive 3D-Szenen) für die Handy-Tests.
+- Nicht geprüft: echtes iPhone/Android-Gerät (nur Emulation), Raum-/Online-Funktionen auf dem Handy.
+
 ## 2026-12-17 – ChatGPT: Notfall-Rollback des neuen Fleet-Wassers
 - Live-Fehler von Sebi: Browser hängt / lädt nicht mehr nach Veröffentlichung 37361c1. Ursache noch nicht reproduziert; der teurere Wasser-Shader ist ein Verdacht, keine bestätigte Diagnose. CI 50083462426 hatte den Kurztest bestanden, aber keine reale Hardware-Performance abgesichert.
 - Laufzeitdateien, Build, Tests und Workflow werden exakt auf den zuvor veröffentlichten Stand 61832611 zurückgesetzt; der bestandene Fleet-Treffermarkertest (50080833758) und alle früheren Grafikverbesserungen bleiben erhalten. Keine Änderung der Spielregeln. Neue Wasserentwicklung bleibt im Git-Verlauf erhalten. Branch fix/fleet-water-rollback. Rückrollentscheidung wegen Live-Störung; erneute Live-Bestätigung durch Sebi erforderlich. Vor erneuter Wasserfreigabe günstiger Shader, messbare Framezeit und echter Gerätevergleich.

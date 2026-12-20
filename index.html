@@ -314,7 +314,7 @@ button{font:inherit;cursor:pointer}
 <style>
 /* ===== Dice Lounge: Tisch, Klemmbrett, 3D-Würfel ===== */
 .dl{position:relative;display:grid;grid-template-columns:minmax(300px,430px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start;padding-top:6px}
-@media(max-width:860px){.dl{grid-template-columns:minmax(0,1fr)}.dl .clipb{order:2;max-width:420px;margin:0 auto}}
+@media(max-width:860px){.dl{grid-template-columns:minmax(0,1fr)}.dl .clipb{order:2;width:100%;max-width:420px;margin:0 auto}}
 .prop{position:absolute;pointer-events:none;z-index:0;will-change:transform}
 .prop img{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 14px rgba(0,0,0,.5))}
 @media(max-width:1100px){.prop.out{display:none}}
@@ -338,7 +338,7 @@ button{font:inherit;cursor:pointer}
 .dl .sheet td:first-child::before{content:"";display:inline-block;width:9px;height:9px;border:1.5px solid #8a7a60;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .dl .sheet tr.sum td:first-child::before{display:none}
 .dl .sheet tr.done td:first-child::before{background:#3f8a52;border-color:#3f8a52;box-shadow:inset 0 0 0 2px #f7f1e2}
-.dl .sheet td.opt{background:rgba(63,138,82,.18)}
+.dl .sheet td.opt{background:rgba(63,138,82,.18)}.dl .sheet tr.pick{cursor:pointer}.dl .sheet tr.pick:active td{background:rgba(63,138,82,.32)}
 .dl .sheet .foot{font-size:9px;color:#7a6a52;margin-top:2px;text-align:center}
 /* Kopfzeile über dem Tisch */
 .dltop{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
@@ -439,6 +439,26 @@ header.top,.gbar,.side,.panel,#chat,#chatFab,#cams,#modal,#toast,#fx,.stamp,.wpc
 header.top{z-index:4}#chatFab,#chat{position:fixed}#modal,#fx,#toast{position:fixed}.stamp{position:fixed}
 main{pointer-events:none}main .gbar,main .side,main .panel,main button,main .players,main .status,main .dlrow,main .wpctl,main .dltop,main .banner,main .sheet,main .clipb,main .tray3d,main .mm,main .wait,main .lob,main .sec,main .hero,main .ral,main .c4,main .ttt,main .mpg,main .grid10,main .cboard,main .lboard,main .mboard{pointer-events:auto}
 body.has3d main .c3d{pointer-events:none}
+/* Leere Flächen der Titelleiste lassen Tipps zum 3D-Brett durch; nur ihre Buttons fangen Tipps */
+main .gbar{pointer-events:none}main .gbar>*{pointer-events:auto}
+/* Handy quer (≤ 500 px hoch): kompakte Kopfzeile, Bedienfelder als Spalte rechts, links bleibt das 3D-Brett frei antippbar */
+@media (orientation:landscape) and (max-height:500px){
+ body.has3d header.top{padding-top:4px;padding-bottom:4px}body.has3d header.top .logo{font-size:30px}body.has3d header.top .logo+*{display:none}
+ body.has3d main .gbar{margin:0 0 4px;gap:6px}body.has3d main .gbar h2{font-size:18px}
+ body.has3d main .side,body.has3d main .status,body.has3d main .players{position:fixed;right:8px;width:min(240px,34vw);z-index:3}
+ body.has3d main .side{top:96px;max-height:calc(100vh - 104px);overflow:auto;padding:10px;gap:6px}
+ body.has3d main .status{top:96px;font-size:16px;padding:6px 14px 6px 10px}
+ body.has3d main .players{top:142px;flex-direction:column;flex-wrap:nowrap;max-height:calc(100vh - 150px);overflow:auto}
+ body.has3d main .side .status,body.has3d main .side .players{position:static;width:auto;max-height:none}
+ body.has3d main .side .players{flex-direction:column}
+ body.has3d main .ludo-wrap,body.has3d main .ch-wrap{display:block}
+ body.has3d main .ludo-wrap,body.has3d main .ch-wrap,body.has3d main .bs>section,body.has3d main .mm{perspective:none;transform:none} /* sonst ist position:fixed relativ zum Container */
+}
+/* Handy hoch: Bedienfeld kompakter, damit das Brett größer wird */
+@media (max-width:700px) and (orientation:portrait){
+ body.has3d main .side{padding:10px;gap:6px}
+ body.has3d main .side .players{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+}
 </style>
 <style>
 .mm.flat{background:none;box-shadow:none;min-height:0;padding:6px;transform:none;pointer-events:none}
@@ -505,6 +525,9 @@ body.has3d .rgar{background:transparent}
 .rstart .hint{font:800 13px "Nunito Sans";color:#ddd;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
 .rstart .hint kbd{display:inline-block;background:#f4f4f4;color:#111;border-radius:5px;padding:2px 6px;font:900 12px "Nunito Sans";box-shadow:0 2px 0 #999;margin:0 1px}
 .rstart .diffs{display:flex;gap:6px}.rstart .diffs button{font:800 13px "Nunito Sans"}
+/* Handy: „Rennen starten“ immer sichtbar unten (links vom Chat-Button), Tastatur-Hinweis aus; Einstellungen bleiben darüber scrollbar */
+@media(max-width:860px),(max-height:500px){.rstart{padding-bottom:86px}.rstart .big{position:fixed;left:12px;right:84px;bottom:max(14px,env(safe-area-inset-bottom));z-index:40;padding:14px 18px;font-size:22px}.rstart .rbar2{flex-wrap:wrap;justify-content:center;row-gap:6px}}
+html.touch .rstart .hint{display:none}
 /* HUD */
 .rhud{position:fixed;inset:0;pointer-events:none;z-index:5;font-family:"Nunito Sans";user-select:none}
 .rhud>*{pointer-events:none}
@@ -632,7 +655,8 @@ body.has3d .rsel{background:transparent}
 @media(max-width:700px){.rhud .gauge{display:none}}
 .rviewtools{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;z-index:2}.rviewtools button{background:#16191cdb;color:#fff;border:1px solid #ffffff36;border-radius:8px;padding:8px 10px;font:700 12px sans-serif;cursor:pointer}
 .rtouch{display:none;pointer-events:none;position:absolute;left:12px;right:12px;bottom:12px;justify-content:space-between;z-index:30}.rtouch div{display:flex;gap:8px}.rtouch button{pointer-events:auto;touch-action:none;user-select:none;background:#171c25b8;color:#fff;border:1px solid #ffffff65;border-radius:14px;width:54px;height:54px;font:900 24px sans-serif;box-shadow:0 3px 8px #0006}.rtouch button:active{background:#4b777a}.rtouch button[data-rkey='w']{background:#35785ddc}
-@media(pointer:coarse){body.rallye-race #chatFab{right:12px;bottom:190px;width:42px;height:42px}body.rallye-race #chatFab svg{width:22px;height:22px}.rtouch{display:flex;bottom:max(12px,env(safe-area-inset-bottom))}.rhud .slots{bottom:92px!important}.rhud .pts{bottom:156px!important}.rhud .map{bottom:80px!important;right:8px!important;width:100px!important;height:100px!important}.rhud .gauge{display:none}.rlist{max-height:34vh}.rcanvas{min-height:250px;height:42vh}.rgar{padding:10px 8px}}
+/* Touch-Geräte (Klasse html.touch per JS, robuster als pointer:coarse allein) */
+html.touch body.rallye-race #chatFab{right:12px;bottom:190px;width:42px;height:42px}html.touch body.rallye-race #chatFab svg{width:22px;height:22px}html.touch .rtouch{display:flex;bottom:max(12px,env(safe-area-inset-bottom))}html.touch .rhud .slots{bottom:92px!important}html.touch .rhud .pts{bottom:156px!important}html.touch .rhud .map{bottom:80px!important;right:8px!important;width:100px!important;height:100px!important}html.touch .rhud .gauge{display:none}html.touch .rlist{max-height:34vh}html.touch .rcanvas{min-height:250px;height:42vh}html.touch .rgar{padding:10px 8px}
 </style>
 <style>
 /* ===== Fleet Battle: Vollbild-Seeschlacht (three.js) ===== */
@@ -690,6 +714,15 @@ body.has3d .rsel{background:transparent}
 .fhud .fbanner.on{opacity:1}
 .fhud .ffade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,#06141c88);pointer-events:none}
 @media(max-width:1000px){.fhud .fpanel{display:none}.fhud .fbottom{grid-template-columns:1fr auto;gap:8px;padding:10px 12px}.fhud .fstats{display:none}.fhud .fview{bottom:86px}.fhud .fqc,.fhud .ffps{display:none}.fhud .fevent{top:70px;font-size:12px;max-width:92%}.fhud .fplan{inset:70px 0 88px;flex-direction:column;align-items:center}.fhud .fplan section{width:min(100%,360px)}}
+/* Chat-Button (unten rechts, 58 px) darf Feuer/Start nicht überdecken */
+@media(max-width:1000px),(max-height:500px){.fhud .facts{padding-right:72px}}
+/* Handy quer: Ansicht-Leiste links oben statt über den unteren Gegnerfeldern */
+@media(max-height:500px) and (orientation:landscape){.fhud .fview{top:44px;bottom:auto;left:50%;transform:translateX(-50%);padding:3px}.fhud .fview button{padding:6px 8px;font-size:11px}.fhud .fevent{top:84px;left:auto;right:12px;transform:none;max-width:38%}}
+/* Handy hochkant: untere Leiste umbrechen, Ansicht-Buttons oben als scrollbare Leiste, Hinweis kompakt */
+@media(max-width:560px){.fhud .fbottom{grid-template-columns:1fr;gap:6px;padding:8px 10px max(10px,env(safe-area-inset-bottom))}.fhud .fbottom .fturn{font-size:15px}.fhud .fhint{font-size:11.5px;line-height:1.3}
+ .fhud .facts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;padding-right:64px}.fhud .facts .fbtn{padding:9px 12px}.fhud .fweapon{flex:1 1 100%}.fhud .fweapon select{width:100%}
+ .fhud .fview{top:118px;bottom:auto;left:8px;right:8px;transform:none;overflow-x:auto;justify-content:flex-start;-webkit-overflow-scrolling:touch}.fhud .fview button{padding:7px 9px;font-size:11.5px}
+ .fhud .fevent{top:168px}}
 body.flotte .gbar h2{font-size:18px}body.flotte .gbar .tag{display:none}body.flotte main .wrap{padding-bottom:0}
 </style>
 <script src="vendor/three.min.js"></script>
@@ -699,6 +732,8 @@ body.flotte .gbar h2{font-size:18px}body.flotte .gbar .tag{display:none}body.flo
 <script>
 {
 /* ===== Basis ===== */
+// Touch-Erkennung: html.touch auf Geräten mit Touchscreen oder ab der ersten Berührung (pointer:coarse allein ist nicht zuverlässig, z. B. Tablets mit Stift/Tastatur)
+(()=>{const on=()=>document.documentElement.classList.add('touch');try{if(matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches||navigator.maxTouchPoints>0||'ontouchstart' in window)on()}catch(e){}addEventListener('pointerdown',e=>{if(e.pointerType==='touch')on()},{capture:true,passive:true})})();
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
@@ -918,7 +953,7 @@ function chessSVG(p){const w=isW(p),t=p.toLowerCase(),g=w?'url(#cwW)':'url(#cwB)
  return `<svg viewBox="0 0 100 124" class="cp">${CHESS_DEFS}<ellipse cx="52" cy="119" rx="24" ry="5" fill="rgba(0,0,0,.45)"/>${body}${top}<path d="M${t==='n'?'36':'50'} 112 Q50 108 ${t==='n'?'66':'82'} 112" fill="none" stroke="rgba(255,255,255,${w?'.6':'.25'})" stroke-width="2"/></svg>`}
 
 /* ===== Gemeinsame 3D-Basis (three.js): Szene, Licht, Kamera, Klick, Tweens ===== */
-const SCENES=[];function clearScenes(){while(SCENES.length)SCENES.pop().destroy()}
+const SCENES=[];window.__scenes=SCENES;function clearScenes(){while(SCENES.length)SCENES.pop().destroy()}
 function Scene3D(host,o){
  const T=THREE;const full=o.full!==false;const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<700,owned=new Set();const own=res=>{owned.add(res);return res};const size=()=>full?[innerWidth,innerHeight]:[host.clientWidth||600,Math.round((host.clientWidth||600)*(o.aspect||.8))];
  let [W,H]=size();
@@ -927,9 +962,34 @@ function Scene3D(host,o){
  const el=renderer.domElement;
  if(full){el.className='scene3d';document.body.append(el);host.classList.add('scene-host');document.body.classList.add('has3d')}else{el.style.cssText='display:block;width:100%;height:auto;border-radius:12px;cursor:pointer;touch-action:manipulation';host.append(el)}
  const scene=new T.Scene();const cam=new T.PerspectiveCamera(o.fov||34,W/H,.1,200);
- let yaw=0,pitch=0;const R=o.r||13,EL=o.el||.7,look=(o.look||[0,0,0]).slice(),ym=o.yawMax==null?.5:o.yawMax;
+ let yaw=0,pitch=0;const R=o.r||13,EL=(o.mobileEl&&(innerWidth<=860||innerHeight<=500))?o.mobileEl:(o.el||.7),look=(o.look||[0,0,0]).slice(),ym=o.yawMax==null?.5:o.yawMax;
  // Im Vollbild: Brett links von der Seitenleiste und unter der Kopfzeile platzieren
- function frame(){if(!full)return;const panel=innerWidth>960?.13:0,top=innerWidth<700?-.2:(o.top!=null?o.top:.1);cam.setViewOffset(W,H,W*panel,H*top,W,H)}
+ function frame(){if(!full)return;if(smallScreen()){mobileFrame();return}const panel=innerWidth>960?.13:0,top=innerWidth<700?-.2:(o.top!=null?o.top:.1);cam.setViewOffset(W,H,W*panel,H*top,W,H)}
+ // Handy (Hochformat ≤ 860 px breit oder Querformat ≤ 500 px hoch): Brett in den freien Bereich neben/unter den Bedienfeldern einpassen,
+ // damit keine antippbaren Felder unter Spielerliste, Buttons oder Kopfzeile liegen. Desktop bleibt unverändert.
+ function smallScreen(){return innerWidth<=860||innerHeight<=500}
+ const BLOCK='header.top,main .gbar,main .side,main .players,main .status,main .dlrow,main .wpctl,main .dltop,main .banner,main .pl,main .hand2d,main .mbar,main .tbar,[data-block3d]';
+ let boardBox=null,lastFree='';
+ function contentBox(){const b=new T.Box3(),tmp=new T.Box3();scene.children.forEach(c=>{if(c.isLight||c.userData.table||c.userData.noFit)return;tmp.setFromObject(c);if(tmp.isEmpty())return;const sz=tmp.getSize(new T.Vector3());if(sz.length()>40)return;b.union(tmp)});return b.isEmpty()?null:b}
+ function freeRect(){const top0=0,rects=[];document.querySelectorAll(BLOCK).forEach(e=>{if(e.closest('.hidden')||!e.offsetParent&&getComputedStyle(e).position!=='fixed')return;const r=e.getBoundingClientRect();if(r.width<4||r.height<4||r.bottom<=0||r.top>=H)return;rects.push(r)});
+  // Kandidat A: Band unter den oberen und über den unteren Elementen (Hochformat); Kandidat B: Fläche links neben rechts angedockten Panels (Querformat)
+  // Stapel von oben (Kopfzeile, Leiste, Status, Spieler …) und von unten (Hand, Buttons) ablaufen; Lücken > 40 px beenden den Stapel
+  let topEdge=top0,botEdge=H;const full=rects.filter(r=>r.width>W*.3);full.slice().sort((a,b)=>a.top-b.top).forEach(r=>{if(r.top<=topEdge+40&&r.top<H*.7)topEdge=Math.max(topEdge,r.bottom)});
+  full.slice().sort((a,b)=>b.bottom-a.bottom).forEach(r=>{if(r.bottom>=botEdge-40&&r.top>topEdge+40)botEdge=Math.min(botEdge,r.top)});
+  const fab=document.getElementById('chatFab');let fabR=null;if(fab&&getComputedStyle(fab).display!=='none'&&getComputedStyle(fab).visibility!=='hidden'){const fr=fab.getBoundingClientRect();if(fr.width>0){fabR=fr;if(fr.top<botEdge)botEdge=Math.max(topEdge+H*.22,fr.top-12)}} // Chat-Button unten rechts nicht über Feldern
+  const A={x:0,y:topEdge,w:W,h:Math.max(0,botEdge-topEdge)};
+  let rightEdge=W,leftEdge=0,topB=0;rects.forEach(r=>{if(r.width>W*.6){if((r.top+r.bottom)/2<H*.5)topB=Math.max(topB,r.bottom);return}const cx=(r.left+r.right)/2;if(cx>W*.5)rightEdge=Math.min(rightEdge,r.left);else if(r.top>topB-2)leftEdge=Math.max(leftEdge,r.right)});
+  const B={x:leftEdge,y:topB,w:Math.max(0,rightEdge-leftEdge-10),h:(fabR&&fabR.left<rightEdge-10?Math.max(H*.4,fabR.top-12):H)-topB};
+  // Band A ist nur gültig, wenn kein seitliches Panel hineinragt
+  const sideIn=rects.some(r=>r.width<=W*.6&&r.bottom>A.y+8&&r.top<A.y+A.h-8&&(r.left>W*.5||r.right<W*.5));if(sideIn&&B.w>W*.35)return B;
+  const score=q=>Math.min(q.w,q.h*1.25);return score(B)>score(A)*1.08?B:A}
+ function mobileFrame(){cam.clearViewOffset();cam.updateProjectionMatrix();cam.updateMatrixWorld();if(!boardBox)boardBox=contentBox();if(!boardBox){cam.setViewOffset(W,H,0,0,W,H);return}
+  const c=[];for(let i=0;i<8;i++){const v=new T.Vector3(i&1?boardBox.max.x:boardBox.min.x,i&2?boardBox.max.y:boardBox.min.y,i&4?boardBox.max.z:boardBox.min.z).project(cam);c.push([(v.x+1)/2*W,(1-v.y)/2*H])}
+  const x0=Math.min(...c.map(p=>p[0])),x1=Math.max(...c.map(p=>p[0])),y0=Math.min(...c.map(p=>p[1])),y1=Math.max(...c.map(p=>p[1]));
+  const f=freeRect();lastFree=[f.x,f.y,f.w,f.h].map(Math.round).join(',');const pad=10;const s=Math.min(1.25,(f.w-2*pad)/Math.max(1,x1-x0),(f.h-2*pad)/Math.max(1,y1-y0));const k=Math.max(.35,s);
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,tx=f.x+f.w/2,ty=f.y+f.h/2;cam.setViewOffset(W,H,cx-tx/k,cy-ty/k,W/k,H/k)}
+ // Bedienfelder ändern ihre Höhe im Spiel (Log, Hinweise): auf dem Handy freie Fläche nachführen (mit Toleranz, damit das Brett nicht zittert)
+ let mobT=0;const mobTick=()=>{if(!alive)return;mobT=setTimeout(mobTick,500);if(!full||!smallScreen())return;const prev=lastFree;const nb=contentBox();if(nb&&(!boardBox||nb.min.distanceTo(boardBox.min)+nb.max.distanceTo(boardBox.max)>.8))boardBox=nb;const f=freeRect();const now=[f.x,f.y,f.w,f.h].map(Math.round);const pv=prev.split(',').map(Number);if(prev&&now.every((v,i)=>Math.abs(v-pv[i])<20)&&boardBox)return;frame();cam.updateProjectionMatrix();dirty=true};setTimeout(mobTick,60);
  const fit=()=>{if(!full)return 1;const a=W/H,base=o.baseAspect||1.5;return a>=base?1:Math.pow(base/a,a<.8?.5:.75)};
  function placeCam(){const e=EL+pitch,Rf=R*fit();cam.position.set(Math.sin(yaw)*Rf*Math.cos(e)+look[0],Rf*Math.sin(e)+look[1],Math.cos(yaw)*Rf*Math.cos(e)+look[2]);cam.lookAt(...look)}placeCam();frame();
  scene.add(new T.HemisphereLight(0xfff3e2,0x5a3a22,full?.95:.75));
@@ -939,7 +999,7 @@ function Scene3D(host,o){
  const rim=new T.DirectionalLight(0xffd3a0,.5);rim.position.set(0,5,-10);scene.add(rim);
  // Der Tisch selbst ist Teil der Szene: große Holzplatte mit Foto-Textur, warmer Lampenschein oben links, sanfte Dunkelheit nur weit außen
  if(full){const tex=own(new T.TextureLoader().load('assets/tisch-2k.jpg',()=>{dirty=true}));tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;tex.repeat.set(3,3);tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;
-  const table=new T.Mesh(new T.PlaneGeometry(120,120),new T.MeshStandardMaterial({map:tex,color:0xf2e6d6,roughness:.6,metalness:.02}));table.rotation.x=-Math.PI/2;table.position.y=-(o.tableDrop||.55);table.receiveShadow=true;scene.add(table);
+  const table=new T.Mesh(new T.PlaneGeometry(120,120),new T.MeshStandardMaterial({map:tex,color:0xf2e6d6,roughness:.6,metalness:.02}));table.rotation.x=-Math.PI/2;table.position.y=-(o.tableDrop||.55);table.receiveShadow=true;table.userData.table=true;scene.add(table);
   const lamp=new T.SpotLight(0xffd6a0,300,90,1.0,1,1.6);lamp.position.set(-22,24,-10);lamp.target.position.set(-6,0,2);scene.add(lamp,lamp.target);
   const glow=new T.PointLight(0xffc27a,50,40,1.8);glow.position.set(-14,6,-8);scene.add(glow);
   scene.fog=new T.Fog(0x2a160a,26,80);
@@ -969,7 +1029,7 @@ function Scene3D(host,o){
  const shadowed=obj=>{obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return obj};
  const ring=(r,c)=>{const m=new T.Mesh(new T.TorusGeometry(r,.035,10,40),mat(c,{emissive:c,emissiveIntensity:.35}));m.rotation.x=Math.PI/2;return m};
  const disc=(r,c)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,.04,28),mat(c,{emissive:c,emissiveIntensity:.3,transparent:true,opacity:.9}));return m};
- const api={T,scene,cam,renderer,el,pick,tween,anims,mat,shadowed,ring,disc,own,dirty:()=>{dirty=true},destroy(){if(!alive)return;alive=false;const ix=SCENES.indexOf(api);if(ix>=0)SCENES.splice(ix,1);ro.disconnect();removeEventListener('resize',onResize);owned.forEach(x=>x.dispose());owned.clear();if(key.shadow.map)key.shadow.map.dispose();renderer.dispose();el.remove();host.classList.remove('scene-host');document.body.classList.remove('has3d')}};SCENES.push(api);return api
+ const api={T,scene,cam,renderer,el,pick,tween,anims,mat,shadowed,ring,disc,own,dirty:()=>{dirty=true},destroy(){if(!alive)return;alive=false;clearTimeout(mobT);const ix=SCENES.indexOf(api);if(ix>=0)SCENES.splice(ix,1);ro.disconnect();removeEventListener('resize',onResize);owned.forEach(x=>x.dispose());owned.clear();if(key.shadow.map)key.shadow.map.dispose();renderer.dispose();el.remove();host.classList.remove('scene-host');document.body.classList.remove('has3d')}};SCENES.push(api);return api
 }
 // Kleine prozedurale Oberflächendetails, ohne externe Downloads und ohne Spielzustand.
 function tableGrain(T,kind='wood'){
@@ -1017,7 +1077,7 @@ function chessKnightGeometry(T){
 }
 
 function Chess3D(host,onSquare){
- const SC=Scene3D(host,{r:19,el:.7,top:-.1,look:[0,.3,.2],yawMax:.6,pitchMax:.3,shadow:6,onPick:i=>onSquare(i)});const T=SC.T,scene=SC.scene;
+ const SC=Scene3D(host,{r:19,el:.7,mobileEl:1.12,top:-.1,look:[0,.3,.2],yawMax:.6,pitchMax:.3,shadow:6,onPick:i=>onSquare(i)});const T=SC.T,scene=SC.scene;
  // Brett
  const S=1,half=4;const frame=new T.Mesh(SC.own(roundedBoardGeo(T,8*S+1.1,8*S+1.1,.5)),new T.MeshStandardMaterial({color:0x4a2c17,roughness:.55,metalness:.05}));frame.position.y=-.26;frame.receiveShadow=true;frame.castShadow=true;scene.add(frame);
  const edge=new T.Mesh(SC.own(roundedBoardGeo(T,8*S+.3,8*S+.3,.52,.025)),new T.MeshStandardMaterial({color:0x2b190c,roughness:.6}));edge.position.y=-.255;scene.add(edge);
@@ -2467,7 +2527,7 @@ function fSeaNormal(T){const c=document.createElement('canvas');c.width=c.height
 /* ================= Spiel ================= */
 GAMEFN.schiffe=(root,{diff,bots},api)=>{
  const bot=bots[0];const T=THREE;
- let mine=fPlace(),foe=fPlace(),phase='setup',turn='player',over=false,busy=false,selShip=0,atkShip=0,target=null,hover=null,shots=0,hitsOnFoe=0,plan=false,focus='both';
+ let autoF=null,mine=fPlace(),foe=fPlace(),phase='setup',turn='player',over=false,busy=false,selShip=0,atkShip=0,target=null,hover=null,shots=0,hitsOnFoe=0,plan=false,focus='both';
  const snd=fAudio();snd.on=store.get('sound',true);
  /* ---- HUD ---- */
  root.innerHTML=`<div class="fhud" id="fhud"><div class="ffade"></div>
@@ -2581,7 +2641,7 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
   shots3d.push({obj,t0,dur,step(u){const p=path(u),p2=path(Math.min(1,u+.015));obj.position.copy(p);if(p2.distanceToSquared(p)>1e-6)obj.lookAt(p2);trail&&trail(p,u)},done:onImpact})}
  /* ---- Kamera ---- */
  const camS={yaw:0,pitch:.86,dist:21,x:0,z:0},camD={...camS};
- const setFocus=f=>{focus=f;camD.x=f==='both'?0:CX[f];camD.z=.4;camD.dist=f==='both'?Math.max(19,25/(innerWidth/innerHeight)):Math.max(11.5,13/(innerWidth/innerHeight));camD.pitch=.86;$$('.fview [data-f]',root).forEach(b=>b.classList.toggle('on',b.dataset.f===f));if(plan)renderPlan()};
+ const setFocus=f=>{focus=f;camD.x=f==='both'?0:CX[f];camD.z=.4;camD.dist=f==='both'?Math.max(19,25/(innerWidth/innerHeight)):Math.max(innerHeight<=500?15:11.5,(innerWidth<innerHeight?17:13)/(innerWidth/innerHeight));camD.pitch=.86;$$('.fview [data-f]',root).forEach(b=>b.classList.toggle('on',b.dataset.f===f));if(plan)renderPlan()};
  $$('.fview [data-f]',root).forEach(b=>b.onclick=()=>setFocus(b.dataset.f));H('ftop').onclick=()=>{camD.pitch=1.5;camD.yaw=0};
  $$('.fqc button',root).forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(c==='l')camD.yaw-=Math.PI/6;if(c==='r')camD.yaw+=Math.PI/6;if(c==='i')camD.dist=Math.max(5,camD.dist*.8);if(c==='o')camD.dist=Math.min(60,camD.dist*1.25)});
  function placeCam(){for(const k in camS)camS[k]+=(camD[k]-camS[k])*.12;const e=camS.pitch;cam.position.set(camS.x+Math.sin(camS.yaw)*Math.cos(e)*camS.dist,Math.sin(e)*camS.dist,camS.z+Math.cos(camS.yaw)*Math.cos(e)*camS.dist);cam.lookAt(camS.x,0,camS.z);sun.target.position.set(camS.x,0,camS.z);sun.position.copy(SUN).multiplyScalar(60).add(sun.target.position)}
@@ -2645,6 +2705,8 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
   H('fwsel').innerHTML=mine.ships.map((s,i)=>`<option value="${i}" ${i===atkShip?'selected':''} ${s.sunk?'disabled':''}>${FTYPES[s.t].name} · ${FWEAP[FTYPES[s.t].w].n}${s.sunk?' (versenkt)':''}</option>`).join('');H('fwsel').disabled=!play||turn!=='player'||busy;H('fwl').style.display=setup?'none':'';
   H('fttl').textContent=over?'Partie beendet':setup?'Flotte aufstellen':turn==='player'?'Du bist am Zug':turn==='flight'?'Waffe unterwegs':esc(bot.name)+' ist am Zug';H('fdot').classList.toggle('w',turn!=='player'||over);
   H('fhint').textContent=over?'Neu starten über „Neu starten“ oben.':setup?'Schiff wählen, Feld anklicken (oder R drehen). Zufällig verteilt neu.':turn==='flight'?'Warte auf den Einschlag …':turn==='enemy'?esc(bot.name)+' greift an …':target!=null?'Ziel '+coord(target)+' – bestätige mit „Feuer!“ (Enter)':'Angriffsschiff wählen (jedes hat eine andere Waffe), gegnerisches Feld anklicken, feuern.';
+  // Handy hochkant: beide Felder nebeneinander passen nicht – automatisch auf das Feld zoomen, das gerade dran ist (nur bei Zugwechsel; manuelle Wahl bleibt bis zum nächsten Wechsel)
+  if(play&&!over&&innerWidth<innerHeight&&innerWidth<700){const want=turn==='player'?'enemy':turn==='enemy'?'own':null;if(want&&want!==autoF){autoF=want;setFocus(want)}}
   for(const id of['frot','frnd','fgo'])H(id).hidden=!setup;H('ffire').hidden=!play;H('ffire').disabled=target==null||turn!=='player'||busy;H('ffire').textContent=turn==='flight'?'Unterwegs …':target!=null?'Feuer! · '+coord(target):'Ziel wählen';
   H('fst1').textContent=String(hitsOnFoe).padStart(2,'0');H('fst2').textContent=String(shots).padStart(2,'0');H('fst3').textContent=shots?Math.round(hitsOnFoe/shots*100)+'%':'—';
   // 3D-Markierungen
@@ -2768,7 +2830,7 @@ GAMEFN.wuerfel=(root,{diff,bots},api)=>{
   $('#wt',root).innerHTML=`<tr><th>Kategorie</th>${P.map(q=>`<th>${esc(q.name)}</th>`).join('')}</tr>${CATS.slice(0,6).map(([k,n])=>row(k,n)).join('')}
   <tr class="sum"><td>Zwischensumme</td>${P.map(q=>`<td>${wpUpper(q.sc)}</td>`).join('')}</tr><tr class="sum"><td>Bonus (ab 63)</td>${P.map(q=>`<td>${wpUpper(q.sc)>=63?35:'–'}</td>`).join('')}</tr>
   ${CATS.slice(6).map(([k,n])=>row(k,n)).join('')}<tr class="sum"><td>Gesamtsumme</td>${P.map(q=>`<td>${wpTotal(q.sc)}</td>`).join('')}</tr>`;
-  $$('td.opt',root).forEach(td=>td.onclick=()=>choose(td.dataset.k))}
+  $$('td.opt',root).forEach(td=>{const tr=td.parentElement;tr.classList.add('pick');tr.onclick=()=>choose(td.dataset.k)})} // ganze Zeile antippbar (Handy)
  function draw(){const p=P[cur];$('#ws span',root).textContent=p.bot?`${p.name} ist am Zug…`:'Du bist am Zug!';$('#rnd',root).textContent=`${Math.min(round,13)} / 13`;
   $('#wpl',root).innerHTML=P.map((q,j)=>`<span class="pl ${j===cur?'cur':''}">${av(q)}${esc(q.name)} <small>${wpTotal(q.sc)}</small></span>`).join('');
   const rb=$('#roll',root);rb.disabled=p.bot||busy||rolls>=3;rb.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="#fff"/><circle cx="12" cy="12" r="1.6" fill="#fff"/><circle cx="16" cy="16" r="1.6" fill="#fff"/></svg>${busy&&!p.bot?'Würfelt …':'Würfeln'} <small>${rolls} / 3 Würfe</small>`;

@@ -1,5 +1,7 @@
 {
 /* ===== Basis ===== */
+// Touch-Erkennung: html.touch auf Geräten mit Touchscreen oder ab der ersten Berührung (pointer:coarse allein ist nicht zuverlässig, z. B. Tablets mit Stift/Tastatur)
+(()=>{const on=()=>document.documentElement.classList.add('touch');try{if(matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches||navigator.maxTouchPoints>0||'ontouchstart' in window)on()}catch(e){}addEventListener('pointerdown',e=>{if(e.pointerType==='touch')on()},{capture:true,passive:true})})();
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];

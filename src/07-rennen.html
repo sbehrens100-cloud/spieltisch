@@ -58,6 +58,9 @@ body.has3d .rgar{background:transparent}
 .rstart .hint{font:800 13px "Nunito Sans";color:#ddd;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
 .rstart .hint kbd{display:inline-block;background:#f4f4f4;color:#111;border-radius:5px;padding:2px 6px;font:900 12px "Nunito Sans";box-shadow:0 2px 0 #999;margin:0 1px}
 .rstart .diffs{display:flex;gap:6px}.rstart .diffs button{font:800 13px "Nunito Sans"}
+/* Handy: „Rennen starten“ immer sichtbar unten (links vom Chat-Button), Tastatur-Hinweis aus; Einstellungen bleiben darüber scrollbar */
+@media(max-width:860px),(max-height:500px){.rstart{padding-bottom:86px}.rstart .big{position:fixed;left:12px;right:84px;bottom:max(14px,env(safe-area-inset-bottom));z-index:40;padding:14px 18px;font-size:22px}.rstart .rbar2{flex-wrap:wrap;justify-content:center;row-gap:6px}}
+html.touch .rstart .hint{display:none}
 /* HUD */
 .rhud{position:fixed;inset:0;pointer-events:none;z-index:5;font-family:"Nunito Sans";user-select:none}
 .rhud>*{pointer-events:none}
@@ -185,5 +188,6 @@ body.has3d .rsel{background:transparent}
 @media(max-width:700px){.rhud .gauge{display:none}}
 .rviewtools{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;z-index:2}.rviewtools button{background:#16191cdb;color:#fff;border:1px solid #ffffff36;border-radius:8px;padding:8px 10px;font:700 12px sans-serif;cursor:pointer}
 .rtouch{display:none;pointer-events:none;position:absolute;left:12px;right:12px;bottom:12px;justify-content:space-between;z-index:30}.rtouch div{display:flex;gap:8px}.rtouch button{pointer-events:auto;touch-action:none;user-select:none;background:#171c25b8;color:#fff;border:1px solid #ffffff65;border-radius:14px;width:54px;height:54px;font:900 24px sans-serif;box-shadow:0 3px 8px #0006}.rtouch button:active{background:#4b777a}.rtouch button[data-rkey='w']{background:#35785ddc}
-@media(pointer:coarse){body.rallye-race #chatFab{right:12px;bottom:190px;width:42px;height:42px}body.rallye-race #chatFab svg{width:22px;height:22px}.rtouch{display:flex;bottom:max(12px,env(safe-area-inset-bottom))}.rhud .slots{bottom:92px!important}.rhud .pts{bottom:156px!important}.rhud .map{bottom:80px!important;right:8px!important;width:100px!important;height:100px!important}.rhud .gauge{display:none}.rlist{max-height:34vh}.rcanvas{min-height:250px;height:42vh}.rgar{padding:10px 8px}}
+/* Touch-Geräte (Klasse html.touch per JS, robuster als pointer:coarse allein) */
+html.touch body.rallye-race #chatFab{right:12px;bottom:190px;width:42px;height:42px}html.touch body.rallye-race #chatFab svg{width:22px;height:22px}html.touch .rtouch{display:flex;bottom:max(12px,env(safe-area-inset-bottom))}html.touch .rhud .slots{bottom:92px!important}html.touch .rhud .pts{bottom:156px!important}html.touch .rhud .map{bottom:80px!important;right:8px!important;width:100px!important;height:100px!important}html.touch .rhud .gauge{display:none}html.touch .rlist{max-height:34vh}html.touch .rcanvas{min-height:250px;height:42vh}html.touch .rgar{padding:10px 8px}
 </style>

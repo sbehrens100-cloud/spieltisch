@@ -80,7 +80,7 @@ GAMEFN.wuerfel=(root,{diff,bots},api)=>{
   $('#wt',root).innerHTML=`<tr><th>Kategorie</th>${P.map(q=>`<th>${esc(q.name)}</th>`).join('')}</tr>${CATS.slice(0,6).map(([k,n])=>row(k,n)).join('')}
   <tr class="sum"><td>Zwischensumme</td>${P.map(q=>`<td>${wpUpper(q.sc)}</td>`).join('')}</tr><tr class="sum"><td>Bonus (ab 63)</td>${P.map(q=>`<td>${wpUpper(q.sc)>=63?35:'–'}</td>`).join('')}</tr>
   ${CATS.slice(6).map(([k,n])=>row(k,n)).join('')}<tr class="sum"><td>Gesamtsumme</td>${P.map(q=>`<td>${wpTotal(q.sc)}</td>`).join('')}</tr>`;
-  $$('td.opt',root).forEach(td=>td.onclick=()=>choose(td.dataset.k))}
+  $$('td.opt',root).forEach(td=>{const tr=td.parentElement;tr.classList.add('pick');tr.onclick=()=>choose(td.dataset.k)})} // ganze Zeile antippbar (Handy)
  function draw(){const p=P[cur];$('#ws span',root).textContent=p.bot?`${p.name} ist am Zug…`:'Du bist am Zug!';$('#rnd',root).textContent=`${Math.min(round,13)} / 13`;
   $('#wpl',root).innerHTML=P.map((q,j)=>`<span class="pl ${j===cur?'cur':''}">${av(q)}${esc(q.name)} <small>${wpTotal(q.sc)}</small></span>`).join('');
   const rb=$('#roll',root);rb.disabled=p.bot||busy||rolls>=3;rb.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="#fff"/><circle cx="12" cy="12" r="1.6" fill="#fff"/><circle cx="16" cy="16" r="1.6" fill="#fff"/></svg>${busy&&!p.bot?'Würfelt …':'Würfeln'} <small>${rolls} / 3 Würfe</small>`;
