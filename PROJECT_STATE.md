@@ -1,5 +1,10 @@
 # PROJECT_STATE – Spieltisch
 
+## 2026-12-20 – Claude: Handy-Spielbarkeit aller Spiele
+- Alle 10 Spiele per Touch spielbar (Emulation 390×844, 360×740, 844×390). Kern: `Scene3D.mobileFrame()` in `src/31-3d-basis.js` passt 3D-Bretter auf kleinen Bildschirmen in die freie Fläche neben den Bedienfeldern (Selektorliste `BLOCK`; neue Panels dort eintragen oder `data-block3d` setzen). Desktop-Pfad unverändert.
+- Neue Handy-Tests: `tests/mobile_board_coverage.py` (Freiheit + Raycast jedes antippbaren Objekts), `tests/mobile_touch_moves.py` (echte Touch-Züge). Touch-Erkennung `html.touch` in `10-basis-lobby-raeume.js`.
+- Offen: Test auf echtem Gerät durch Sebi.
+
 ## 2026-12-17 – ChatGPT: Notfall-Rollback des neuen Fleet-Wassers
 - Live-Fehler von Sebi: Browser hängt / lädt nicht mehr nach Veröffentlichung 37361c1. Ursache noch nicht reproduziert; der teurere Wasser-Shader ist ein Verdacht, keine bestätigte Diagnose. CI 50083462426 hatte den Kurztest bestanden, aber keine reale Hardware-Performance abgesichert.
 - Laufzeitdateien, Build, Tests und Workflow werden exakt auf den zuvor veröffentlichten Stand 61832611 zurückgesetzt; der bestandene Fleet-Treffermarkertest (50080833758) und alle früheren Grafikverbesserungen bleiben erhalten. Keine Änderung der Spielregeln. Neue Wasserentwicklung bleibt im Git-Verlauf erhalten. Branch fix/fleet-water-rollback. Rückrollentscheidung wegen Live-Störung; erneute Live-Bestätigung durch Sebi erforderlich. Vor erneuter Wasserfreigabe günstiger Shader, messbare Framezeit und echter Gerätevergleich.

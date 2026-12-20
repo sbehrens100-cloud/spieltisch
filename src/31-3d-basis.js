@@ -1,6 +1,6 @@
 
 /* ===== Gemeinsame 3D-Basis (three.js): Szene, Licht, Kamera, Klick, Tweens ===== */
-const SCENES=[];function clearScenes(){while(SCENES.length)SCENES.pop().destroy()}
+const SCENES=[];window.__scenes=SCENES;function clearScenes(){while(SCENES.length)SCENES.pop().destroy()}
 function Scene3D(host,o){
  const T=THREE;const full=o.full!==false;const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<700,owned=new Set();const own=res=>{owned.add(res);return res};const size=()=>full?[innerWidth,innerHeight]:[host.clientWidth||600,Math.round((host.clientWidth||600)*(o.aspect||.8))];
  let [W,H]=size();
@@ -9,9 +9,34 @@ function Scene3D(host,o){
  const el=renderer.domElement;
  if(full){el.className='scene3d';document.body.append(el);host.classList.add('scene-host');document.body.classList.add('has3d')}else{el.style.cssText='display:block;width:100%;height:auto;border-radius:12px;cursor:pointer;touch-action:manipulation';host.append(el)}
  const scene=new T.Scene();const cam=new T.PerspectiveCamera(o.fov||34,W/H,.1,200);
- let yaw=0,pitch=0;const R=o.r||13,EL=o.el||.7,look=(o.look||[0,0,0]).slice(),ym=o.yawMax==null?.5:o.yawMax;
+ let yaw=0,pitch=0;const R=o.r||13,EL=(o.mobileEl&&(innerWidth<=860||innerHeight<=500))?o.mobileEl:(o.el||.7),look=(o.look||[0,0,0]).slice(),ym=o.yawMax==null?.5:o.yawMax;
  // Im Vollbild: Brett links von der Seitenleiste und unter der Kopfzeile platzieren
- function frame(){if(!full)return;const panel=innerWidth>960?.13:0,top=innerWidth<700?-.2:(o.top!=null?o.top:.1);cam.setViewOffset(W,H,W*panel,H*top,W,H)}
+ function frame(){if(!full)return;if(smallScreen()){mobileFrame();return}const panel=innerWidth>960?.13:0,top=innerWidth<700?-.2:(o.top!=null?o.top:.1);cam.setViewOffset(W,H,W*panel,H*top,W,H)}
+ // Handy (Hochformat ≤ 860 px breit oder Querformat ≤ 500 px hoch): Brett in den freien Bereich neben/unter den Bedienfeldern einpassen,
+ // damit keine antippbaren Felder unter Spielerliste, Buttons oder Kopfzeile liegen. Desktop bleibt unverändert.
+ function smallScreen(){return innerWidth<=860||innerHeight<=500}
+ const BLOCK='header.top,main .gbar,main .side,main .players,main .status,main .dlrow,main .wpctl,main .dltop,main .banner,main .pl,main .hand2d,main .mbar,main .tbar,[data-block3d]';
+ let boardBox=null,lastFree='';
+ function contentBox(){const b=new T.Box3(),tmp=new T.Box3();scene.children.forEach(c=>{if(c.isLight||c.userData.table||c.userData.noFit)return;tmp.setFromObject(c);if(tmp.isEmpty())return;const sz=tmp.getSize(new T.Vector3());if(sz.length()>40)return;b.union(tmp)});return b.isEmpty()?null:b}
+ function freeRect(){const top0=0,rects=[];document.querySelectorAll(BLOCK).forEach(e=>{if(e.closest('.hidden')||!e.offsetParent&&getComputedStyle(e).position!=='fixed')return;const r=e.getBoundingClientRect();if(r.width<4||r.height<4||r.bottom<=0||r.top>=H)return;rects.push(r)});
+  // Kandidat A: Band unter den oberen und über den unteren Elementen (Hochformat); Kandidat B: Fläche links neben rechts angedockten Panels (Querformat)
+  // Stapel von oben (Kopfzeile, Leiste, Status, Spieler …) und von unten (Hand, Buttons) ablaufen; Lücken > 40 px beenden den Stapel
+  let topEdge=top0,botEdge=H;const full=rects.filter(r=>r.width>W*.3);full.slice().sort((a,b)=>a.top-b.top).forEach(r=>{if(r.top<=topEdge+40&&r.top<H*.7)topEdge=Math.max(topEdge,r.bottom)});
+  full.slice().sort((a,b)=>b.bottom-a.bottom).forEach(r=>{if(r.bottom>=botEdge-40&&r.top>topEdge+40)botEdge=Math.min(botEdge,r.top)});
+  const fab=document.getElementById('chatFab');let fabR=null;if(fab&&getComputedStyle(fab).display!=='none'&&getComputedStyle(fab).visibility!=='hidden'){const fr=fab.getBoundingClientRect();if(fr.width>0){fabR=fr;if(fr.top<botEdge)botEdge=Math.max(topEdge+H*.22,fr.top-12)}} // Chat-Button unten rechts nicht über Feldern
+  const A={x:0,y:topEdge,w:W,h:Math.max(0,botEdge-topEdge)};
+  let rightEdge=W,leftEdge=0,topB=0;rects.forEach(r=>{if(r.width>W*.6){if((r.top+r.bottom)/2<H*.5)topB=Math.max(topB,r.bottom);return}const cx=(r.left+r.right)/2;if(cx>W*.5)rightEdge=Math.min(rightEdge,r.left);else if(r.top>topB-2)leftEdge=Math.max(leftEdge,r.right)});
+  const B={x:leftEdge,y:topB,w:Math.max(0,rightEdge-leftEdge-10),h:(fabR&&fabR.left<rightEdge-10?Math.max(H*.4,fabR.top-12):H)-topB};
+  // Band A ist nur gültig, wenn kein seitliches Panel hineinragt
+  const sideIn=rects.some(r=>r.width<=W*.6&&r.bottom>A.y+8&&r.top<A.y+A.h-8&&(r.left>W*.5||r.right<W*.5));if(sideIn&&B.w>W*.35)return B;
+  const score=q=>Math.min(q.w,q.h*1.25);return score(B)>score(A)*1.08?B:A}
+ function mobileFrame(){cam.clearViewOffset();cam.updateProjectionMatrix();cam.updateMatrixWorld();if(!boardBox)boardBox=contentBox();if(!boardBox){cam.setViewOffset(W,H,0,0,W,H);return}
+  const c=[];for(let i=0;i<8;i++){const v=new T.Vector3(i&1?boardBox.max.x:boardBox.min.x,i&2?boardBox.max.y:boardBox.min.y,i&4?boardBox.max.z:boardBox.min.z).project(cam);c.push([(v.x+1)/2*W,(1-v.y)/2*H])}
+  const x0=Math.min(...c.map(p=>p[0])),x1=Math.max(...c.map(p=>p[0])),y0=Math.min(...c.map(p=>p[1])),y1=Math.max(...c.map(p=>p[1]));
+  const f=freeRect();lastFree=[f.x,f.y,f.w,f.h].map(Math.round).join(',');const pad=10;const s=Math.min(1.25,(f.w-2*pad)/Math.max(1,x1-x0),(f.h-2*pad)/Math.max(1,y1-y0));const k=Math.max(.35,s);
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,tx=f.x+f.w/2,ty=f.y+f.h/2;cam.setViewOffset(W,H,cx-tx/k,cy-ty/k,W/k,H/k)}
+ // Bedienfelder ändern ihre Höhe im Spiel (Log, Hinweise): auf dem Handy freie Fläche nachführen (mit Toleranz, damit das Brett nicht zittert)
+ let mobT=0;const mobTick=()=>{if(!alive)return;mobT=setTimeout(mobTick,500);if(!full||!smallScreen())return;const prev=lastFree;const nb=contentBox();if(nb&&(!boardBox||nb.min.distanceTo(boardBox.min)+nb.max.distanceTo(boardBox.max)>.8))boardBox=nb;const f=freeRect();const now=[f.x,f.y,f.w,f.h].map(Math.round);const pv=prev.split(',').map(Number);if(prev&&now.every((v,i)=>Math.abs(v-pv[i])<20)&&boardBox)return;frame();cam.updateProjectionMatrix();dirty=true};setTimeout(mobTick,60);
  const fit=()=>{if(!full)return 1;const a=W/H,base=o.baseAspect||1.5;return a>=base?1:Math.pow(base/a,a<.8?.5:.75)};
  function placeCam(){const e=EL+pitch,Rf=R*fit();cam.position.set(Math.sin(yaw)*Rf*Math.cos(e)+look[0],Rf*Math.sin(e)+look[1],Math.cos(yaw)*Rf*Math.cos(e)+look[2]);cam.lookAt(...look)}placeCam();frame();
  scene.add(new T.HemisphereLight(0xfff3e2,0x5a3a22,full?.95:.75));
@@ -21,7 +46,7 @@ function Scene3D(host,o){
  const rim=new T.DirectionalLight(0xffd3a0,.5);rim.position.set(0,5,-10);scene.add(rim);
  // Der Tisch selbst ist Teil der Szene: große Holzplatte mit Foto-Textur, warmer Lampenschein oben links, sanfte Dunkelheit nur weit außen
  if(full){const tex=own(new T.TextureLoader().load('assets/tisch-2k.jpg',()=>{dirty=true}));tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;tex.repeat.set(3,3);tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;
-  const table=new T.Mesh(new T.PlaneGeometry(120,120),new T.MeshStandardMaterial({map:tex,color:0xf2e6d6,roughness:.6,metalness:.02}));table.rotation.x=-Math.PI/2;table.position.y=-(o.tableDrop||.55);table.receiveShadow=true;scene.add(table);
+  const table=new T.Mesh(new T.PlaneGeometry(120,120),new T.MeshStandardMaterial({map:tex,color:0xf2e6d6,roughness:.6,metalness:.02}));table.rotation.x=-Math.PI/2;table.position.y=-(o.tableDrop||.55);table.receiveShadow=true;table.userData.table=true;scene.add(table);
   const lamp=new T.SpotLight(0xffd6a0,300,90,1.0,1,1.6);lamp.position.set(-22,24,-10);lamp.target.position.set(-6,0,2);scene.add(lamp,lamp.target);
   const glow=new T.PointLight(0xffc27a,50,40,1.8);glow.position.set(-14,6,-8);scene.add(glow);
   scene.fog=new T.Fog(0x2a160a,26,80);
@@ -51,7 +76,7 @@ function Scene3D(host,o){
  const shadowed=obj=>{obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return obj};
  const ring=(r,c)=>{const m=new T.Mesh(new T.TorusGeometry(r,.035,10,40),mat(c,{emissive:c,emissiveIntensity:.35}));m.rotation.x=Math.PI/2;return m};
  const disc=(r,c)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,.04,28),mat(c,{emissive:c,emissiveIntensity:.3,transparent:true,opacity:.9}));return m};
- const api={T,scene,cam,renderer,el,pick,tween,anims,mat,shadowed,ring,disc,own,dirty:()=>{dirty=true},destroy(){if(!alive)return;alive=false;const ix=SCENES.indexOf(api);if(ix>=0)SCENES.splice(ix,1);ro.disconnect();removeEventListener('resize',onResize);owned.forEach(x=>x.dispose());owned.clear();if(key.shadow.map)key.shadow.map.dispose();renderer.dispose();el.remove();host.classList.remove('scene-host');document.body.classList.remove('has3d')}};SCENES.push(api);return api
+ const api={T,scene,cam,renderer,el,pick,tween,anims,mat,shadowed,ring,disc,own,dirty:()=>{dirty=true},destroy(){if(!alive)return;alive=false;clearTimeout(mobT);const ix=SCENES.indexOf(api);if(ix>=0)SCENES.splice(ix,1);ro.disconnect();removeEventListener('resize',onResize);owned.forEach(x=>x.dispose());owned.clear();if(key.shadow.map)key.shadow.map.dispose();renderer.dispose();el.remove();host.classList.remove('scene-host');document.body.classList.remove('has3d')}};SCENES.push(api);return api
 }
 // Kleine prozedurale Oberflächendetails, ohne externe Downloads und ohne Spielzustand.
 function tableGrain(T,kind='wood'){

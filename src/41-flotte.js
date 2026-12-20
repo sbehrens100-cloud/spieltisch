@@ -108,7 +108,7 @@ function fSeaNormal(T){const c=document.createElement('canvas');c.width=c.height
 /* ================= Spiel ================= */
 GAMEFN.schiffe=(root,{diff,bots},api)=>{
  const bot=bots[0];const T=THREE;
- let mine=fPlace(),foe=fPlace(),phase='setup',turn='player',over=false,busy=false,selShip=0,atkShip=0,target=null,hover=null,shots=0,hitsOnFoe=0,plan=false,focus='both';
+ let autoF=null,mine=fPlace(),foe=fPlace(),phase='setup',turn='player',over=false,busy=false,selShip=0,atkShip=0,target=null,hover=null,shots=0,hitsOnFoe=0,plan=false,focus='both';
  const snd=fAudio();snd.on=store.get('sound',true);
  /* ---- HUD ---- */
  root.innerHTML=`<div class="fhud" id="fhud"><div class="ffade"></div>
@@ -222,7 +222,7 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
   shots3d.push({obj,t0,dur,step(u){const p=path(u),p2=path(Math.min(1,u+.015));obj.position.copy(p);if(p2.distanceToSquared(p)>1e-6)obj.lookAt(p2);trail&&trail(p,u)},done:onImpact})}
  /* ---- Kamera ---- */
  const camS={yaw:0,pitch:.86,dist:21,x:0,z:0},camD={...camS};
- const setFocus=f=>{focus=f;camD.x=f==='both'?0:CX[f];camD.z=.4;camD.dist=f==='both'?Math.max(19,25/(innerWidth/innerHeight)):Math.max(11.5,13/(innerWidth/innerHeight));camD.pitch=.86;$$('.fview [data-f]',root).forEach(b=>b.classList.toggle('on',b.dataset.f===f));if(plan)renderPlan()};
+ const setFocus=f=>{focus=f;camD.x=f==='both'?0:CX[f];camD.z=.4;camD.dist=f==='both'?Math.max(19,25/(innerWidth/innerHeight)):Math.max(innerHeight<=500?15:11.5,(innerWidth<innerHeight?17:13)/(innerWidth/innerHeight));camD.pitch=.86;$$('.fview [data-f]',root).forEach(b=>b.classList.toggle('on',b.dataset.f===f));if(plan)renderPlan()};
  $$('.fview [data-f]',root).forEach(b=>b.onclick=()=>setFocus(b.dataset.f));H('ftop').onclick=()=>{camD.pitch=1.5;camD.yaw=0};
  $$('.fqc button',root).forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(c==='l')camD.yaw-=Math.PI/6;if(c==='r')camD.yaw+=Math.PI/6;if(c==='i')camD.dist=Math.max(5,camD.dist*.8);if(c==='o')camD.dist=Math.min(60,camD.dist*1.25)});
  function placeCam(){for(const k in camS)camS[k]+=(camD[k]-camS[k])*.12;const e=camS.pitch;cam.position.set(camS.x+Math.sin(camS.yaw)*Math.cos(e)*camS.dist,Math.sin(e)*camS.dist,camS.z+Math.cos(camS.yaw)*Math.cos(e)*camS.dist);cam.lookAt(camS.x,0,camS.z);sun.target.position.set(camS.x,0,camS.z);sun.position.copy(SUN).multiplyScalar(60).add(sun.target.position)}
@@ -286,6 +286,8 @@ GAMEFN.schiffe=(root,{diff,bots},api)=>{
   H('fwsel').innerHTML=mine.ships.map((s,i)=>`<option value="${i}" ${i===atkShip?'selected':''} ${s.sunk?'disabled':''}>${FTYPES[s.t].name} · ${FWEAP[FTYPES[s.t].w].n}${s.sunk?' (versenkt)':''}</option>`).join('');H('fwsel').disabled=!play||turn!=='player'||busy;H('fwl').style.display=setup?'none':'';
   H('fttl').textContent=over?'Partie beendet':setup?'Flotte aufstellen':turn==='player'?'Du bist am Zug':turn==='flight'?'Waffe unterwegs':esc(bot.name)+' ist am Zug';H('fdot').classList.toggle('w',turn!=='player'||over);
   H('fhint').textContent=over?'Neu starten über „Neu starten“ oben.':setup?'Schiff wählen, Feld anklicken (oder R drehen). Zufällig verteilt neu.':turn==='flight'?'Warte auf den Einschlag …':turn==='enemy'?esc(bot.name)+' greift an …':target!=null?'Ziel '+coord(target)+' – bestätige mit „Feuer!“ (Enter)':'Angriffsschiff wählen (jedes hat eine andere Waffe), gegnerisches Feld anklicken, feuern.';
+  // Handy hochkant: beide Felder nebeneinander passen nicht – automatisch auf das Feld zoomen, das gerade dran ist (nur bei Zugwechsel; manuelle Wahl bleibt bis zum nächsten Wechsel)
+  if(play&&!over&&innerWidth<innerHeight&&innerWidth<700){const want=turn==='player'?'enemy':turn==='enemy'?'own':null;if(want&&want!==autoF){autoF=want;setFocus(want)}}
   for(const id of['frot','frnd','fgo'])H(id).hidden=!setup;H('ffire').hidden=!play;H('ffire').disabled=target==null||turn!=='player'||busy;H('ffire').textContent=turn==='flight'?'Unterwegs …':target!=null?'Feuer! · '+coord(target):'Ziel wählen';
   H('fst1').textContent=String(hitsOnFoe).padStart(2,'0');H('fst2').textContent=String(shots).padStart(2,'0');H('fst3').textContent=shots?Math.round(hitsOnFoe/shots*100)+'%':'—';
   // 3D-Markierungen
