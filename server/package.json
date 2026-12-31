@@ -1,0 +1,10 @@
+{
+  "name": "spieltisch-server",
+  "version": "1.0.0",
+  "description": "Online-Räume für Spieltisch (WebSocket). Eigenes Railway-Projekt, getrennt von EDGE-DAY.",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": { "start": "node index.js", "test": "node test.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
