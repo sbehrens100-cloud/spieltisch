@@ -68,7 +68,7 @@ function handle(c, pid, m) {
       return;
     }
     case 'list': {
-      const list = [...rooms.values()].filter(x => !x.private || x.ipKey === c.ipKey)
+      const list = [...rooms.values()].filter(x => !x.private)
         .map(x => ({ ...roomView(x), sameNet: x.ipKey === c.ipKey }))
         .sort((a, b) => (b.sameNet - a.sameNet) || (a.started - b.started)).slice(0, 40);
       return send(c.ws, { t: 'rooms', list });

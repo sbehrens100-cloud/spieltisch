@@ -137,6 +137,9 @@ button{font:inherit;cursor:pointer}
 .rooms{padding:16px;position:sticky;top:12px}
 .room{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
 .room .i{flex:1}.room .i b{display:block}.room .i small{color:var(--muted)}
+.room .lan{color:#7fd08f;font-weight:800}
+.invite{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.25);border-radius:14px;padding:12px 14px;margin:0 0 16px;flex-wrap:wrap}.invite .code{font:800 30px/1 ui-monospace,monospace;letter-spacing:5px;color:var(--cream)}.invite>div:nth-child(2){flex:1;min-width:180px}.invite b{display:block}.invite small{color:var(--muted)}
+.pick{display:flex;flex-wrap:wrap;gap:6px}.pick button{width:42px;height:42px;border-radius:50%;border:2px solid #bba985;background:#fffaf0;font-size:22px;font-weight:800;color:var(--ink)}.pick button.on{outline:3px solid var(--green);outline-offset:2px}
 .avs{display:flex}.avs .av{width:24px;height:24px;font-size:11px;margin-left:-6px}
 .note{font-size:13px;color:var(--muted);margin:8px 0 0}
 .sec{margin-top:36px}.sec h2{font-size:clamp(26px,4vw,34px);margin-bottom:12px}
@@ -742,10 +745,10 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('spieltisch.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('spieltisch.'+k,JSON.stringify(v))}catch(e){}}};
 const app=$('#app');
-let me={name:store.get('name','Du'),color:'#b8352b'};
+let me={name:store.get('name','Du'),color:store.get('color','#b8352b'),avatar:store.get('avatar','')};
 const BOTS=[{name:'Lena',color:'#2d5f9e'},{name:'Max',color:'#3f8a52'},{name:'Tom',color:'#c8961c'}];
 const DIFF={easy:'Leicht',medium:'Mittel',hard:'Schwer'};
-const av=(p,sz)=>`<span class="av" style="background:${p.color};${sz?`width:${sz}px;height:${sz}px`:''}">${esc(p.name[0]).toUpperCase()}</span>`;
+const av=(p,sz)=>`<span class="av" style="background:${p.color};${sz?`width:${sz}px;height:${sz}px`:''}">${p.avatar?p.avatar:esc((p.name||'?')[0]).toUpperCase()}</span>`;
 let gameToken=0; // erhöht sich bei jedem Spielwechsel, alte Bot-Schleifen hören dann auf
 
 /* ===== Modal / Toast / Effekte ===== */
@@ -791,7 +794,7 @@ function say(p,kind,prob=1){if(!p||p===me||p.human||Math.random()>prob)return;se
 function setChatPlayers(ps){chat.players=ps;renderVoice();renderCams()}
 $('#chatFab').onclick=()=>{chat.open=!chat.open;$('#chat').classList.toggle('hidden',!chat.open);if(chat.open){chat.unread=0;$('#chatBadge').classList.add('hidden');$('#chatIn').focus()}};
 $('#chatClose').onclick=()=>$('#chatFab').click();
-$('#chatForm').onsubmit=e=>{e.preventDefault();const t=$('#chatIn').value.trim();if(!t)return;addMsg(me,t);$('#chatIn').value='';const bots=chat.players.filter(p=>p!==me);if(bots.length)say(pick(bots),'reply',.8)};
+$('#chatForm').onsubmit=e=>{e.preventDefault();const t=$('#chatIn').value.trim();if(!t)return;if(typeof net!=='undefined'&&net.room){net.send({t:'chat',text:t});$('#chatIn').value='';return}addMsg(me,t);$('#chatIn').value='';const bots=chat.players.filter(p=>p!==me);if(bots.length)say(pick(bots),'reply',.8)};
 function renderVoice(){const b=$('#voiceBar');$('#micBtn').classList.toggle('on',chat.voice);b.classList.toggle('hidden',!chat.voice);if(!chat.voice)return;
  const ps=[me,...chat.players.filter(p=>p!==me)];
  b.innerHTML=`<b>Sprachchat</b> · Vorschau<div class="ppl">${ps.map((p,i)=>`<span title="${esc(p.name)}" class="vp" data-i="${i}">${av(p)}</span>`).join('')}</div><small>So sieht es aus, wenn ihr redet: Wer spricht, leuchtet grün. Echtes Mikrofon und Kamera laufen später über den Server (WebRTC). In dieser Vorschau sind sie gesperrt.</small>`}
@@ -802,10 +805,8 @@ function renderCams(){const c=$('#cams');$('#camBtn').classList.toggle('on',chat
 $('#camBtn').onclick=()=>{chat.cam=!chat.cam;renderCams();if(chat.cam)toast('Kamera-Vorschau: Hier erscheinen später die Webcam-Bilder.')};
 
 /* ===== Login ===== */
-function renderLogin(){$('#loginBtn').textContent=me.name==='Du'?'Anmelden':me.name}
-$('#loginBtn').onclick=()=>modal(`<h2>Anmelden</h2><p>Vorschau: Hier kommt später das echte Konto mit E-Mail und Passwort hin. Für jetzt reicht dein Spielername.</p>
- <form id="lf"><label for="ln">Spielername</label><input id="ln" maxlength="14" value="${esc(me.name==='Du'?'':me.name)}" placeholder="z. B. Sebi"><div class="row"><button type="button" class="btn ghost" style="color:var(--ink)" id="lc">Abbrechen</button><button class="btn">Speichern</button></div></form>`,
- b=>{$('#lc',b).onclick=closeModal;$('#lf',b).onsubmit=e=>{e.preventDefault();const v=$('#ln',b).value.trim().slice(0,14);me.name=v||'Du';store.set('name',me.name);renderLogin();closeModal();toast('Hallo '+me.name+'!')}});
+function renderLogin(){$('#loginBtn').textContent=me.name==='Du'?'Profil':`${me.avatar?me.avatar+' ':''}${me.name}`}
+$('#loginBtn').onclick=()=>profileModal();
 renderLogin();
 
 /* ===== Spiele-Katalog ===== */
@@ -850,19 +851,18 @@ let ROOMS=[
 function lobby(scrollRooms){
  gameToken++;clearScenes();setChatPlayers([]);
  app.innerHTML=`<div class="wrap">
- <section class="hero"><h1>Spielabend am Holztisch</h1><p>Such dir ein Spiel aus und spiel gegen Bots – leicht, mittel oder schwer. Oder schau dir an, wie Online-Räume später aussehen.</p></section>
+ <section class="hero"><h1>Spielabend am Holztisch</h1><p>Such dir ein Spiel aus und spiel gegen Bots – leicht, mittel oder schwer. Oder spiel online mit Freunden – im selben WLAN oder übers Internet.</p></section>
  <div class="lob">
   <section><div class="tiles">${GAMES.map(g=>`<button class="tile" data-g="${g.id}"><div class="art"><img src="assets/tiles/${g.id}.jpg" alt="" loading="lazy" onerror="this.remove()">${ART[g.id]}</div><h3>${g.name}</h3><p>${g.d}</p></button>`).join('')}</div></section>
-  <aside class="panel rooms" id="raeume"><h2>Offene Räume</h2><p class="note" style="margin:2px 0 8px">Beispielräume – so sieht es mit Server aus.</p>
-   ${ROOMS.map(r=>`<div class="room"><div class="i"><b>${esc(r.name)}</b><small>${gname(r.game)} · ${r.players.length}/${r.max} Spieler</small></div><span class="avs">${r.players.map(p=>av(p)).join('')}</span><button class="btn sm ${r.players.length>=r.max?'ghost':''}" data-r="${r.id}" ${r.players.length>=r.max?'disabled':''}>${r.players.length>=r.max?'Voll':'Beitreten'}</button></div>`).join('')}
-   <button class="btn" id="newRoom" style="width:100%;margin-top:14px">Raum erstellen</button></aside>
+  <aside class="panel rooms" id="raeume"><h2>Online-Räume</h2><p class="note" id="netState" style="margin:2px 0 8px">Verbinde mit dem Server…</p>
+   <div id="olist"></div>
+   <button class="btn" id="newRoom" style="width:100%;margin-top:14px">Raum erstellen</button><button class="btn paper" id="codeJoin" style="width:100%;margin-top:8px">Mit Code beitreten</button></aside>
  </div>
  <section class="sec"><h2>Bald auf dem Tisch</h2><div class="tiles">${SOON.map(([id,n])=>`<div class="tile soon"><div class="art">${ART[id]}</div><h3>${n}</h3><span class="tag">Kommt bald</span></div>`).join('')}
   <a class="tile" href="#rallye" style="text-decoration:none"><div class="art"><img src="assets/tiles/rallye.jpg" alt="" loading="lazy" onerror="this.remove()">${ART.rallye}</div><h3>Spieltisch Rallye</h3><p>3D-Kart-Rennen gegen 4 Bots: Attacken, Kisten, Abkürzungen, Ulti.</p><span class="tag">Neu · Spielen</span></a></div></section>
  </div>`;
  $$('.tile[data-g]').forEach(b=>b.onclick=()=>setup(b.dataset.g));
- $$('[data-r]').forEach(b=>b.onclick=()=>{const r=ROOMS.find(x=>x.id===b.dataset.r);waitRoom(r,false)});
- $('#newRoom').onclick=createRoom;
+ $('#newRoom').onclick=onlineCreate;$('#codeJoin').onclick=onlineCodeJoin;netLobby();
  if(scrollRooms)setTimeout(()=>$('#raeume').scrollIntoView({behavior:'smooth'}),50);else scrollTo(0,0);
 }
 
@@ -923,20 +923,20 @@ function waitRoom(r,host){gameToken++;clearScenes();const g=GAMES.find(x=>x.id==
 
 /* ===== Spiel-Rahmen ===== */
 const GAMEFN={};
-function startGame(id,diff,bots,roomName){gameToken++;clearScenes();const tok=gameToken;
+function startGame(id,diff,bots,roomName,opt={}){gameToken++;clearScenes();const tok=gameToken;const ON=opt.online||null;
  const g=GAMES.find(x=>x.id===id);
- app.innerHTML=`<div class="wrap"><div class="gbar"><button class="btn ghost sm" id="back">← Lobby</button><h2>${g.name}</h2>${bots.some(b=>b.human)?`<span class="tag">${bots.filter(b=>b.human).length+1} Spieler abwechselnd</span>`:''}${bots.some(b=>!b.human)?`<span class="tag">Bots: ${DIFF[diff]}</span>`:''}${roomName?`<span class="tag">${esc(roomName)}</span>`:''}<button class="btn ghost sm" id="rules">Regeln</button><button class="btn ghost sm" id="again">Neu starten</button></div><div id="game"></div></div>`;
- $('#back').onclick=()=>{location.hash='lobby';lobby()};
- $('#again').onclick=()=>startGame(id,diff,bots,roomName);
+ app.innerHTML=`<div class="wrap"><div class="gbar"><button class="btn ghost sm" id="back">← Lobby</button><h2>${g.name}</h2>${ON?`<span class="tag">Online · Code ${esc(ON.code)}</span>`:bots.some(b=>b.human)?`<span class="tag">${bots.filter(b=>b.human).length+1} Spieler abwechselnd</span>`:''}${bots.some(b=>!b.human)?`<span class="tag">Bots: ${DIFF[diff]}</span>`:''}${roomName?`<span class="tag">${esc(roomName)}</span>`:''}<button class="btn ghost sm" id="rules">Regeln</button>${ON?'':'<button class="btn ghost sm" id="again">Neu starten</button>'}</div><div id="game"></div></div>`;
+ $('#back').onclick=()=>{if(ON){onlineLeave();return}location.hash='lobby';lobby()};
+ if(!ON)$('#again').onclick=()=>startGame(id,diff,bots,roomName);
  $('#rules').onclick=()=>modal(`<h2>Regeln: ${g.name}</h2>${RULES[id]}<div class="row"><button class="btn" id="rk">Verstanden</button></div>`,b=>$('#rk',b).onclick=closeModal);
- setChatPlayers(bots);addMsg(null,`Neues Spiel: ${g.name} – ${[me,...bots].map(b=>b.name).join(', ')}.`,1);say(pick(bots),'greet',.8);scrollTo(0,0);
+ setChatPlayers(bots);if(!ON)addMsg(null,`Neues Spiel: ${g.name} – ${[me,...bots].map(b=>b.name).join(', ')}.`,1);say(pick(bots),'greet',.8);scrollTo(0,0);
  // hot: mehrere Menschen am Gerät. winner: Name des Siegers (Titel „Name gewinnt!“ statt Gewonnen/Verloren)
- const hot=bots.some(b=>b.human);
- const api={alive:()=>tok===gameToken,hot,
-  end:(won,text,winner)=>{if(tok!==gameToken)return;setTimeout(()=>{if(tok!==gameToken)return;bots.forEach(b=>Math.random()<.6&&say(b,won?'lose':'win'));
+ const hot=!ON&&bots.some(b=>b.human);
+ const api={alive:()=>tok===gameToken,hot,online:ON,
+  end:(won,text,winner)=>{if(tok!==gameToken)return;if(ON)ON.over();setTimeout(()=>{if(tok!==gameToken)return;bots.forEach(b=>Math.random()<.6&&say(b,won?'lose':'win'));
    const title=won===null?'Unentschieden':hot&&winner?(winner==='Du'?'Du gewinnst!':`${esc(winner)} gewinnt!`):won?'Gewonnen!':'Verloren';if(hot&&winner&&!won)stamp(winner+' gewinnt!');
-   modal(`<h2>${title}</h2><p>${text}</p><div class="row"><button class="btn ghost" style="color:var(--ink)" id="ev">Brett ansehen</button><button class="btn paper" id="el">Zur Lobby</button><button class="btn" id="ea">Nochmal</button></div>`,b=>{$('#ev',b).onclick=closeModal;$('#el',b).onclick=()=>{closeModal();location.hash='lobby';lobby()};$('#ea',b).onclick=()=>{closeModal();startGame(id,diff,bots,roomName)}});if(won)stamp('Gewonnen!')},700)}};
- GAMEFN[id]($('#game'),{diff,bots},api);
+   modal(`<h2>${title}</h2><p>${text}</p><div class="row"><button class="btn ghost" style="color:var(--ink)" id="ev">Brett ansehen</button><button class="btn paper" id="el">Zur Lobby</button><button class="btn" id="ea">${ON?'Revanche':'Nochmal'}</button></div>`,b=>{$('#ev',b).onclick=closeModal;$('#el',b).onclick=()=>{closeModal();if(ON){onlineLeave();return}location.hash='lobby';lobby()};$('#ea',b).onclick=()=>{closeModal();if(ON){ON.rematch();return}startGame(id,diff,bots,roomName)}});if(won)stamp('Gewonnen!')},700)}};
+ GAMEFN[id]($('#game'),{diff,bots,p1:opt.p1||me},api);
 }
 const RULES={
  wuerfel:`<p>Dice Lounge: Du hast pro Zug bis zu drei Würfe. Tippe Würfel an, um sie zu halten – sie wandern in die Ablage. Danach trägst du das Ergebnis in eine freie Zeile ein (auch 0 ist möglich).</p><ul><li>Einser–Sechser: Summe der jeweiligen Augen. Ab 63 Punkten oben gibt es 35 Bonus.</li><li>Dreier-/Viererpasch: Summe aller Augen.</li><li>Full House 25, Kleine Straße (4 in Folge) 30, Große Straße (5 in Folge) 40, Fünf Gleiche 50, Chance: Summe.</li></ul>`,
@@ -948,6 +948,123 @@ const RULES={
  memory:`<ul><li>Decke zwei Karten auf. Sind sie gleich, bekommst du das Paar und darfst weitermachen.</li><li>Sonst werden sie wieder umgedreht und der Nächste ist dran.</li><li>Bots merken sich Karten: leicht vergisst viel, schwer fast nichts.</li><li>Wer am Ende die meisten Paare hat, gewinnt.</li></ul>`,
  ttt:`<ul><li>Du setzt X, der Bot setzt O, abwechselnd auf ein freies Feld.</li><li>Wer zuerst drei in einer Reihe hat (waagerecht, senkrecht, diagonal), gewinnt.</li><li>Sind alle Felder voll, ist es unentschieden. Der schwere Bot spielt perfekt – gegen ihn ist Remis das Beste.</li></ul>`,
  schiffe:`<ul><li>Jede Flotte: Flugzeugträger (5), Schlachtschiff (4), Kreuzer (3), Zerstörer (3), Schnellboot (2).</li><li>Aufstellen: Schiff wählen, Feld anklicken, <b>R</b> oder „Drehen“ dreht. Berühren erlaubt, Überlappen nicht.</li><li>Jedes Schiff hat eine eigene Waffe: Jagdbomber, Hauptgeschütz, Marschflugkörper, Torpedo, Raketensalve. Vor dem Schuss das Angriffsschiff wählen.</li><li>Treffer = du darfst nochmal. Getroffene Schiffe brennen, versenkte sinken langsam.</li><li>Wer zuerst alle fünf Schiffe versenkt, gewinnt. Kamera: ziehen drehen, Mausrad zoomen, „2D-Plan“ als Alternative.</li></ul>`};
+
+/* ===== Online-Räume (Phase 1) =====
+   Server: eigenes Railway-Projekt „spieltisch-server“ (Ordner server/), getrennt von EDGE-DAY.
+   Lockstep: Beide Browser führen dasselbe Spiel; der Server verteilt die Züge in Reihenfolge und hebt sie für den Wiedereinstieg auf.
+   Test gegen lokalen Server: index.html?server=ws://localhost:8787 */
+const NET_URL=new URLSearchParams(location.search).get('server')||'wss://spieltisch-server-production.up.railway.app';
+const ONLINE_GAMES=['ttt','vier','schach','muehle'];
+const AVATARS=['🦊','🐻','🐼','🐸','🦁','🐯','🐨','🐙','🦄','🐧','🐢','🦉','🚀','⭐','🎲','👑'];
+const PCOLORS=['#b8352b','#2d5f9e','#3f8a52','#c8961c','#8a4fb0','#d2691e','#1f8a8a','#c2477a'];
+const net={ws:null,pid:store.get('pid',null),state:'off',want:false,tries:0,queue:[],room:null,list:null,game:null,view:null,listT:0};
+if(!net.pid){net.pid=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');store.set('pid',net.pid)}
+const profile=()=>({name:me.name==='Du'?'Gast':me.name,color:me.color,avatar:me.avatar||''});
+
+function netConnect(){net.want=true;if(net.ws&&net.ws.readyState<2)return;
+ let ws;try{ws=new WebSocket(NET_URL)}catch(e){net.state='off';netUI();return}
+ net.ws=ws;net.state='connecting';netUI();
+ ws.onopen=()=>{net.tries=0;net.state='on';ws.send(JSON.stringify({t:'hello',pid:net.pid,profile:profile()}));const q=net.queue;net.queue=[];q.forEach(m=>ws.send(JSON.stringify(m)));netUI();if($('#olist'))net.send({t:'list'})};
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}netOn(m)};
+ ws.onclose=()=>{if(net.ws!==ws)return;net.state='off';netUI();
+  if(net.want){const d=Math.min(10000,800*2**net.tries++);setTimeout(()=>{if(net.state==='off')netConnect()},d)}};
+}
+net.send=m=>{if(net.ws&&net.ws.readyState===1)net.ws.send(JSON.stringify(m));else{if(m.t!=='list')net.queue.push(m);netConnect()}};
+function netUI(){const s=$('#netState');if(s)s.textContent=net.state==='on'?'Verbunden – Räume im selben WLAN stehen oben.':net.state==='connecting'?'Verbinde mit dem Server…':'Server gerade nicht erreichbar – neuer Versuch läuft. Offline gegen Bots geht immer.';
+ const b=$('#netBanner');if(b)b.classList.toggle('hidden',net.state==='on')}
+
+/* ---- Nachrichten vom Server ---- */
+function netOn(m){
+ if(m.t==='welcome'){net.pid=m.pid;store.set('pid',m.pid);return}
+ if(m.t==='rooms'){net.list=m.list;renderOList();return}
+ if(m.t==='error'){toast(m.text);return}
+ if(m.t==='joined'){net.room=m.room;clearChat();(m.chat||[]).forEach(chatIn);location.hash='raum='+m.room.code;
+  if(m.moves)onlineGame(m.room,m.moves);else onlineRoom();return}
+ if(m.t==='room'){net.room=m.room;if(net.view==='room')onlineRoom();else if(net.view==='game')setChatPlayers(others());return}
+ if(m.t==='start'){net.room=m.room;closeModal();onlineGame(m.room,[]);return}
+ if(m.t==='move'){const G=net.game;if(!G)return;
+  if(m.n<G.n)return; // schon bekannt (eigener Zug oder Wiederholung)
+  if(m.n>G.n){net.send({t:'join',code:net.room.code});return} // Lücke → Zuglog neu holen
+  G.n++;if(m.seat!==G.seat&&G.handler){try{G.handler(m.m)}catch(e){console.warn('Online-Zug',e)}}return}
+ if(m.t==='resync'){if(net.room)net.send({t:'join',code:net.room.code});return}
+ if(m.t==='chat'){chatIn(m);return}
+ if(m.t==='away'){toast(`${m.name} hat die Verbindung verloren – wir warten ${Math.round(m.ms/60000)||1} Min.`);return}
+ if(m.t==='abandoned'){if(net.view==='game')modal(`<h2>Partie abgebrochen</h2><p>${esc(m.name)} ist nicht mehr da.</p><div class="row"><button class="btn paper" id="al">Zur Lobby</button><button class="btn" id="ar">Zum Raum</button></div>`,b=>{$('#al',b).onclick=()=>{closeModal();onlineLeave()};$('#ar',b).onclick=()=>{closeModal();onlineRoom()}});return}
+ if(m.t==='rematchWanted'){if(m.pid!==net.pid)toast(`${m.name} will eine Revanche!`);else toast('Warte auf den anderen…');return}
+ if(m.t==='left'){net.room=null;return}
+}
+function clearChat(){$('#msgs').innerHTML=''}
+function chatIn(m){if(m.sys){addMsg(null,m.text,1);return}addMsg(m.pid===net.pid?me:{...m.from},m.text)}
+const others=()=>net.room?net.room.players.filter(p=>p.pid!==net.pid).map(p=>({name:p.name,color:p.color,avatar:p.avatar,human:true})):[];
+
+/* ---- Lobby-Teil ---- */
+function netLobby(){net.view='lobby';netUI();netConnect();net.send({t:'list'});renderOList();
+ clearInterval(net.listT);net.listT=setInterval(()=>{if(!$('#olist')){clearInterval(net.listT);return}net.send({t:'list'})},5000)}
+function renderOList(){const el=$('#olist');if(!el)return;const L=net.list;
+ if(!L){el.innerHTML='';return}
+ if(!L.length){el.innerHTML='<p class="note">Gerade kein offener Raum. Erstell einen und schick deinen Freunden den Code!</p>';return}
+ el.innerHTML=L.map(r=>{const full=r.players.length>=r.max;const mine=r.players.some(p=>p.pid===net.pid);
+  return `<div class="room"><div class="i"><b>${esc(r.name)}</b><small>${gname(r.game)} · ${r.players.length}/${r.max} Spieler${r.started?' · läuft':''}${r.sameNet?' · <span class="lan">gleiches WLAN</span>':''}</small></div><span class="avs">${r.players.map(p=>av(p)).join('')}</span><button class="btn sm ${full&&!mine?'ghost':''}" data-oc="${r.code}" ${full&&!mine?'disabled':''}>${mine?'Zurück':full?'Voll':'Beitreten'}</button></div>`}).join('');
+ $$('[data-oc]',el).forEach(b=>b.onclick=()=>net.send({t:'join',code:b.dataset.oc}))}
+function onlineCreate(){let game=store.get('onlineGame','ttt'),vis='public';if(!ONLINE_GAMES.includes(game))game='ttt';
+ modal(`<h2>Online-Raum erstellen</h2><label for="rn">Raumname</label><input id="rn" maxlength="24" value="${esc(me.name==='Du'?'Mein':me.name+'s')} Spieltisch">
+ <label for="rg">Spiel</label><select id="rg">${ONLINE_GAMES.map(id=>`<option value="${id}">${gname(id)} (2 Spieler)</option>`).join('')}</select>
+ <p class="note" style="margin:4px 0 0">Online gibt es zuerst die 2-Spieler-Brettspiele. Die anderen folgen.</p>
+ <label>Sichtbarkeit</label><div class="seg" id="rv"><button data-v="public" class="on">Öffentlich</button><button data-v="private">Nur mit Code</button></div>
+ ${me.name==='Du'?`<label for="rp">Dein Spielername</label><input id="rp" maxlength="14" placeholder="z. B. Sebi">`:''}
+ <div class="row"><button class="btn paper" id="rc">Abbrechen</button><button class="btn" id="ro">Raum öffnen</button></div>`,b=>{
+  $('#rg',b).value=game;$$('#rv button',b).forEach(x=>x.onclick=()=>{vis=x.dataset.v;$$('#rv button',b).forEach(y=>y.classList.toggle('on',y===x))});
+  $('#rc',b).onclick=closeModal;$('#ro',b).onclick=()=>{const rp=$('#rp',b);if(rp&&rp.value.trim())saveProfile({name:rp.value.trim()});
+   game=$('#rg',b).value;store.set('onlineGame',game);closeModal();net.send({t:'create',game,name:$('#rn',b).value.trim(),private:vis==='private'})}})}
+function onlineCodeJoin(pre){modal(`<h2>Mit Code beitreten</h2><label for="jc">Raumcode</label><input id="jc" maxlength="5" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px;font-size:22px" value="${esc(typeof pre==='string'?pre:'')}" placeholder="ABC23">
+ ${me.name==='Du'?`<label for="jp">Dein Spielername</label><input id="jp" maxlength="14" placeholder="z. B. Alex">`:''}
+ <div class="row"><button class="btn paper" id="jx">Abbrechen</button><button class="btn" id="jo">Beitreten</button></div>`,b=>{
+  $('#jx',b).onclick=closeModal;const go=()=>{const c=$('#jc',b).value.trim().toUpperCase();if(c.length<5){toast('Der Code hat 5 Zeichen.');return}const jp=$('#jp',b);if(jp&&jp.value.trim())saveProfile({name:jp.value.trim()});closeModal();net.send({t:'join',code:c})};
+  $('#jo',b).onclick=go;$('#jc',b).onkeydown=e=>{if(e.key==='Enter')go()}})}
+
+/* ---- Warteraum ---- */
+function onlineRoom(){const r=net.room;if(!r)return lobby();net.view='room';net.game=null;gameToken++;clearScenes();
+ const g=GAMES.find(x=>x.id===r.game),host=r.host===net.pid,full=r.players.length>=r.max;setChatPlayers(others());
+ const link=location.origin+location.pathname+'#raum='+r.code;
+ app.innerHTML=`<div class="wrap"><div class="gbar"><button class="btn ghost sm" id="back">← Verlassen</button><h2>${esc(r.name)}</h2><span class="tag">${g.name}</span><span class="tag">Code: ${r.code}</span>${r.private?'<span class="tag">Nur mit Code</span>':''}</div>
+ <p class="banner hidden" id="netBanner">Verbindung zum Server unterbrochen – wird wiederhergestellt…</p>
+ <div class="wait"><section><div class="seats">${Array.from({length:r.max},(_,i)=>{const p=r.players[i];return p?`<div class="seat">${av(p)}<b>${esc(p.name)}${p.pid===net.pid?' (du)':''}</b><small>${p.pid===r.host?'Gastgeber':'Mitspieler'} · ${p.online?'online ✓':'Verbindung weg…'}</small></div>`:`<div class="seat empty"><b>Freier Platz</b><small>Warte auf Mitspieler…</small></div>`}).join('')}</div>
+  <div class="invite"><div class="code">${r.code}</div><div><b>Freunde einladen</b><small>Code im Spiel unter „Mit Code beitreten“ eingeben – oder den Link schicken. Klappt im selben WLAN und übers Internet.</small></div><button class="btn sm" id="share">Link teilen</button></div>
+  ${host?`<button class="btn" id="go" ${full?'':'disabled'}>Spiel starten</button> <span class="note">${full?'Alle da – los geht’s!':'Sobald dein Mitspieler da ist, kannst du starten.'}</span>`:`<p class="note">${full?'Warte, bis der Gastgeber startet…':'Warte auf weitere Spieler…'}</p>`}</section>
+  <aside class="panel" style="padding:16px"><h3 style="font-size:20px;margin-bottom:6px">So geht’s</h3><ol style="margin:0;padding-left:18px;color:var(--muted);font-size:14px"><li>Code oder Link an deinen Mitspieler schicken</li><li>Er tritt bei – im selben WLAN steht der Raum bei ihm ganz oben</li><li>Gastgeber startet, im Chat könnt ihr schreiben</li><li>Fliegt jemand raus, hält der Platz 2 Minuten</li><li>Nach dem Spiel: Revanche – dann fängt der andere an</li></ol></aside></div></div>`;
+ netUI();
+ $('#back').onclick=onlineLeave;
+ $('#share').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'Spieltisch',text:`Spiel mit mir ${g.name}! Code: ${r.code}`,url:link});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(link);toast('Link kopiert')}catch(e){toast('Code: '+r.code)}};
+ const go=$('#go');if(go)go.onclick=()=>net.send({t:'start'})}
+function onlineLeave(){net.send({t:'leave'});net.room=null;net.game=null;net.view=null;clearChat();location.hash='lobby';lobby()}
+
+/* ---- Spiel starten / nach Wiedereinstieg nachspielen ---- */
+function onlineGame(r,moves){net.view='game';const P=r.players.slice().sort((a,b)=>a.seat-b.seat);const meP=P.find(p=>p.pid===net.pid);if(!meP)return onlineRoom();
+ const G={seat:meP.seat,n:0,handler:null};net.game=G;
+ const prof=p=>({name:p.pid===net.pid?me.name:p.name,color:p.color,avatar:p.avatar});
+ const p1=prof(P[0]),opp={...prof(P[1]),human:true};
+ const ON={code:r.code,seat:G.seat,players:P.map(prof),
+  send:m=>{net.send({t:'move',n:G.n,m});G.n++},
+  on:fn=>{G.handler=fn},over:()=>net.send({t:'over'}),rematch:()=>net.send({t:'rematch'})};
+ startGame(r.game,'medium',[opp],r.name,{online:ON,p1});setChatPlayers(others());
+ if(moves.length){for(const mv of moves){G.n++;if(G.handler)try{G.handler(mv.m)}catch(e){console.warn(e)}}}}
+// Eigene Züge spielt das Spiel sofort; die Server-Bestätigung (kleinere Zugnummer) wird übersprungen.
+// Beim Nachspielen laufen alle Züge (auch die eigenen) über den Handler – der sendet nicht erneut.
+
+/* ---- Profil ---- */
+function saveProfile(p){if(p.name!=null){me.name=String(p.name).trim().slice(0,14)||'Du';store.set('name',me.name)}if(p.color){me.color=p.color;store.set('color',p.color)}if(p.avatar!=null){me.avatar=p.avatar;store.set('avatar',p.avatar)}
+ renderLogin();if(net.state==='on')net.send({t:'profile',profile:profile()})}
+function profileModal(){let col=me.color,ava=me.avatar||'';
+ modal(`<h2>Dein Profil</h2><p class="note" style="margin-top:0">So sehen dich deine Mitspieler online. Gespeichert auf diesem Gerät – Konten über mehrere Geräte kommen später.</p>
+ <form id="lf"><label for="ln">Spielername</label><input id="ln" maxlength="14" value="${esc(me.name==='Du'?'':me.name)}" placeholder="z. B. Sebi">
+ <label>Bild</label><div class="pick" id="pa"><button type="button" data-a="" class="${ava?'':'on'}">Aa</button>${AVATARS.map(a=>`<button type="button" data-a="${a}" class="${a===ava?'on':''}">${a}</button>`).join('')}</div>
+ <label>Farbe</label><div class="pick" id="pc">${PCOLORS.map(c=>`<button type="button" data-c="${c}" class="${c===col?'on':''}" style="background:${c}" aria-label="Farbe ${c}"></button>`).join('')}</div>
+ <div class="row"><button type="button" class="btn ghost" style="color:var(--ink)" id="lc">Abbrechen</button><button class="btn">Speichern</button></div></form>`,
+ b=>{$('#lc',b).onclick=closeModal;
+  $$('#pa button',b).forEach(x=>x.onclick=()=>{ava=x.dataset.a;$$('#pa button',b).forEach(y=>y.classList.toggle('on',y===x))});
+  $$('#pc button',b).forEach(x=>x.onclick=()=>{col=x.dataset.c;$$('#pc button',b).forEach(y=>y.classList.toggle('on',y===x))});
+  $('#lf',b).onsubmit=e=>{e.preventDefault();saveProfile({name:$('#ln',b).value,color:col,avatar:ava});closeModal();toast('Profil gespeichert')}})}
 
 /* ===== Gedrechselte Schachfiguren als SVG (eigene Silhouetten, Holz-Look) ===== */
 const CHESS_DEFS=`<defs>
@@ -1013,7 +1130,7 @@ function Scene3D(host,o){
  // Bedienfelder ändern ihre Höhe im Spiel (Log, Hinweise): auf dem Handy freie Fläche nachführen (mit Toleranz, damit das Brett nicht zittert)
  let mobT=0;const mobTick=()=>{if(!alive)return;mobT=setTimeout(mobTick,500);if(!full||!smallScreen())return;const prev=lastFree;const nb=contentBox();if(nb&&(!boardBox||nb.min.distanceTo(boardBox.min)+nb.max.distanceTo(boardBox.max)>.8))boardBox=nb;const f=freeRect();const now=[f.x,f.y,f.w,f.h].map(Math.round);const pv=prev.split(',').map(Number);if(prev&&now.every((v,i)=>Math.abs(v-pv[i])<20)&&boardBox)return;frame();cam.updateProjectionMatrix();dirty=true};setTimeout(mobTick,60);
  const fit=()=>{if(!full)return 1;const a=W/H,base=o.baseAspect||1.5;return a>=base?1:Math.pow(base/a,a<.8?.5:.75)};
- function placeCam(){const e=EL+pitch,Rf=R*fit();cam.position.set(Math.sin(yaw)*Rf*Math.cos(e)+look[0],Rf*Math.sin(e)+look[1],Math.cos(yaw)*Rf*Math.cos(e)+look[2]);cam.lookAt(...look)}placeCam();frame();
+ function placeCam(){const e=EL+pitch,Rf=R*fit(),Y=yaw+(o.yaw0||0);cam.position.set(Math.sin(Y)*Rf*Math.cos(e)+look[0],Rf*Math.sin(e)+look[1],Math.cos(Y)*Rf*Math.cos(e)+look[2]);cam.lookAt(...look)}placeCam();frame();
  scene.add(new T.HemisphereLight(0xfff3e2,0x5a3a22,full?.95:.75));
  const key=new T.DirectionalLight(0xffe2bd,full?2.3:2.0);key.position.set(-7,11,5);key.castShadow=true;const shadowSize=Math.min(renderer.capabilities.maxTextureSize,mobile?2048:4096);key.shadow.mapSize.set(shadowSize,shadowSize);const sz=o.shadow||7;
  Object.assign(key.shadow.camera,{left:-sz,right:sz,top:sz,bottom:-sz,near:1,far:40});key.shadow.bias=-.0004;key.shadow.normalBias=.02;key.shadow.radius=6;scene.add(key);
@@ -1098,8 +1215,8 @@ function chessKnightGeometry(T){
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));for(let i=0;i<indices.length;i+=3)[indices[i+1],indices[i+2]]=[indices[i+2],indices[i+1]];geo.setIndex(indices);geo.computeVertexNormals();geo.computeBoundingSphere();return geo;
 }
 
-function Chess3D(host,onSquare){
- const SC=Scene3D(host,{r:19,el:.7,mobileEl:1.12,top:-.1,look:[0,.3,.2],yawMax:.6,pitchMax:.3,shadow:6,onPick:i=>onSquare(i)});const T=SC.T,scene=SC.scene;
+function Chess3D(host,onSquare,opt={}){
+ const SC=Scene3D(host,{r:19,el:.7,mobileEl:1.12,top:-.1,look:[0,.3,opt.black?-.2:.2],yaw0:opt.black?Math.PI:0,yawMax:.6,pitchMax:.3,shadow:6,onPick:i=>onSquare(i)});const T=SC.T,scene=SC.scene;
  // Brett
  const S=1,half=4;const frame=new T.Mesh(SC.own(roundedBoardGeo(T,8*S+1.1,8*S+1.1,.5)),new T.MeshStandardMaterial({color:0x4a2c17,roughness:.55,metalness:.05}));frame.position.y=-.26;frame.receiveShadow=true;frame.castShadow=true;scene.add(frame);
  const edge=new T.Mesh(SC.own(roundedBoardGeo(T,8*S+.3,8*S+.3,.52,.025)),new T.MeshStandardMaterial({color:0x2b190c,roughness:.6}));edge.position.y=-.255;scene.add(edge);
@@ -3062,39 +3179,43 @@ function chSearch(s,depth,qd){let nodes=0;
  const ms=chLegal(s);order(ms);const res=[];let a=-1e9;
  for(const m of ms){const v=-nm(chMake(s,m),depth-1,-1e9,1e9,1);res.push([m,v])}
  return res.sort((x,y)=>y[1]-x[1])}
-GAMEFN.schach=(root,{diff,bots},api)=>{
+GAMEFN.schach=(root,{diff,bots,p1=p1},api)=>{
  const bot=bots[0];let s=chInit(),hist=[],sel=-1,last=null,busy=false,over=false,capW=[],capB=[];
- const hot=!!bot.human,myTurn=()=>s.w||hot,sideName=w=>w?me.name:bot.name; // 2 Spieler: Schwarz ist auch menschlich
+ const ON=api.online,mineW=w=>!ON||ON.seat===(w?0:1);
+ const hot=!!bot.human,myTurn=()=>(s.w||hot)&&mineW(s.w),sideName=w=>w?p1.name:bot.name;
+ const zugS=w=>ON?(mineW(w)?'Du bist am Zug':`${sideName(w)} ist am Zug`):amZug(sideName(w)); // 2 Spieler: Schwarz ist auch menschlich
  root.innerHTML=`<div class="ch-wrap"><div><div class="c3d" id="c3d"></div><div class="cboard" id="cb"></div></div><aside class="panel side"><div class="status" id="cs"><i></i><span></span></div>
-  <div class="players" style="flex-direction:column"><span class="pl">${av(bot)}${esc(bot.name)} <small>Schwarz</small></span><div class="caps" id="capB"></div><span class="pl">${av(me)}${esc(me.name)} <small>Weiß</small></span><div class="caps" id="capW"></div></div>
+  <div class="players" style="flex-direction:column"><span class="pl">${av(bot)}${esc(bot.name)} <small>Schwarz</small></span><div class="caps" id="capB"></div><span class="pl">${av(p1)}${esc(p1.name)} <small>Weiß</small></span><div class="caps" id="capW"></div></div>
   <button class="btn ghost" id="undo">Zug zurück</button><div class="log" id="clog"></div></aside></div>`;
  const glyph=p=>chessSVG(p);
- let c3d=null;if(webglOK()){try{c3d=Chess3D($('#c3d',root),i=>click(i));$('#cb',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);c3d=null;$('#c3d',root).remove()}}
+ let c3d=null;if(webglOK()){try{c3d=Chess3D($('#c3d',root),i=>click(i),{black:!!(ON&&ON.seat===1)});$('#cb',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);c3d=null;$('#c3d',root).remove()}}
  const mo=new MutationObserver(()=>{if(!root.isConnected){c3d&&c3d.destroy();mo.disconnect()}});mo.observe(document.body,{childList:true,subtree:false});
  const files='abcdefgh';const nameSq=i=>files[i&7]+(8-(i>>3));
  function render(){const L=sel>=0?chLegal(s).filter(m=>m.f===sel):[];const chk=inCheck(s)?kingSq(s.b,s.w):-1;
   $('#cb',root).innerHTML=s.b.map((p,i)=>{const r=i>>3,c=i&7,tg=L.find(m=>m.t===i);return `<button class="sq ${(r+c)%2?'d':'l'} ${i===sel?'sel':''} ${last&&(i===last.f||i===last.t)?'last':''} ${i===chk?'chk':''}" data-i="${i}" aria-label="${nameSq(i)}">${p?glyph(p):''}${tg?(p||tg.ep?'<span class="ring"></span>':'<span class="dot"></span>'):''}${c===0?`<span class="co" style="top:1px;bottom:auto">${8-r}</span>`:''}${r===7?`<span class="co" style="left:auto;right:3px">${files[c]}</span>`:''}</button>`}).join('');
   $$('.sq',root).forEach(b=>b.onclick=()=>click(+b.dataset.i));
   if(c3d)c3d.update(s.b,sel,last,chk,L.map(m=>({t:m.t,cap:!!(s.b[m.t]||m.ep)})));
-  $('#cs span',root).textContent=over?'Partie beendet':hot?`${inCheck(s)?'Schach! ':''}${amZug(sideName(s.w))} (${s.w?'Weiß':'Schwarz'})`:s.w?(inCheck(s)?'Schach! Du bist am Zug':'Du bist am Zug!'):`${bot.name} denkt nach…`;
-  $('#capW',root).innerHTML=capW.map(glyph).join('');$('#capB',root).innerHTML=capB.map(glyph).join('');$('#undo',root).disabled=busy||hist.length<(hot?1:2)||over}
+  $('#cs span',root).textContent=over?'Partie beendet':hot?`${inCheck(s)?'Schach! ':''}${zugS(s.w)} (${s.w?'Weiß':'Schwarz'})`:s.w?(inCheck(s)?'Schach! Du bist am Zug':'Du bist am Zug!'):`${bot.name} denkt nach…`;
+  $('#capW',root).innerHTML=capW.map(glyph).join('');$('#capB',root).innerHTML=capB.map(glyph).join('');$('#undo',root).disabled=!!ON||busy||hist.length<(hot?1:2)||over}
  function log(t){const d=document.createElement('div');d.textContent=t;$('#clog',root).prepend(d)}
  function san(m,st){const p=st.b[m.f].toLowerCase();return m.cs?(m.cs>0?'O-O':'O-O-O'):(p==='p'?'':p.toUpperCase().replace('N','S').replace('B','L').replace('R','T').replace('Q','D'))+nameSq(m.f)+(m.c?'x':'-')+nameSq(m.t)+(m.pr?'='+m.pr.toUpperCase().replace('Q','D').replace('R','T').replace('B','L').replace('N','S'):'')}
- function apply(m){hist.push({s,last,capW:capW.slice(),capB:capB.slice()});log((s.w?me.name:bot.name)+': '+san(m,s));if(m.c){(s.w?capW:capB).push(m.c)}s=chMake(s,m);last=m;sel=-1;
-  const ms=chLegal(s);if(!ms.length){over=true;render();if(inCheck(s)){stamp('Schachmatt!');api.end(!s.w,hot?`Schachmatt – ${gewinntW(sideName(!s.w))}.`:!s.w?'Schachmatt – du hast gewonnen!':`${esc(bot.name)} setzt dich schachmatt.`,sideName(!s.w))}else{stamp('Patt');api.end(null,'Patt – keiner kann mehr ziehen.')}return false}
+ function apply(m){hist.push({s,last,capW:capW.slice(),capB:capB.slice()});log((s.w?p1.name:bot.name)+': '+san(m,s));if(m.c){(s.w?capW:capB).push(m.c)}s=chMake(s,m);last=m;sel=-1;
+  const ms=chLegal(s);if(!ms.length){over=true;render();if(inCheck(s)){stamp('Schachmatt!');api.end(ON?mineW(!s.w):!s.w,hot?`Schachmatt – ${gewinntW(sideName(!s.w))}.`:!s.w?'Schachmatt – du hast gewonnen!':`${esc(bot.name)} setzt dich schachmatt.`,sideName(!s.w))}else{stamp('Patt');api.end(null,'Patt – keiner kann mehr ziehen.')}return false}
   if(s.hm>=100||s.b.filter(Boolean).length===2){over=true;render();api.end(null,'Remis.');return false}
   if(inCheck(s)){stamp('Schach!');if(!s.w)0;else say(bot,'check',.6)}return true}
  function click(i){if(over||busy||!myTurn())return;const p=s.b[i];
   if(sel>=0){const ms=chLegal(s).filter(m=>m.f===sel&&m.t===i);if(ms.length){if(ms[0].pr){modal(`<h2>Umwandeln in</h2><div class="seg">${['q','r','b','n'].map(x=>`<button data-p="${x}" style="font-size:34px">${GL[x]}&#xFE0E;</button>`).join('')}</div>`,b=>$$('[data-p]',b).forEach(x=>x.onclick=()=>{closeModal();doHuman(ms.find(m=>m.pr===x.dataset.p))}));return}return doHuman(ms[0])}}
   sel=p&&isW(p)===s.w?(sel===i?-1:i):-1;render()}
- function doHuman(m){if(apply(m)){render();if(!hot)setTimeout(botMove,250)}}
+ function doHuman(m){if(ON)ON.send({f:m.f,t:m.t,pr:m.pr||null});if(apply(m)){render();if(!hot)setTimeout(botMove,250)}}
+ function remoteMove(x){if(over)return;const m=chLegal(s).find(y=>y.f===x.f&&y.t===x.t&&(y.pr||null)===(x.pr||null));if(m&&apply(m))render()}
  function botMove(){if(!api.alive()||over)return;busy=true;render();setTimeout(()=>{if(!api.alive())return;
   const depth={easy:1,medium:2,hard:3}[diff],qd={easy:0,medium:2,hard:4}[diff];let res=chSearch(s,depth,qd);let m;
   if(diff==='easy'){m=Math.random()<.3?pick(res)[0]:res.map(([mm,v])=>[mm,v+Math.random()*240]).sort((a,b)=>b[1]-a[1])[0][0]}
   else if(diff==='medium'){m=res.map(([mm,v])=>[mm,v+Math.random()*40]).sort((a,b)=>b[1]-a[1])[0][0]}
   else{const top=res.filter(r=>r[1]>=res[0][1]-8);m=pick(top)[0]}
   busy=false;apply(m);render()},60)}
- $('#undo',root).onclick=()=>{if(hist.length<(hot?1:2)||busy)return;if(!hot)hist.pop();const h=hist.pop();s=h.s;last=h.last;capW=h.capW;capB=h.capB;sel=-1;over=false;render();log('Zug zurückgenommen')};
+ $('#undo',root).onclick=()=>{if(ON)return;if(hist.length<(hot?1:2)||busy)return;if(!hot)hist.pop();const h=hist.pop();s=h.s;last=h.last;capW=h.capW;capB=h.capB;sel=-1;over=false;render();log('Zug zurückgenommen')};
+ if(ON){ON.on(remoteMove);$('#undo',root).classList.add('hidden')}
  render();
 };
 
@@ -3108,19 +3229,20 @@ function c4Eval(B,p){const o=3-p;let s=0;for(let r=0;r<C4H;r++)s+=(B[r*C4W+3]===
  for(let r=0;r<C4H;r++)for(let c=0;c<C4W;c++)for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){const er=r+dr*3,ec=c+dc*3;if(er<0||er>=C4H||ec<0||ec>=C4W)continue;s+=win([0,1,2,3].map(i=>B[(r+dr*i)*C4W+c+dc*i]))}return s}
 function c4Search(B,p,d,a,b){const o=3-p,moves=[3,2,4,1,5,0,6].filter(c=>c4Drop(B,c)>=0);if(!moves.length)return 0;if(d===0)return c4Eval(B,p);
  let best=-1e9;for(const c of moves){const r=c4Drop(B,c);B[r*C4W+c]=p;const v=c4Win(B,p)?1000+d:-c4Search(B,o,d-1,-b,-a);B[r*C4W+c]=0;if(v>best)best=v;if(v>a)a=v;if(a>=b)break}return best}
-GAMEFN.vier=(root,{diff,bots},api)=>{
+GAMEFN.vier=(root,{diff,bots,p1=p1},api)=>{
  const bot=bots[0];const B=Array(C4W*C4H).fill(0);let cur=1,busy=false,over=false,lastI=-1;
- const isH=p=>p===1||!!bot.human,nm=p=>p===1?me.name:bot.name;
- root.innerHTML=`<div class="center"><div class="status" id="vs"><i></i><span></span></div><div class="players"><span class="pl" id="vp1">${av({...me,color:'#b8352b'})}${esc(me.name)} <small>Rot</small></span><span class="pl" id="vp2">${av({...bot,color:'#d9a520'})}${esc(bot.name)} <small>Gelb</small></span></div>
+ const isH=p=>p===1||!!bot.human,nm=p=>p===1?p1.name:bot.name;
+ const ON=api.online,mine=p=>!ON||ON.seat===p-1,zug=p=>ON?(mine(p)?'Du bist am Zug':`${nm(p)} ist am Zug`):amZug(nm(p)); // online: nur der eigene Platz darf ziehen
+ root.innerHTML=`<div class="center"><div class="status" id="vs"><i></i><span></span></div><div class="players"><span class="pl" id="vp1">${av({...me,color:'#b8352b'})}${esc(p1.name)} <small>Rot</small></span><span class="pl" id="vp2">${av({...bot,color:'#d9a520'})}${esc(bot.name)} <small>Gelb</small></span></div>
  <div class="c3d" id="v3d"></div><div class="c4" id="c4"></div></div>`;
- let v3d=null;if(webglOK()){try{v3d=C4_3D($('#v3d',root),c=>{if(!over&&!busy&&isH(cur))move(c,cur)});$('#c4',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);v3d=null;$('#v3d',root).remove()}}
+ let v3d=null;if(webglOK()){try{v3d=C4_3D($('#v3d',root),c=>{if(!over&&!busy&&isH(cur)&&mine(cur))move(c,cur)});$('#c4',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);v3d=null;$('#v3d',root).remove()}}
  const mo3=new MutationObserver(()=>{if(!root.isConnected){v3d&&v3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
- function render(hl){$('#c4',root).innerHTML=Array.from({length:C4W},(_,c)=>`<button class="c4col" data-c="${c}" aria-label="Spalte ${c+1}" ${over||busy||!isH(cur)||c4Drop(B,c)<0?'disabled':''}>${Array.from({length:C4H},(_,r)=>{const v=B[r*C4W+c];return `<span class="c4h">${v?`<i class="c4d ${v===1?'r':'y'} ${hl&&hl.includes(r*C4W+c)?'win':''} ${r*C4W+c===lastI?'new':''}" style="--r:${r}"></i>`:''}</span>`}).join('')}</button>`).join('');
+ function render(hl){$('#c4',root).innerHTML=Array.from({length:C4W},(_,c)=>`<button class="c4col" data-c="${c}" aria-label="Spalte ${c+1}" ${over||busy||!isH(cur)||!mine(cur)||c4Drop(B,c)<0?'disabled':''}>${Array.from({length:C4H},(_,r)=>{const v=B[r*C4W+c];return `<span class="c4h">${v?`<i class="c4d ${v===1?'r':'y'} ${hl&&hl.includes(r*C4W+c)?'win':''} ${r*C4W+c===lastI?'new':''}" style="--r:${r}"></i>`:''}</span>`}).join('')}</button>`).join('');
   $$('.c4col',root).forEach(b=>b.onclick=()=>move(+b.dataset.c,cur));$('#vp1',root).classList.toggle('cur',cur===1);$('#vp2',root).classList.toggle('cur',cur===2);
   if(v3d)v3d.update(B,lastI,hl||null);
-  $('#vs span',root).textContent=over?'Spiel vorbei':bot.human?`${amZug(nm(cur))} (${cur===1?'Rot':'Gelb'})`:cur===1?'Du bist am Zug!':`${bot.name} überlegt…`}
- function move(c,p){if(over||p!==cur||(isH(p)&&busy))return;const r=c4Drop(B,c);if(r<0)return;B[r*C4W+c]=p;lastI=r*C4W+c;const w=c4Win(B,p);
-  if(w){over=true;render(w);stamp('Vier in einer Reihe!');api.end(p===1,bot.human?`${hatW(nm(p))} vier in einer Reihe.`:p===1?'Vier in einer Reihe – gewonnen!':`${esc(bot.name)} hat vier in einer Reihe.`,nm(p));return}
+  $('#vs span',root).textContent=over?'Spiel vorbei':bot.human?`${zug(cur)} (${cur===1?'Rot':'Gelb'})`:cur===1?'Du bist am Zug!':`${bot.name} überlegt…`}
+ function move(c,p,remote){if(over||p!==cur||(isH(p)&&busy))return;const r=c4Drop(B,c);if(r<0)return;if(ON&&!remote){if(!mine(p))return;ON.send({c})}B[r*C4W+c]=p;lastI=r*C4W+c;const w=c4Win(B,p);
+  if(w){over=true;render(w);stamp('Vier in einer Reihe!');api.end(ON?mine(p):p===1,bot.human?`${hatW(nm(p))} vier in einer Reihe.`:p===1?'Vier in einer Reihe – gewonnen!':`${esc(bot.name)} hat vier in einer Reihe.`,nm(p));return}
   if(B.every(Boolean)){over=true;render();api.end(null,'Das Brett ist voll – unentschieden.');return}
   cur=3-p;render();if(!isH(cur)){busy=true;setTimeout(botMove,650)}}
  function botMove(){if(!api.alive()||over)return;const ok=[0,1,2,3,4,5,6].filter(c=>c4Drop(B,c)>=0);let pickC;
@@ -3128,6 +3250,7 @@ GAMEFN.vier=(root,{diff,bots},api)=>{
   if(diff==='easy'){pickC=tryWin(2)??(Math.random()<.5?tryWin(1):undefined)??pick(ok)}
   else{const d=diff==='medium'?3:7;let bs=-1e9;for(const c of [3,2,4,1,5,0,6].filter(c=>ok.includes(c))){const r=c4Drop(B,c);B[r*C4W+c]=2;const v=c4Win(B,2)?1e5:-c4Search(B,1,d-1,-1e9,1e9)+(diff==='medium'?Math.random()*4:0);B[r*C4W+c]=0;if(v>bs){bs=v;pickC=c}}}
   busy=false;move(pickC,2)}
+ if(ON)ON.on(m=>move(m.c,cur,true));
  render();
 };
 
@@ -3168,20 +3291,21 @@ const TTT_L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const tttWin=B=>TTT_L.find(l=>B[l[0]]&&B[l[0]]===B[l[1]]&&B[l[0]]===B[l[2]])||null;
 function tttMinimax(B,p,me){const w=tttWin(B);if(w)return B[w[0]]===me?10:-10;if(B.every(Boolean))return 0;let best=p===me?-99:99;
  for(let i=0;i<9;i++){if(B[i])continue;B[i]=p;const v=tttMinimax(B,p===1?2:1,me);B[i]=0;best=p===me?Math.max(best,v):Math.min(best,v)}return best}
-GAMEFN.ttt=(root,{diff,bots},api)=>{
+GAMEFN.ttt=(root,{diff,bots,p1=p1},api)=>{
  const bot=bots[0];const B=Array(9).fill(0);let cur=1,over=false,busy=false,lastI=-1;
- const isH=p=>p===1||!!bot.human,nm=p=>p===1?me.name:bot.name; // 2 Spieler abwechselnd: beide Seiten menschlich
- root.innerHTML=`<div class="center"><div class="status" id="ts"><i></i><span></span></div><div class="players"><span class="pl cur" id="tp1">${av({...me,color:'#b8352b'})}${esc(me.name)} <small>X</small></span><span class="pl" id="tp2">${av({...bot,color:'#2d5f9e'})}${esc(bot.name)} <small>O</small></span></div>
+ const isH=p=>p===1||!!bot.human,nm=p=>p===1?p1.name:bot.name; // 2 Spieler abwechselnd: beide Seiten menschlich
+ const ON=api.online,mine=p=>!ON||ON.seat===p-1,zug=p=>ON?(mine(p)?'Du bist am Zug':`${nm(p)} ist am Zug`):amZug(nm(p)); // online: nur der eigene Platz darf ziehen
+ root.innerHTML=`<div class="center"><div class="status" id="ts"><i></i><span></span></div><div class="players"><span class="pl cur" id="tp1">${av({...me,color:'#b8352b'})}${esc(p1.name)} <small>X</small></span><span class="pl" id="tp2">${av({...bot,color:'#2d5f9e'})}${esc(bot.name)} <small>O</small></span></div>
   <div class="c3d" id="t3d"></div><div class="ttt" id="ttt"></div></div>`;
  let t3d=null;if(webglOK()){try{t3d=TTT3D($('#t3d',root),i=>play(i,cur));$('#ttt',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);t3d=null;$('#t3d',root).remove()}}
  const mo3=new MutationObserver(()=>{if(!root.isConnected){t3d&&t3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
- function render(win){$('#ttt',root).innerHTML=B.map((v,i)=>`<button class="tc ${win&&win.includes(i)?'win':''}" data-i="${i}" ${v||over||!isH(cur)?'disabled':''}>${v===1?'✕':v===2?'◯':''}</button>`).join('');
+ function render(win){$('#ttt',root).innerHTML=B.map((v,i)=>`<button class="tc ${win&&win.includes(i)?'win':''}" data-i="${i}" ${v||over||!isH(cur)||!mine(cur)?'disabled':''}>${v===1?'✕':v===2?'◯':''}</button>`).join('');
   $$('.tc',root).forEach(b=>b.onclick=()=>play(+b.dataset.i,cur));
   $('#tp1',root).classList.toggle('cur',cur===1);$('#tp2',root).classList.toggle('cur',cur===2);
-  $('#ts span',root).textContent=over?'Spiel vorbei':bot.human?`${amZug(nm(cur))} (${cur===1?'X':'O'})`:cur===1?'Du bist am Zug!':`${bot.name} überlegt…`;
+  $('#ts span',root).textContent=over?'Spiel vorbei':bot.human?`${zug(cur)} (${cur===1?'X':'O'})`:cur===1?'Du bist am Zug!':`${bot.name} überlegt…`;
   if(t3d)t3d.update(B,lastI,win||null)}
- function play(i,p){if(over||B[i]||p!==cur||(isH(p)&&busy))return;B[i]=p;lastI=i;const w=tttWin(B);
-  if(w){over=true;render(w);stamp('Drei in einer Reihe!');api.end(p===1,bot.human?`${hatW(nm(p))} drei in einer Reihe.`:p===1?'Drei in einer Reihe – gewonnen!':`${esc(bot.name)} hat drei in einer Reihe.`,nm(p));return}
+ function play(i,p,remote){if(over||B[i]||p!==cur||(isH(p)&&busy))return;if(ON&&!remote){if(!mine(p))return;ON.send({i})}B[i]=p;lastI=i;const w=tttWin(B);
+  if(w){over=true;render(w);stamp('Drei in einer Reihe!');api.end(ON?mine(p):p===1,bot.human?`${hatW(nm(p))} drei in einer Reihe.`:p===1?'Drei in einer Reihe – gewonnen!':`${esc(bot.name)} hat drei in einer Reihe.`,nm(p));return}
   if(B.every(Boolean)){over=true;render();api.end(null,'Unentschieden – alle Felder voll.');return}
   cur=p===1?2:1;render();if(!isH(cur)){busy=true;setTimeout(botMove,600)}}
  function botMove(){if(!api.alive()||over)return;const free=B.map((v,i)=>v?-1:i).filter(i=>i>=0);let m;
@@ -3190,6 +3314,7 @@ GAMEFN.ttt=(root,{diff,bots},api)=>{
   else if(diff==='medium')m=winFor(2)??winFor(1)??(free.includes(4)?4:pick(free));
   else{let bs=-99;for(const i of shuffle(free.slice())){B[i]=2;const v=tttMinimax(B,1,2);B[i]=0;if(v>bs){bs=v;m=i}}}
   busy=false;play(m,2)}
+ if(ON)ON.on(m=>play(m.i,cur,true));
  render();
 };
 
@@ -3229,13 +3354,14 @@ function mEval(st,pl){const opp=3-pl;const c=p=>st.B.filter(v=>v===p).length+st.
  const mob=p=>st.hand[p]?0:st.B.reduce((s,w,i)=>w===p?s+MADJ[i].filter(j=>!st.B[j]).length:s,0);v+=(mob(pl)-mob(opp))*4;return v}
 function mSearch(st,pl,d,a,b){if(mLost(st,pl))return -10000-d;if(mLost(st,3-pl))return 10000+d;if(d===0)return mEval(st,pl);
  const ms=mMoves(st,pl);ms.sort((x,y)=>(y.r>=0)-(x.r>=0));let best=-1e9;for(const m of ms){const v=-mSearch(mApply(st,m,pl),3-pl,d-1,-b,-a);if(v>best)best=v;if(v>a)a=v;if(a>=b)break}return best}
-GAMEFN.muehle=(root,{diff,bots},api)=>{
+GAMEFN.muehle=(root,{diff,bots,p1=p1},api)=>{
  const bot=bots[0];let st={B:Array(24).fill(0),hand:{1:9,2:9}},cur=1,sel=-1,removing=false,pendMove=null,over=false,moves=0;
- const hot=!!bot.human,isH=p=>p===1||hot,nm=p=>p===1?me.name:bot.name; // 2 Spieler: auch Schwarz ist menschlich
+ const hot=!!bot.human,isH=p=>p===1||hot,nm=p=>p===1?p1.name:bot.name;
+ const ON=api.online,mine=p=>!ON||ON.seat===p-1; // 2 Spieler: auch Schwarz ist menschlich
  root.innerHTML=`<div class="ch-wrap"><div><div class="c3d" id="m3d"></div><div class="mboard" id="mb2d"><svg viewBox="-0.6 -0.6 7.2 7.2" id="msv"></svg></div></div><aside class="panel side"><div class="status" id="mst"><i></i><span></span></div><div class="players" style="flex-direction:column" id="mpl"></div><div class="log" id="mlog"></div></aside></div>`;
  function log(t){const d=document.createElement('div');d.textContent=t;$('#mlog',root).prepend(d)}
  function render(hl){const sv=$('#msv',root);let h='<g fill="none" stroke="#3b2414" stroke-width=".07"><rect x="0" y="0" width="6" height="6"/><rect x="1" y="1" width="4" height="4"/><rect x="2" y="2" width="2" height="2"/><path d="M3 0v2M3 4v2M0 3h2M4 3h2"/></g>';
-  const can=new Set();if(!over&&isH(cur)){const c=cur;if(removing)mRemovable(pendMove.B,3-c).forEach(i=>can.add(i));else if(st.hand[c]>0)st.B.forEach((v,i)=>!v&&can.add(i));else if(sel>=0)mMoves(st,c).filter(m=>m.f===sel).forEach(m=>can.add(m.t));else mMoves(st,c).forEach(m=>can.add(m.f))}
+  const can=new Set();if(!over&&isH(cur)&&mine(cur)){const c=cur;if(removing)mRemovable(pendMove.B,3-c).forEach(i=>can.add(i));else if(st.hand[c]>0)st.B.forEach((v,i)=>!v&&can.add(i));else if(sel>=0)mMoves(st,c).filter(m=>m.f===sel).forEach(m=>can.add(m.t));else mMoves(st,c).forEach(m=>can.add(m.f))}
   const B=removing?pendMove.B:st.B;
   MXY.forEach(([x,y],i)=>{const v=B[i];h+=`<circle cx="${x}" cy="${y}" r=".16" fill="#3b2414"/>`;
    if(v)h+=`<circle cx="${x+.05}" cy="${y+.09}" r=".37" fill="rgba(0,0,0,.45)"/><circle class="stone" cx="${x}" cy="${y}" r=".36" fill="${v===1?'url(#sw)':'url(#sb)'}" stroke="${i===sel?'#3f8a52':hl&&hl.includes(i)?'#d9b46a':'rgba(0,0,0,.4)'}" stroke-width="${i===sel||(hl&&hl.includes(i))?.1:.03}"/>`;
@@ -3244,18 +3370,18 @@ GAMEFN.muehle=(root,{diff,bots},api)=>{
   sv.innerHTML=`<defs><radialGradient id="sw" cx=".35" cy=".3"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#d9ccb0"/></radialGradient><radialGradient id="sb" cx=".35" cy=".3"><stop offset="0" stop-color="#6b4a33"/><stop offset="1" stop-color="#1e120a"/></radialGradient></defs>`+h;
   $$('.mpt',sv).forEach(c=>c.onclick=()=>click(+c.dataset.i));
   if(m3d)m3d.update(B,sel,[...can],removing,hl||null);
-  const info=p=>`${p===1?esc(me.name):esc(bot.name)} <small>${st.B.filter(v=>v===p).length} auf dem Brett · ${st.hand[p]} in der Hand</small>`;
-  $('#mpl',root).innerHTML=`<span class="pl ${cur===1?'cur':''}">${av(me)}${info(1)}</span><span class="pl ${cur===2?'cur':''}">${av(bot)}${info(2)}</span>`;
-  const who=hot?`${nm(cur)} (${cur===1?'Weiß':'Schwarz'}): `:'';
-  $('#mst span',root).textContent=over?'Spiel vorbei':!isH(cur)?`${bot.name} ist am Zug…`:who+(removing?'Mühle! Nimm einen Stein':st.hand[cur]>0?'Setze einen Stein':st.B.filter(v=>v===cur).length===3?'Springen erlaubt!':'Ziehe einen Stein')}
- function finish(m,pl){const formed=m.r>=0;st=mApply(st,m,pl);moves++;
+  const info=p=>`${p===1?esc(p1.name):esc(bot.name)} <small>${st.B.filter(v=>v===p).length} auf dem Brett · ${st.hand[p]} in der Hand</small>`;
+  $('#mpl',root).innerHTML=`<span class="pl ${cur===1?'cur':''}">${av(p1)}${info(1)}</span><span class="pl ${cur===2?'cur':''}">${av(bot)}${info(2)}</span>`;
+  const who=ON?(mine(cur)?`Du (${cur===1?'Weiß':'Schwarz'}): `:''):hot?`${nm(cur)} (${cur===1?'Weiß':'Schwarz'}): `:'';
+  $('#mst span',root).textContent=over?'Spiel vorbei':!isH(cur)?`${bot.name} ist am Zug…`:!mine(cur)?`${nm(cur)} ist am Zug…`:who+(removing?'Mühle! Nimm einen Stein':st.hand[cur]>0?'Setze einen Stein':st.B.filter(v=>v===cur).length===3?'Springen erlaubt!':'Ziehe einen Stein')}
+ function finish(m,pl,remote){if(ON&&!remote)ON.send({m:{f:m.f,t:m.t,r:m.r}});const formed=m.r>=0;st=mApply(st,m,pl);moves++;
   if(formed){if(!isH(pl))stamp('Mühle!');if(pl===2)say(bot,'mill',.6);else say(bot,'millMine',.5)}
-  log(`${pl===1?me.name:bot.name}: ${m.f>=0?'zieht':'setzt'}${formed?' – Mühle!':''}`);
+  log(`${pl===1?p1.name:bot.name}: ${m.f>=0?'zieht':'setzt'}${formed?' – Mühle!':''}`);
   render(formed?MILLS.find(x=>x.includes(m.t)&&x.every(y=>st.B[y]===pl)):null);
-  const opp=3-pl;if(mLost(st,opp)){over=true;render();api.end(pl===1,hot?`${hatW(nm(opp))} zu wenige Steine oder keinen Zug mehr.`:pl===1?`${esc(bot.name)} kann nicht mehr – du gewinnst!`:'Du hast zu wenige Steine oder keinen Zug mehr.',nm(pl));return}
+  const opp=3-pl;if(mLost(st,opp)){over=true;render();api.end(ON?mine(pl):pl===1,hot?`${hatW(nm(opp))} zu wenige Steine oder keinen Zug mehr.`:pl===1?`${esc(bot.name)} kann nicht mehr – du gewinnst!`:'Du hast zu wenige Steine oder keinen Zug mehr.',nm(pl));return}
   if(moves>=200){over=true;api.end(null,'Nach 200 Zügen: Remis.');return}
   cur=opp;render();if(!isH(cur))setTimeout(botMove,700)}
- function click(i){if(over||!isH(cur))return;const c=cur;
+ function click(i){if(over||!isH(cur)||!mine(cur))return;const c=cur;
   if(removing){if(mRemovable(pendMove.B,3-c).includes(i)){removing=false;const m={...pendMove.m,r:i};pendMove=null;finish(m,c)}return}
   if(st.hand[c]>0){if(st.B[i])return;tryMove({f:-1,t:i});return}
   if(st.B[i]===c){sel=sel===i?-1:i;render();return}
@@ -3267,13 +3393,17 @@ GAMEFN.muehle=(root,{diff,bots},api)=>{
   finish(m,2)}
  let m3d=null;if(webglOK()){try{m3d=Mill3D($('#m3d',root),i=>click(i));$('#mb2d',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);m3d=null;$('#m3d',root).remove()}}
  const mo3=new MutationObserver(()=>{if(!root.isConnected){m3d&&m3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
+ if(ON)ON.on(x=>{if(!over&&x&&x.m)finish(x.m,cur,true)});
  render();
 };
 
 /* ===== Schiffe versenken: siehe 41-flotte.js (Fleet Battle in 3D) ===== */
 
 /* ===== Router ===== */
-function route(){const h=location.hash.slice(1);if(h==='rallye')rallye();else lobby(h==='raeume')}
+function route(){const h=location.hash.slice(1);if(h==='rallye')return rallye();
+ const rc=h.match(/^raum=([A-Za-z0-9]{5})$/);if(rc){if(net.room&&net.room.code===rc[1].toUpperCase())return; // schon drin
+  lobby();if(me.name==='Du')onlineCodeJoin(rc[1].toUpperCase());else net.send({t:'join',code:rc[1].toUpperCase()});return}
+ lobby(h==='raeume')}
 addEventListener('hashchange',route);route();
 addMsg(null,'Willkommen am Spieltisch! Hier chattest du mit deinen Mitspielern.',1);
 }

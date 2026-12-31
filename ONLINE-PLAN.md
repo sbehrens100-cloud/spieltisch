@@ -1,4 +1,6 @@
-# Online-Räume: Plan (Stand 17.12.2026, geplant – noch nicht gebaut)
+# Online-Räume: Plan (Stand 31.12.2026 – Phase 1 gebaut und live, siehe CHANGELOG)
+
+> Umsetzung 31.12.: Server-Code im Repo unter `server/` (Entscheidung 1), Railway-Projekt `spieltisch-server` in Sebis Konto (Entscheidung 2, läuft im Pro-Plan mit). Abweichung vom Plan: Phase 1 nutzt Lockstep (Züge verteilen, Regeln im Browser) statt Regeln auf dem Server; Bot-Übernahme bei Abbruch noch nicht – stattdessen hält der Platz 2 Minuten.
 
 Ziel: Echte Räume, in denen 2–4 Leute an verschiedenen Rechnern/Handys zusammen spielen, mit Chat, Bots auf freien Plätzen und serverseitigen Würfeln. Heute ist „Raum erstellen“ nur eine lokale Vorschau.
 
