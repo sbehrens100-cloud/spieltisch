@@ -2,6 +2,11 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-31 – Claude: Brett springt auf Klapp-Handys nicht mehr weg
+- Problem (Sebis Screenshot, Mühle zu zweit): Auf fast quadratischen Bildschirmen (Klapp-Handy innen, ca. 711×661, quer aber höher als 500 px) lag das Bedienfeld über dem ganzen Brett, und weil das Zugprotokoll mit jedem Zug länger wurde, rutschte das Brett immer weiter nach unten.
+- Fix (`src/05-3d-szene.html`): Die Quer-Ansicht mit Bedienfeld als Spalte rechts gilt jetzt auch für Querformat bis 860 px Breite. Im Hochformat bis 860 px hat das Zugprotokoll eine feste Höhe (scrollbar), quer max. ~4 Zeilen – das Brett bleibt an seinem Platz.
+- Getestet: `tests/mobile_board_coverage.py` (jetzt mit Größen-Parameter) bei 711×661, 768×1024, 390×844, 844×390 – Mühle, Schach, TTT, Vier 100 % antippbar; neuer `tests/mobile_board_stable.py`: Mühle mit Mühle + Stein-Entfernen, Brettposition über 10 Züge unverändert. Regression: Touch-Züge, Smoke ohne Fehler. Nicht auf einem echten Klapp-Handy getestet.
+
 ## 2026-12-31 – Claude: Online-Räume Phase 1 (echte Räume, Profile)
 - **Server** `server/` (Node + `ws`), deployt als **eigenes Railway-Projekt `spieltisch-server`** (Region Europa, getrennt von EDGE-DAY, keine gemeinsamen Variablen): `wss://spieltisch-server-production.up.railway.app`, Health `/health`. Räume mit 5-stelligem Code, öffentlich oder „nur mit Code“, Raumliste (Räume aus demselben Netz/WLAN stehen oben und sind markiert), Chat, Zuglog für Wiedereinstieg, Platz hält 2 Minuten nach Verbindungsabbruch, Revanche mit getauschten Seiten, Ratenbegrenzung, Nachrichtengröße max. 4 KB, Namen/Chat bereinigt. Zustand nur im Arbeitsspeicher (Neustart = Räume weg).
 - **Prinzip Lockstep:** Beide Browser führen dasselbe Spiel, der Server verteilt die Züge in fester Reihenfolge; nur der Spieler am Zug kann ziehen, ungültige Züge werden verworfen. Kein serverseitiges Regelprüfen (folgt mit Phase 2 für Würfel/Karten).

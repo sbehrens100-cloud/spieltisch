@@ -55,7 +55,8 @@ body.has3d main .c3d{pointer-events:none}
 /* Leere Flächen der Titelleiste lassen Tipps zum 3D-Brett durch; nur ihre Buttons fangen Tipps */
 main .gbar{pointer-events:none}main .gbar>*{pointer-events:auto}
 /* Handy quer (≤ 500 px hoch): kompakte Kopfzeile, Bedienfelder als Spalte rechts, links bleibt das 3D-Brett frei antippbar */
-@media (orientation:landscape) and (max-height:500px){
+/* auch quadratische Klapp-Handys / kleine Tablets quer (z. B. 711×661): Spalte rechts statt Panel über dem Brett */
+@media (orientation:landscape) and (max-height:500px),(orientation:landscape) and (max-width:860px){
  body.has3d header.top{padding-top:4px;padding-bottom:4px}body.has3d header.top .logo{font-size:30px}body.has3d header.top .logo+*{display:none}
  body.has3d main .gbar{margin:0 0 4px;gap:6px}body.has3d main .gbar h2{font-size:18px}
  body.has3d main .side,body.has3d main .status,body.has3d main .players{position:fixed;right:8px;width:min(240px,34vw);z-index:3}
@@ -67,9 +68,11 @@ main .gbar{pointer-events:none}main .gbar>*{pointer-events:auto}
  body.has3d main .ludo-wrap,body.has3d main .ch-wrap{display:block}
  body.has3d main .ludo-wrap,body.has3d main .ch-wrap,body.has3d main .bs>section,body.has3d main .mm{perspective:none;transform:none} /* sonst ist position:fixed relativ zum Container */
 }
+@media (orientation:landscape) and (max-width:860px){body.has3d main .side .log{max-height:6.6em}}
 /* Handy hoch: Bedienfeld kompakter, damit das Brett größer wird */
-@media (max-width:700px) and (orientation:portrait){
+@media (max-width:860px) and (orientation:portrait){
  body.has3d main .side{padding:10px;gap:6px}
+ body.has3d main .side .log{height:4.4em;max-height:none;overflow:auto} /* feste Höhe: das Brett springt nicht mehr bei jedem Zug */
  body.has3d main .side .players{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 }
 </style>
