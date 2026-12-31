@@ -1,5 +1,10 @@
 # PROJECT_STATE – Spieltisch
 
+## 2026-12-31 – Claude: Online-Räume Phase 1 live
+- Server: `server/index.js`, Railway-Projekt `spieltisch-server` (ID 9f9744dc…, Service 714170b2…), Root `/server`, Watch `/server/**` (Seiten-Änderungen lösen keinen Server-Deploy aus). URL im Frontend: `NET_URL` in `src/11-online.js`.
+- Neues Online-Spiel einbauen: im Spiel `api.online` nutzen (`ON.seat`, `ON.send(zug)`, `ON.on(fn)`), Eingabe nur für `ON.seat`, Zug lokal ausführen + senden, Gegnerzug über `ON.on` mit `remote=true` ausführen; Sieger: `api.end(eigenerSieg,text,name)`. Dann Spiel in `GAMES` (Server) und `ONLINE_GAMES` (Frontend) eintragen.
+- Profile nur lokal (localStorage `name/color/avatar/pid`). Konten = Phase 3.
+
 ## 2026-12-31 – Claude: Hotseat (mehrere Spieler an einem Gerät)
 - Setup-Dialog (`setup()` in `10-basis-lobby-raeume.js`): `HOTSEAT`-Liste der Spiele, menschliche Plätze als `{name,color,human:true}` im `bots`-Array. Neue Spiele: für `human`-Plätze keine Bot-Züge, Eingabe zulassen, Sieger-Namen als 3. Parameter an `api.end` geben. Helfer `amZug/hatW/gewinntW` (Grammatik bei Name „Du“).
 - Online-Räume weiter offen (Plan `ONLINE-PLAN.md`, wartet auf Sebis Entscheidung).

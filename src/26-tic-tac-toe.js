@@ -4,20 +4,21 @@ const TTT_L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const tttWin=B=>TTT_L.find(l=>B[l[0]]&&B[l[0]]===B[l[1]]&&B[l[0]]===B[l[2]])||null;
 function tttMinimax(B,p,me){const w=tttWin(B);if(w)return B[w[0]]===me?10:-10;if(B.every(Boolean))return 0;let best=p===me?-99:99;
  for(let i=0;i<9;i++){if(B[i])continue;B[i]=p;const v=tttMinimax(B,p===1?2:1,me);B[i]=0;best=p===me?Math.max(best,v):Math.min(best,v)}return best}
-GAMEFN.ttt=(root,{diff,bots},api)=>{
+GAMEFN.ttt=(root,{diff,bots,p1=p1},api)=>{
  const bot=bots[0];const B=Array(9).fill(0);let cur=1,over=false,busy=false,lastI=-1;
- const isH=p=>p===1||!!bot.human,nm=p=>p===1?me.name:bot.name; // 2 Spieler abwechselnd: beide Seiten menschlich
- root.innerHTML=`<div class="center"><div class="status" id="ts"><i></i><span></span></div><div class="players"><span class="pl cur" id="tp1">${av({...me,color:'#b8352b'})}${esc(me.name)} <small>X</small></span><span class="pl" id="tp2">${av({...bot,color:'#2d5f9e'})}${esc(bot.name)} <small>O</small></span></div>
+ const isH=p=>p===1||!!bot.human,nm=p=>p===1?p1.name:bot.name; // 2 Spieler abwechselnd: beide Seiten menschlich
+ const ON=api.online,mine=p=>!ON||ON.seat===p-1,zug=p=>ON?(mine(p)?'Du bist am Zug':`${nm(p)} ist am Zug`):amZug(nm(p)); // online: nur der eigene Platz darf ziehen
+ root.innerHTML=`<div class="center"><div class="status" id="ts"><i></i><span></span></div><div class="players"><span class="pl cur" id="tp1">${av({...me,color:'#b8352b'})}${esc(p1.name)} <small>X</small></span><span class="pl" id="tp2">${av({...bot,color:'#2d5f9e'})}${esc(bot.name)} <small>O</small></span></div>
   <div class="c3d" id="t3d"></div><div class="ttt" id="ttt"></div></div>`;
  let t3d=null;if(webglOK()){try{t3d=TTT3D($('#t3d',root),i=>play(i,cur));$('#ttt',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);t3d=null;$('#t3d',root).remove()}}
  const mo3=new MutationObserver(()=>{if(!root.isConnected){t3d&&t3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
- function render(win){$('#ttt',root).innerHTML=B.map((v,i)=>`<button class="tc ${win&&win.includes(i)?'win':''}" data-i="${i}" ${v||over||!isH(cur)?'disabled':''}>${v===1?'✕':v===2?'◯':''}</button>`).join('');
+ function render(win){$('#ttt',root).innerHTML=B.map((v,i)=>`<button class="tc ${win&&win.includes(i)?'win':''}" data-i="${i}" ${v||over||!isH(cur)||!mine(cur)?'disabled':''}>${v===1?'✕':v===2?'◯':''}</button>`).join('');
   $$('.tc',root).forEach(b=>b.onclick=()=>play(+b.dataset.i,cur));
   $('#tp1',root).classList.toggle('cur',cur===1);$('#tp2',root).classList.toggle('cur',cur===2);
-  $('#ts span',root).textContent=over?'Spiel vorbei':bot.human?`${amZug(nm(cur))} (${cur===1?'X':'O'})`:cur===1?'Du bist am Zug!':`${bot.name} überlegt…`;
+  $('#ts span',root).textContent=over?'Spiel vorbei':bot.human?`${zug(cur)} (${cur===1?'X':'O'})`:cur===1?'Du bist am Zug!':`${bot.name} überlegt…`;
   if(t3d)t3d.update(B,lastI,win||null)}
- function play(i,p){if(over||B[i]||p!==cur||(isH(p)&&busy))return;B[i]=p;lastI=i;const w=tttWin(B);
-  if(w){over=true;render(w);stamp('Drei in einer Reihe!');api.end(p===1,bot.human?`${hatW(nm(p))} drei in einer Reihe.`:p===1?'Drei in einer Reihe – gewonnen!':`${esc(bot.name)} hat drei in einer Reihe.`,nm(p));return}
+ function play(i,p,remote){if(over||B[i]||p!==cur||(isH(p)&&busy))return;if(ON&&!remote){if(!mine(p))return;ON.send({i})}B[i]=p;lastI=i;const w=tttWin(B);
+  if(w){over=true;render(w);stamp('Drei in einer Reihe!');api.end(ON?mine(p):p===1,bot.human?`${hatW(nm(p))} drei in einer Reihe.`:p===1?'Drei in einer Reihe – gewonnen!':`${esc(bot.name)} hat drei in einer Reihe.`,nm(p));return}
   if(B.every(Boolean)){over=true;render();api.end(null,'Unentschieden – alle Felder voll.');return}
   cur=p===1?2:1;render();if(!isH(cur)){busy=true;setTimeout(botMove,600)}}
  function botMove(){if(!api.alive()||over)return;const free=B.map((v,i)=>v?-1:i).filter(i=>i>=0);let m;
@@ -26,6 +27,7 @@ GAMEFN.ttt=(root,{diff,bots},api)=>{
   else if(diff==='medium')m=winFor(2)??winFor(1)??(free.includes(4)?4:pick(free));
   else{let bs=-99;for(const i of shuffle(free.slice())){B[i]=2;const v=tttMinimax(B,1,2);B[i]=0;if(v>bs){bs=v;m=i}}}
   busy=false;play(m,2)}
+ if(ON)ON.on(m=>play(m.i,cur,true));
  render();
 };
 

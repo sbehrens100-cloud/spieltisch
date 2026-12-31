@@ -35,7 +35,7 @@
 6. Name „Connect Four Lines“ markenrechtlich prüfen (Vorschlag: „Four Lines“ oder „Drop Four“)
 7. Property Empire (eigenes Brett, eigene Straßennamen)
 8. Word Masters (deutsche Wortliste nötig)
-9. **Online-Räume** mit eigenem WebSocket-Server auf Railway (getrennt von EDGE-DAY) – Plan in `ONLINE-PLAN.md` (Phasen: Lobby/Chat → 2-Spieler-Brettspiele → 2–4-Spieler → Konten → Rallye). Wartet auf Sebis Go zu den offenen Entscheidungen (Repo, Railway-Projekt, Spielreihenfolge, Alexander)
+9. **Online-Räume:** Phase 1 live seit 31.12. (TTT, Vier, Schach, Mühle; Räume, Code, Chat, Profile lokal). Offen: Test auf zwei echten Geräten (Sebi + Alexander); Phase 2b Dice Lounge, Race & Roll, Color Clash, Match Pairs, Fleet Battle (Würfel/Karten/Schiffe serverseitig); Phase 3 Konten über Geräte; Bot übernimmt bei Abbruch
 10. Sprachchat / Webcam über WebRTC
 11. Monetarisierung: dezente Werbung, Premium ohne Werbung, Kosmetik (Würfel- und Tisch-Designs)
 12. Rallye: Touch-Steuerung (Lenk-/Gas-Buttons, Attacke per Tipp)

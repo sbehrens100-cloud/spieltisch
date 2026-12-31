@@ -2,6 +2,13 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-31 – Claude: Online-Räume Phase 1 (echte Räume, Profile)
+- **Server** `server/` (Node + `ws`), deployt als **eigenes Railway-Projekt `spieltisch-server`** (Region Europa, getrennt von EDGE-DAY, keine gemeinsamen Variablen): `wss://spieltisch-server-production.up.railway.app`, Health `/health`. Räume mit 5-stelligem Code, öffentlich oder „nur mit Code“, Raumliste (Räume aus demselben Netz/WLAN stehen oben und sind markiert), Chat, Zuglog für Wiedereinstieg, Platz hält 2 Minuten nach Verbindungsabbruch, Revanche mit getauschten Seiten, Ratenbegrenzung, Nachrichtengröße max. 4 KB, Namen/Chat bereinigt. Zustand nur im Arbeitsspeicher (Neustart = Räume weg).
+- **Prinzip Lockstep:** Beide Browser führen dasselbe Spiel, der Server verteilt die Züge in fester Reihenfolge; nur der Spieler am Zug kann ziehen, ungültige Züge werden verworfen. Kein serverseitiges Regelprüfen (folgt mit Phase 2 für Würfel/Karten).
+- **Online spielbar:** Tic Tac Toe, Connect Four Lines, Schach (Schwarz sieht das Brett von seiner Seite), Mühle. Andere Spiele folgen (Phase 2).
+- **Frontend** `src/11-online.js`: Lobby zeigt echte Räume statt Beispielräumen, „Raum erstellen“, „Mit Code beitreten“, Warteraum mit Code + „Link teilen“ (`#raum=CODE`), Start durch Gastgeber, Chat über den Server. **Profil** (Name, Bild/Emoji, Farbe) im Profil-Button, gespeichert auf dem Gerät. Testserver per `?server=ws://localhost:8787`.
+- Getestet: `server/test.js` (14 Prüfungen), `tests/online_two_browsers.py` mit zwei getrennten Browsern lokal – TTT-Partie bis Sieg/Niederlage, Revanche, Neuladen mitten in der Partie (Brett wird wiederhergestellt), Chat, Verlassen; Schach e2-e4/e7-e5, Vier, Mühle je ein Zugpaar. Regression: Hotseat- und Touch-Tests, `browser-smoke.cjs` ohne Fehler. **Nicht getestet:** zwei echte Geräte über den Railway-Server (die Testumgebung erreicht Railway nicht).
+
 ## 2026-12-31 – Claude: 2 Spieler abwechselnd am selben Gerät (Hotseat)
 - Im Start-Dialog neue Auswahl **„Spieler an diesem Gerät“** (1 = gegen Bots, 2–4 = abwechselnd) plus Namensfelder; Namen werden gemerkt (`hotnames`). Bei 2+ Menschen stehen Bots auf 0 (Dice Lounge, Match Pairs) bzw. füllen nur die restlichen Plätze (Race & Roll: z. B. 2 Menschen + 2 Bots).
 - Gilt für **Schach, Mühle, Connect Four Lines, Tic Tac Toe, Race & Roll, Match Pairs, Dice Lounge**. Nicht für Color Clash und Fleet Battle – dort sähe man die Karten bzw. Schiffe des anderen (geht erst online sinnvoll).

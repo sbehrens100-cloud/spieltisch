@@ -38,7 +38,7 @@ function Scene3D(host,o){
  // Bedienfelder ändern ihre Höhe im Spiel (Log, Hinweise): auf dem Handy freie Fläche nachführen (mit Toleranz, damit das Brett nicht zittert)
  let mobT=0;const mobTick=()=>{if(!alive)return;mobT=setTimeout(mobTick,500);if(!full||!smallScreen())return;const prev=lastFree;const nb=contentBox();if(nb&&(!boardBox||nb.min.distanceTo(boardBox.min)+nb.max.distanceTo(boardBox.max)>.8))boardBox=nb;const f=freeRect();const now=[f.x,f.y,f.w,f.h].map(Math.round);const pv=prev.split(',').map(Number);if(prev&&now.every((v,i)=>Math.abs(v-pv[i])<20)&&boardBox)return;frame();cam.updateProjectionMatrix();dirty=true};setTimeout(mobTick,60);
  const fit=()=>{if(!full)return 1;const a=W/H,base=o.baseAspect||1.5;return a>=base?1:Math.pow(base/a,a<.8?.5:.75)};
- function placeCam(){const e=EL+pitch,Rf=R*fit();cam.position.set(Math.sin(yaw)*Rf*Math.cos(e)+look[0],Rf*Math.sin(e)+look[1],Math.cos(yaw)*Rf*Math.cos(e)+look[2]);cam.lookAt(...look)}placeCam();frame();
+ function placeCam(){const e=EL+pitch,Rf=R*fit(),Y=yaw+(o.yaw0||0);cam.position.set(Math.sin(Y)*Rf*Math.cos(e)+look[0],Rf*Math.sin(e)+look[1],Math.cos(Y)*Rf*Math.cos(e)+look[2]);cam.lookAt(...look)}placeCam();frame();
  scene.add(new T.HemisphereLight(0xfff3e2,0x5a3a22,full?.95:.75));
  const key=new T.DirectionalLight(0xffe2bd,full?2.3:2.0);key.position.set(-7,11,5);key.castShadow=true;const shadowSize=Math.min(renderer.capabilities.maxTextureSize,mobile?2048:4096);key.shadow.mapSize.set(shadowSize,shadowSize);const sz=o.shadow||7;
  Object.assign(key.shadow.camera,{left:-sz,right:sz,top:sz,bottom:-sz,near:1,far:40});key.shadow.bias=-.0004;key.shadow.normalBias=.02;key.shadow.radius=6;scene.add(key);
