@@ -2,6 +2,13 @@
 
 Format: Datum · Wer · Was. Neueste Einträge oben.
 
+## 2026-12-31 – Claude: 2 Spieler abwechselnd am selben Gerät (Hotseat)
+- Im Start-Dialog neue Auswahl **„Spieler an diesem Gerät“** (1 = gegen Bots, 2–4 = abwechselnd) plus Namensfelder; Namen werden gemerkt (`hotnames`). Bei 2+ Menschen stehen Bots auf 0 (Dice Lounge, Match Pairs) bzw. füllen nur die restlichen Plätze (Race & Roll: z. B. 2 Menschen + 2 Bots).
+- Gilt für **Schach, Mühle, Connect Four Lines, Tic Tac Toe, Race & Roll, Match Pairs, Dice Lounge**. Nicht für Color Clash und Fleet Battle – dort sähe man die Karten bzw. Schiffe des anderen (geht erst online sinnvoll).
+- Menschliche Mitspieler laufen als Platz mit `human:true` im `bots`-Array; die Spiele lassen für diesen Platz Eingaben zu, planen keinen Bot-Zug und zeigen „<Name> ist am Zug“. Schach: Schwarz wählbar, Zurücknehmen nimmt einen Halbzug. Mühle: Spieler 1 nicht mehr fest verdrahtet.
+- Spielende: „<Name> gewinnt!“ statt Gewonnen/Verloren (`api.end(won,text,winnerName)`), Gleichstand bei Punktgleichheit; keine Bot-Sprüche für Menschen. Titelleiste zeigt „N Spieler abwechselnd“.
+- Getestet (Handy-Emulation 390×844, Touch): neuer `tests/hotseat_two_players.py` – in allen 7 Spielen wechselt der Zug zum zweiten Menschen, kein Bot zieht dazwischen; TTT-Ende „Du gewinnst!“/„Anna gewinnt!“. Regression: `tests/mobile_touch_moves.py` (1-Spieler-Modus) unverändert, `tests/browser-smoke.cjs` ohne Fehler.
+
 ## 2026-12-20 – Claude: Alle Spiele auf dem Handy spielbar
 Gemessen in Chrome-Handyemulation (390×844, 360×740, quer 844×390, Touch) mit echten Touch-Tipps; Desktop-Suite `tests/browser-smoke.cjs` 14/14 bestanden.
 - **3D-Brettspiele (Race & Roll, Color Clash, Schach, Mühle, Connect Four Lines, Match Pairs, Tic Tac Toe):** Auf dem Handy lag die Spielerliste/Würfeln-Button über dem Brett (z. B. Schach quer 90 von 96 Feldern verdeckt, Race & Roll 8 von 17 Figuren). `Scene3D` passt das Brett auf kleinen Bildschirmen (≤ 860 px breit oder ≤ 500 px hoch) per `setViewOffset` in die freie Fläche unter bzw. links neben den Bedienfeldern ein und hält Abstand zum Chat-Button; Desktop unverändert. Jetzt in allen drei Größen 100 % der antippbaren Objekte frei (`tests/mobile_board_coverage.py`).

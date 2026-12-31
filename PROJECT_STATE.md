@@ -1,5 +1,9 @@
 # PROJECT_STATE – Spieltisch
 
+## 2026-12-31 – Claude: Hotseat (mehrere Spieler an einem Gerät)
+- Setup-Dialog (`setup()` in `10-basis-lobby-raeume.js`): `HOTSEAT`-Liste der Spiele, menschliche Plätze als `{name,color,human:true}` im `bots`-Array. Neue Spiele: für `human`-Plätze keine Bot-Züge, Eingabe zulassen, Sieger-Namen als 3. Parameter an `api.end` geben. Helfer `amZug/hatW/gewinntW` (Grammatik bei Name „Du“).
+- Online-Räume weiter offen (Plan `ONLINE-PLAN.md`, wartet auf Sebis Entscheidung).
+
 ## 2026-12-20 – Claude: Handy-Spielbarkeit aller Spiele
 - Alle 10 Spiele per Touch spielbar (Emulation 390×844, 360×740, 844×390). Kern: `Scene3D.mobileFrame()` in `src/31-3d-basis.js` passt 3D-Bretter auf kleinen Bildschirmen in die freie Fläche neben den Bedienfeldern (Selektorliste `BLOCK`; neue Panels dort eintragen oder `data-block3d` setzen). Desktop-Pfad unverändert.
 - Neue Handy-Tests: `tests/mobile_board_coverage.py` (Freiheit + Raycast jedes antippbaren Objekts), `tests/mobile_touch_moves.py` (echte Touch-Züge). Touch-Erkennung `html.touch` in `10-basis-lobby-raeume.js`.

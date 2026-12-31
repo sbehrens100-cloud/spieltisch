@@ -105,6 +105,7 @@ button{font:inherit;cursor:pointer}
 #modal input,#modal select{width:100%;font:16px inherit;padding:10px;border-radius:10px;border:1px solid #bba985;background:#fffaf0;color:var(--ink)}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;border:2px solid #bba985;background:#fffaf0;border-radius:10px;padding:10px;font-weight:800;color:var(--ink);min-height:44px}
 .seg button.on{background:var(--green);border-color:var(--green);color:#fff}
+.hotnames{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}.hotnames input{width:100%;border:2px solid #bba985;background:#fffaf0;border-radius:10px;padding:10px;font-weight:800;color:var(--ink);font-size:16px}
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 #toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:90;background:var(--paper);color:var(--ink);padding:10px 18px;border-radius:12px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:pop .2s}
 #fx{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;background:rgba(0,0,0,.45);animation:fadein .15s}
@@ -786,7 +787,7 @@ const LINES={
  good:['Nicht schlecht!','Starker Wurf!','Wow.'],mau:['Mau!'],maumau:['Clash! 🎉 Alle weg!']};
 function addMsg(p,text,sys){const m=document.createElement('div');if(sys){m.className='msg sys';m.textContent=text}else{m.className='msg'+(p===me?' me':'');m.innerHTML=`${av(p)}<div class="b"><b>${esc(p.name)}</b>${esc(text)}</div>`}
  $('#msgs').append(m);$('#msgs').scrollTop=1e6;if(!chat.open&&!sys){chat.unread++;$('#chatBadge').textContent=chat.unread;$('#chatBadge').classList.remove('hidden')}}
-function say(p,kind,prob=1){if(!p||p===me||Math.random()>prob)return;setTimeout(()=>addMsg(p,pick(LINES[kind])),300+rnd(700))}
+function say(p,kind,prob=1){if(!p||p===me||p.human||Math.random()>prob)return;setTimeout(()=>addMsg(p,pick(LINES[kind])),300+rnd(700))}
 function setChatPlayers(ps){chat.players=ps;renderVoice();renderCams()}
 $('#chatFab').onclick=()=>{chat.open=!chat.open;$('#chat').classList.toggle('hidden',!chat.open);if(chat.open){chat.unread=0;$('#chatBadge').classList.add('hidden');$('#chatIn').focus()}};
 $('#chatClose').onclick=()=>$('#chatFab').click();
@@ -866,13 +867,31 @@ function lobby(scrollRooms){
 }
 
 /* ===== Setup (Bot-Stärke) ===== */
+// Spiele, die man am selben Gerät abwechselnd zu zweit (oder mehr) spielen kann – ohne verdeckte Karten/Schiffe
+const HOTSEAT=new Set(['wuerfel','ludo','schach','muehle','vier','memory','ttt']);
+const hatW=n=>n==='Du'?'Du hast':esc(n)+' hat',gewinntW=n=>n==='Du'?'Du gewinnst':esc(n)+' gewinnt';
+const amZug=n=>n==='Du'?'Du bist am Zug':`${n} ist am Zug`;
+const HOT_COLORS=['#2d5f9e','#3f8a52','#c8961c'];
 function setup(id,preset){const g=GAMES.find(x=>x.id===id);let diff=store.get('diff','medium'),n=g.fixed?g.fixed-1:Math.min(3,store.get('bots_'+id,g.id==='wuerfel'?1:2));
- modal(`<h2>${g.name}</h2><p>${g.d}</p><label>Bot-Stärke</label><div class="seg" id="sd">${Object.entries(DIFF).map(([k,v])=>`<button data-v="${k}" class="${k===diff?'on':''}">${v}</button>`).join('')}</div>
- ${g.fixed?'':`<label>Anzahl Bots</label><div class="seg" id="sn">${[1,2,3].map(k=>`<button data-v="${k}" class="${k===n?'on':''}">${k}</button>`).join('')}</div>`}
+ const hotOK=HOTSEAT.has(id);let h=hotOK?Math.min(g.max,store.get('humans_'+id,1)):1;const names=store.get('hotnames',['Spieler 2','Spieler 3','Spieler 4']);
+ const botOpts=()=>g.fixed?[]:Array.from({length:g.max-h+1},(_,k)=>k).filter(k=>h+k>=2&&k<=3);
+ modal(`<h2>${g.name}</h2><p>${g.d}</p>
+ ${hotOK?`<label>Spieler an diesem Gerät</label><div class="seg" id="sh">${Array.from({length:g.max},(_,k)=>k+1).map(k=>`<button data-v="${k}" class="${k===h?'on':''}">${k===1?'1 (gegen Bots)':k+' abwechselnd'}</button>`).join('')}</div>
+  <div id="snames"></div>`:''}
+ <div id="sbots"></div>
  <div class="row"><button class="btn paper" id="sc">Zurück</button><button class="btn" id="sg">Spiel starten</button></div>`,b=>{
-  $$('#sd button',b).forEach(x=>x.onclick=()=>{diff=x.dataset.v;$$('#sd button',b).forEach(y=>y.classList.toggle('on',y===x))});
-  $$('#sn button',b).forEach(x=>x.onclick=()=>{n=+x.dataset.v;$$('#sn button',b).forEach(y=>y.classList.toggle('on',y===x))});
-  $('#sc',b).onclick=closeModal;$('#sg',b).onclick=()=>{store.set('diff',diff);store.set('bots_'+id,n);closeModal();startGame(id,diff,BOTS.slice(0,n).map(x=>({...x})))}})}
+  function drawOpts(){const nm=$('#snames',b);if(nm)nm.innerHTML=h>1?`<label>Namen</label><div class="hotnames">${Array.from({length:h-1},(_,k)=>`<input data-k="${k}" maxlength="16" value="${esc(names[k]||'Spieler '+(k+2))}" aria-label="Name Spieler ${k+2}">`).join('')}</div><p class="note" style="margin:4px 0 0">Ihr spielt abwechselnd auf diesem Gerät – das Spiel zeigt an, wer dran ist.</p>`:'';
+   $$('.hotnames input',b).forEach(x=>x.oninput=()=>{names[+x.dataset.k]=x.value});
+   const bo=botOpts();if(!g.fixed&&!bo.includes(n))n=bo.includes(1)?1:bo[0];const needBots=g.fixed?g.fixed-h>0:bo.some(k=>k>0);
+   $('#sbots',b).innerHTML=needBots?`<label>Bot-Stärke</label><div class="seg" id="sd">${Object.entries(DIFF).map(([k,v])=>`<button data-v="${k}" class="${k===diff?'on':''}">${v}</button>`).join('')}</div>
+    ${g.fixed?'':`<label>Anzahl Bots</label><div class="seg" id="sn">${bo.map(k=>`<button data-v="${k}" class="${k===n?'on':''}">${k}</button>`).join('')}</div>`}`:'';
+   $$('#sd button',b).forEach(x=>x.onclick=()=>{diff=x.dataset.v;$$('#sd button',b).forEach(y=>y.classList.toggle('on',y===x))});
+   $$('#sn button',b).forEach(x=>x.onclick=()=>{n=+x.dataset.v;$$('#sn button',b).forEach(y=>y.classList.toggle('on',y===x))})}
+  $$('#sh button',b).forEach(x=>x.onclick=()=>{h=+x.dataset.v;if(!g.fixed)n=h>1?0:Math.max(1,n);$$('#sh button',b).forEach(y=>y.classList.toggle('on',y===x));drawOpts()});drawOpts();
+  $('#sc',b).onclick=closeModal;$('#sg',b).onclick=()=>{store.set('diff',diff);store.set('bots_'+id,n);if(hotOK)store.set('humans_'+id,h);
+   const humans=Array.from({length:h-1},(_,k)=>({name:(names[k]||'').trim()||'Spieler '+(k+2),color:HOT_COLORS[k],human:true}));if(h>1)store.set('hotnames',names.map(x=>(x||'').trim()).slice(0,3));
+   const nb=g.fixed?g.fixed-h:n;const bots=BOTS.filter(x=>!humans.some(u=>u.name===x.name)).slice(0,nb).map(x=>({...x}));
+   closeModal();startGame(id,diff,[...humans,...bots])}})}
 
 /* ===== Räume (Vorschau) ===== */
 function createRoom(){let game='ludo',vis='public';
@@ -906,14 +925,17 @@ function waitRoom(r,host){gameToken++;clearScenes();const g=GAMES.find(x=>x.id==
 const GAMEFN={};
 function startGame(id,diff,bots,roomName){gameToken++;clearScenes();const tok=gameToken;
  const g=GAMES.find(x=>x.id===id);
- app.innerHTML=`<div class="wrap"><div class="gbar"><button class="btn ghost sm" id="back">← Lobby</button><h2>${g.name}</h2><span class="tag">Bots: ${DIFF[diff]}</span>${roomName?`<span class="tag">${esc(roomName)}</span>`:''}<button class="btn ghost sm" id="rules">Regeln</button><button class="btn ghost sm" id="again">Neu starten</button></div><div id="game"></div></div>`;
+ app.innerHTML=`<div class="wrap"><div class="gbar"><button class="btn ghost sm" id="back">← Lobby</button><h2>${g.name}</h2>${bots.some(b=>b.human)?`<span class="tag">${bots.filter(b=>b.human).length+1} Spieler abwechselnd</span>`:''}${bots.some(b=>!b.human)?`<span class="tag">Bots: ${DIFF[diff]}</span>`:''}${roomName?`<span class="tag">${esc(roomName)}</span>`:''}<button class="btn ghost sm" id="rules">Regeln</button><button class="btn ghost sm" id="again">Neu starten</button></div><div id="game"></div></div>`;
  $('#back').onclick=()=>{location.hash='lobby';lobby()};
  $('#again').onclick=()=>startGame(id,diff,bots,roomName);
  $('#rules').onclick=()=>modal(`<h2>Regeln: ${g.name}</h2>${RULES[id]}<div class="row"><button class="btn" id="rk">Verstanden</button></div>`,b=>$('#rk',b).onclick=closeModal);
- setChatPlayers(bots);addMsg(null,`Neues Spiel: ${g.name} gegen ${bots.map(b=>b.name).join(', ')}.`,1);say(pick(bots),'greet',.8);scrollTo(0,0);
- const api={alive:()=>tok===gameToken,
-  end:(won,text)=>{if(tok!==gameToken)return;setTimeout(()=>{if(tok!==gameToken)return;bots.forEach(b=>Math.random()<.6&&say(b,won?'lose':'win'));
-   modal(`<h2>${won?'Gewonnen!':won===null?'Unentschieden':'Verloren'}</h2><p>${text}</p><div class="row"><button class="btn ghost" style="color:var(--ink)" id="ev">Brett ansehen</button><button class="btn paper" id="el">Zur Lobby</button><button class="btn" id="ea">Nochmal</button></div>`,b=>{$('#ev',b).onclick=closeModal;$('#el',b).onclick=()=>{closeModal();location.hash='lobby';lobby()};$('#ea',b).onclick=()=>{closeModal();startGame(id,diff,bots,roomName)}});if(won)stamp('Gewonnen!')},700)}};
+ setChatPlayers(bots);addMsg(null,`Neues Spiel: ${g.name} – ${[me,...bots].map(b=>b.name).join(', ')}.`,1);say(pick(bots),'greet',.8);scrollTo(0,0);
+ // hot: mehrere Menschen am Gerät. winner: Name des Siegers (Titel „Name gewinnt!“ statt Gewonnen/Verloren)
+ const hot=bots.some(b=>b.human);
+ const api={alive:()=>tok===gameToken,hot,
+  end:(won,text,winner)=>{if(tok!==gameToken)return;setTimeout(()=>{if(tok!==gameToken)return;bots.forEach(b=>Math.random()<.6&&say(b,won?'lose':'win'));
+   const title=won===null?'Unentschieden':hot&&winner?(winner==='Du'?'Du gewinnst!':`${esc(winner)} gewinnt!`):won?'Gewonnen!':'Verloren';if(hot&&winner&&!won)stamp(winner+' gewinnt!');
+   modal(`<h2>${title}</h2><p>${text}</p><div class="row"><button class="btn ghost" style="color:var(--ink)" id="ev">Brett ansehen</button><button class="btn paper" id="el">Zur Lobby</button><button class="btn" id="ea">Nochmal</button></div>`,b=>{$('#ev',b).onclick=closeModal;$('#el',b).onclick=()=>{closeModal();location.hash='lobby';lobby()};$('#ea',b).onclick=()=>{closeModal();startGame(id,diff,bots,roomName)}});if(won)stamp('Gewonnen!')},700)}};
  GAMEFN[id]($('#game'),{diff,bots},api);
 }
 const RULES={
@@ -2780,7 +2802,7 @@ const PROPS={
  dice2:`<svg viewBox="0 0 64 46"><g fill="#fffdf6" stroke="#2b2b4a" stroke-width="2"><rect x="4" y="12" width="26" height="26" rx="6" transform="rotate(-12 17 25)"/><rect x="32" y="6" width="26" height="26" rx="6" transform="rotate(10 45 19)"/></g><g fill="#2b2b4a"><circle cx="12" cy="20" r="2.2"/><circle cx="18" cy="26" r="2.2"/><circle cx="23" cy="31" r="2.2"/><circle cx="40" cy="13" r="2.2"/><circle cx="50" cy="15" r="2.2"/><circle cx="38" cy="23" r="2.2"/><circle cx="48" cy="25" r="2.2"/></g></svg>`};
 
 GAMEFN.wuerfel=(root,{diff,bots},api)=>{
- const P=[{...me,sc:{}},...bots.map(b=>({...b,bot:true,sc:{}}))];
+ const P=[{...me,sc:{}},...bots.map(b=>({...b,bot:!b.human,sc:{}}))];const hot=P.some(q=>q.human);
  let cur=0,round=1,rolls=0,busy=false;
  const D=Array.from({length:5},()=>({v:0,held:false,x:50,y:50,yaw:0,ox:0,oy:0}));
  const HX=10,HY=i=>20+i*15.5,CUP=[86,6];
@@ -2831,7 +2853,7 @@ GAMEFN.wuerfel=(root,{diff,bots},api)=>{
   <tr class="sum"><td>Zwischensumme</td>${P.map(q=>`<td>${wpUpper(q.sc)}</td>`).join('')}</tr><tr class="sum"><td>Bonus (ab 63)</td>${P.map(q=>`<td>${wpUpper(q.sc)>=63?35:'–'}</td>`).join('')}</tr>
   ${CATS.slice(6).map(([k,n])=>row(k,n)).join('')}<tr class="sum"><td>Gesamtsumme</td>${P.map(q=>`<td>${wpTotal(q.sc)}</td>`).join('')}</tr>`;
   $$('td.opt',root).forEach(td=>{const tr=td.parentElement;tr.classList.add('pick');tr.onclick=()=>choose(td.dataset.k)})} // ganze Zeile antippbar (Handy)
- function draw(){const p=P[cur];$('#ws span',root).textContent=p.bot?`${p.name} ist am Zug…`:'Du bist am Zug!';$('#rnd',root).textContent=`${Math.min(round,13)} / 13`;
+ function draw(){const p=P[cur];$('#ws span',root).textContent=p.bot?`${p.name} ist am Zug…`:hot?`${amZug(p.name)}!`:'Du bist am Zug!';$('#rnd',root).textContent=`${Math.min(round,13)} / 13`;
   $('#wpl',root).innerHTML=P.map((q,j)=>`<span class="pl ${j===cur?'cur':''}">${av(q)}${esc(q.name)} <small>${wpTotal(q.sc)}</small></span>`).join('');
   const rb=$('#roll',root);rb.disabled=p.bot||busy||rolls>=3;rb.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="#fff"/><circle cx="12" cy="12" r="1.6" fill="#fff"/><circle cx="16" cy="16" r="1.6" fill="#fff"/></svg>${busy&&!p.bot?'Würfelt …':'Würfeln'} <small>${rolls} / 3 Würfe</small>`;
   $('#rel',root).disabled=p.bot||busy||!D.some(d=>d.held);
@@ -2840,10 +2862,10 @@ GAMEFN.wuerfel=(root,{diff,bots},api)=>{
   drawPV();drawSheet()}
  async function choose(k){const p=P[cur];const s=wpScore(k,D.map(d=>d.v));p.sc[k]=s;
   if(k==='five'&&s)stamp('Fünf Gleiche!');else if(s>=30&&!p.bot)stamp(s+' Punkte!');
-  if(!p.bot&&s>=30)say(pick(bots),'good',.6);
+  if(!p.bot&&s>=30&&bots.some(b=>!b.human))say(pick(bots.filter(b=>!b.human)),'good',.6);
   draw();await sleep(p.bot?1000:350);if(!api.alive())return;next()}
  function next(){resetTurn();cur=(cur+1)%P.length;if(cur===0)round++;
-  if(round>13){const t=P.map(q=>wpTotal(q.sc)),best=Math.max(...t);draw();const w=P[t.indexOf(best)];api.end(t[0]===best,`Endstand: ${P.map((q,j)=>`${esc(q.name)} ${t[j]}`).join(' · ')}. ${t[0]===best?'Du hast die meisten Punkte!':esc(w.name)+' gewinnt.'}`);return}
+  if(round>13){const t=P.map(q=>wpTotal(q.sc)),best=Math.max(...t);draw();const w=P[t.indexOf(best)];const tie=t.filter(x=>x===best).length>1;api.end(hot&&tie?null:t[0]===best,`Endstand: ${P.map((q,j)=>`${esc(q.name)} ${t[j]}`).join(' · ')}. ${hot?(tie?'Gleichstand an der Spitze.':gewinntW(w.name)+'.'):t[0]===best?'Du hast die meisten Punkte!':esc(w.name)+' gewinnt.'}`,tie?null:w.name);return}
   draw();if(P[cur].bot)botTurn()}
  function keepMask(d,left,sc){const open=CATS.map(c=>c[0]).filter(k=>sc[k]==null);const cnt=[0,0,0,0,0,0,0];d.forEach(v=>cnt[v]++);
   const heur=()=>{if(open.includes('large')&&wpScore('large',d))return 31;if(open.includes('full')&&wpScore('full',d)&&!(cnt.includes(5)&&open.includes('five')))return 31;
@@ -2871,7 +2893,7 @@ const LGOAL=[[[1,5],[2,5],[3,5],[4,5]],[[5,1],[5,2],[5,3],[5,4]],[[9,5],[8,5],[7
 const LHOME=[[[0,0],[1,0],[0,1],[1,1]],[[9,0],[10,0],[9,1],[10,1]],[[9,9],[10,9],[9,10],[10,10]],[[0,9],[1,9],[0,10],[1,10]]];
 const LCOL=['#b8352b','#2d5f9e','#3f8a52','#d9a520'];
 GAMEFN.ludo=(root,{diff,bots},api)=>{
- const P=[{...me},...bots.map(b=>({...b,bot:true}))].slice(0,4).map((p,i)=>({...p,color:LCOL[i],pcs:[-1,-1,-1,-1]}));
+ const P=[{...me},...bots.map(b=>({...b,bot:!b.human}))].slice(0,4).map((p,i)=>({...p,color:LCOL[i],pcs:[-1,-1,-1,-1]}));
  setChatPlayers(P.slice(1));
  let cur=0,die=0,tries=0,phase='roll',busy=false;
  const pct=([x,y])=>[4+(x+.5)/11*92,4+(y+.5)/11*92];
@@ -2896,7 +2918,7 @@ GAMEFN.ludo=(root,{diff,bots},api)=>{
   const sk=p.pcs.indexOf(0);if(sk>=0&&p.pcs.some(r=>r<0)){const s=mv.filter(m=>m.k===sk);if(s.length)return s}
   return mv}
  function victimAt(pi,rel){if(rel>=40)return null;const a=absSq(pi,rel);for(let q=0;q<P.length;q++){if(q===pi)continue;const k=P[q].pcs.findIndex(r=>r>=0&&r<40&&absSq(q,r)===a);if(k>=0)return [q,k]}return null}
- function draw(){const p=P[cur];$('#ls span',root).textContent=p.bot?`${p.name} ist am Zug…`:phase==='roll'?'Du bist am Zug!':'Wähle eine Figur';
+ function draw(){const p=P[cur],hot=P.some(q=>q.human);$('#ls span',root).textContent=p.bot?`${p.name} ist am Zug…`:hot?(phase==='roll'?`${amZug(p.name)} – würfeln!`:`${p.name}: wähle eine Figur`):phase==='roll'?'Du bist am Zug!':'Wähle eine Figur';
   $('#lpl',root).innerHTML=P.map((q,j)=>`<span class="pl ${j===cur?'cur':''}">${av(q)}${esc(q.name)} <small>${q.pcs.filter(r=>r>=40).length}/4 im Ziel</small></span>`).join('');
   const rb=$('#lroll',root);rb.disabled=p.bot||phase!=='roll'||busy;rb.textContent=tries>0&&!p.bot?`Würfeln (Versuch ${tries+1}/3)`:'Würfeln';
   $('#ldie',root).classList.toggle('can',!p.bot&&phase==='roll'&&!busy)}
@@ -2916,7 +2938,7 @@ GAMEFN.ludo=(root,{diff,bots},api)=>{
   const v=victimAt(cur,p.pcs[m.k]);
   if(v){const [q,k]=v;await fxKick(p.color,P[q].color);if(!api.alive())return;P[q].pcs[k]=-1;posAll();log(`${p.name} wirft ${P[q].name} raus!`);
    if(P[q].bot)say(P[q],'kicked',.85);if(p.bot)say(p,'kicks',.6)}
-  if(p.pcs.every(r=>r>=40)){draw();api.end(cur===0,cur===0?'Alle vier Figuren im Ziel – stark!':`${esc(p.name)} hat zuerst alle Figuren im Ziel.`);return}
+  if(p.pcs.every(r=>r>=40)){draw();api.end(cur===0,cur===0&&!P.some(q=>q.human)?'Alle vier Figuren im Ziel – stark!':`${hatW(p.name)} zuerst alle Figuren im Ziel.`,p.name);return}
   endTurn(die===6)}
  async function endTurn(again){tries=0;phase='roll';if(!again)cur=(cur+1)%P.length;else log(`${P[cur].name} darf nochmal`);await sleep(250);turn()}
  function threat(pi,rel){if(rel>=40)return 0;const a=absSq(pi,rel);let t=0;for(let q=0;q<P.length;q++){if(q===pi)continue;P[q].pcs.forEach(r=>{if(r>=0&&r<40){const d=(a-absSq(q,r)+40)%40;if(d>=1&&d<=6)t++}});if(a===q*10&&P[q].pcs.some(r=>r<0))t+=1.5}return t}
@@ -3042,6 +3064,7 @@ function chSearch(s,depth,qd){let nodes=0;
  return res.sort((x,y)=>y[1]-x[1])}
 GAMEFN.schach=(root,{diff,bots},api)=>{
  const bot=bots[0];let s=chInit(),hist=[],sel=-1,last=null,busy=false,over=false,capW=[],capB=[];
+ const hot=!!bot.human,myTurn=()=>s.w||hot,sideName=w=>w?me.name:bot.name; // 2 Spieler: Schwarz ist auch menschlich
  root.innerHTML=`<div class="ch-wrap"><div><div class="c3d" id="c3d"></div><div class="cboard" id="cb"></div></div><aside class="panel side"><div class="status" id="cs"><i></i><span></span></div>
   <div class="players" style="flex-direction:column"><span class="pl">${av(bot)}${esc(bot.name)} <small>Schwarz</small></span><div class="caps" id="capB"></div><span class="pl">${av(me)}${esc(me.name)} <small>Weiß</small></span><div class="caps" id="capW"></div></div>
   <button class="btn ghost" id="undo">Zug zurück</button><div class="log" id="clog"></div></aside></div>`;
@@ -3053,25 +3076,25 @@ GAMEFN.schach=(root,{diff,bots},api)=>{
   $('#cb',root).innerHTML=s.b.map((p,i)=>{const r=i>>3,c=i&7,tg=L.find(m=>m.t===i);return `<button class="sq ${(r+c)%2?'d':'l'} ${i===sel?'sel':''} ${last&&(i===last.f||i===last.t)?'last':''} ${i===chk?'chk':''}" data-i="${i}" aria-label="${nameSq(i)}">${p?glyph(p):''}${tg?(p||tg.ep?'<span class="ring"></span>':'<span class="dot"></span>'):''}${c===0?`<span class="co" style="top:1px;bottom:auto">${8-r}</span>`:''}${r===7?`<span class="co" style="left:auto;right:3px">${files[c]}</span>`:''}</button>`}).join('');
   $$('.sq',root).forEach(b=>b.onclick=()=>click(+b.dataset.i));
   if(c3d)c3d.update(s.b,sel,last,chk,L.map(m=>({t:m.t,cap:!!(s.b[m.t]||m.ep)})));
-  $('#cs span',root).textContent=over?'Partie beendet':s.w?(inCheck(s)?'Schach! Du bist am Zug':'Du bist am Zug!'):`${bot.name} denkt nach…`;
-  $('#capW',root).innerHTML=capW.map(glyph).join('');$('#capB',root).innerHTML=capB.map(glyph).join('');$('#undo',root).disabled=busy||hist.length<2||over}
+  $('#cs span',root).textContent=over?'Partie beendet':hot?`${inCheck(s)?'Schach! ':''}${amZug(sideName(s.w))} (${s.w?'Weiß':'Schwarz'})`:s.w?(inCheck(s)?'Schach! Du bist am Zug':'Du bist am Zug!'):`${bot.name} denkt nach…`;
+  $('#capW',root).innerHTML=capW.map(glyph).join('');$('#capB',root).innerHTML=capB.map(glyph).join('');$('#undo',root).disabled=busy||hist.length<(hot?1:2)||over}
  function log(t){const d=document.createElement('div');d.textContent=t;$('#clog',root).prepend(d)}
  function san(m,st){const p=st.b[m.f].toLowerCase();return m.cs?(m.cs>0?'O-O':'O-O-O'):(p==='p'?'':p.toUpperCase().replace('N','S').replace('B','L').replace('R','T').replace('Q','D'))+nameSq(m.f)+(m.c?'x':'-')+nameSq(m.t)+(m.pr?'='+m.pr.toUpperCase().replace('Q','D').replace('R','T').replace('B','L').replace('N','S'):'')}
  function apply(m){hist.push({s,last,capW:capW.slice(),capB:capB.slice()});log((s.w?me.name:bot.name)+': '+san(m,s));if(m.c){(s.w?capW:capB).push(m.c)}s=chMake(s,m);last=m;sel=-1;
-  const ms=chLegal(s);if(!ms.length){over=true;render();if(inCheck(s)){stamp('Schachmatt!');api.end(!s.w,!s.w?'Schachmatt – du hast gewonnen!':`${esc(bot.name)} setzt dich schachmatt.`)}else{stamp('Patt');api.end(null,'Patt – keiner kann mehr ziehen.')}return false}
+  const ms=chLegal(s);if(!ms.length){over=true;render();if(inCheck(s)){stamp('Schachmatt!');api.end(!s.w,hot?`Schachmatt – ${gewinntW(sideName(!s.w))}.`:!s.w?'Schachmatt – du hast gewonnen!':`${esc(bot.name)} setzt dich schachmatt.`,sideName(!s.w))}else{stamp('Patt');api.end(null,'Patt – keiner kann mehr ziehen.')}return false}
   if(s.hm>=100||s.b.filter(Boolean).length===2){over=true;render();api.end(null,'Remis.');return false}
   if(inCheck(s)){stamp('Schach!');if(!s.w)0;else say(bot,'check',.6)}return true}
- function click(i){if(over||busy||!s.w)return;const p=s.b[i];
+ function click(i){if(over||busy||!myTurn())return;const p=s.b[i];
   if(sel>=0){const ms=chLegal(s).filter(m=>m.f===sel&&m.t===i);if(ms.length){if(ms[0].pr){modal(`<h2>Umwandeln in</h2><div class="seg">${['q','r','b','n'].map(x=>`<button data-p="${x}" style="font-size:34px">${GL[x]}&#xFE0E;</button>`).join('')}</div>`,b=>$$('[data-p]',b).forEach(x=>x.onclick=()=>{closeModal();doHuman(ms.find(m=>m.pr===x.dataset.p))}));return}return doHuman(ms[0])}}
-  sel=p&&isW(p)?(sel===i?-1:i):-1;render()}
- function doHuman(m){if(apply(m)){render();setTimeout(botMove,250)}}
+  sel=p&&isW(p)===s.w?(sel===i?-1:i):-1;render()}
+ function doHuman(m){if(apply(m)){render();if(!hot)setTimeout(botMove,250)}}
  function botMove(){if(!api.alive()||over)return;busy=true;render();setTimeout(()=>{if(!api.alive())return;
   const depth={easy:1,medium:2,hard:3}[diff],qd={easy:0,medium:2,hard:4}[diff];let res=chSearch(s,depth,qd);let m;
   if(diff==='easy'){m=Math.random()<.3?pick(res)[0]:res.map(([mm,v])=>[mm,v+Math.random()*240]).sort((a,b)=>b[1]-a[1])[0][0]}
   else if(diff==='medium'){m=res.map(([mm,v])=>[mm,v+Math.random()*40]).sort((a,b)=>b[1]-a[1])[0][0]}
   else{const top=res.filter(r=>r[1]>=res[0][1]-8);m=pick(top)[0]}
   busy=false;apply(m);render()},60)}
- $('#undo',root).onclick=()=>{if(hist.length<2||busy)return;hist.pop();const h=hist.pop();s=h.s;last=h.last;capW=h.capW;capB=h.capB;sel=-1;over=false;render();log('Zug zurückgenommen')};
+ $('#undo',root).onclick=()=>{if(hist.length<(hot?1:2)||busy)return;if(!hot)hist.pop();const h=hist.pop();s=h.s;last=h.last;capW=h.capW;capB=h.capB;sel=-1;over=false;render();log('Zug zurückgenommen')};
  render();
 };
 
@@ -3087,18 +3110,19 @@ function c4Search(B,p,d,a,b){const o=3-p,moves=[3,2,4,1,5,0,6].filter(c=>c4Drop(
  let best=-1e9;for(const c of moves){const r=c4Drop(B,c);B[r*C4W+c]=p;const v=c4Win(B,p)?1000+d:-c4Search(B,o,d-1,-b,-a);B[r*C4W+c]=0;if(v>best)best=v;if(v>a)a=v;if(a>=b)break}return best}
 GAMEFN.vier=(root,{diff,bots},api)=>{
  const bot=bots[0];const B=Array(C4W*C4H).fill(0);let cur=1,busy=false,over=false,lastI=-1;
- root.innerHTML=`<div class="center"><div class="status" id="vs"><i></i><span></span></div><div class="players"><span class="pl">${av({...me,color:'#b8352b'})}${esc(me.name)} <small>Rot</small></span><span class="pl">${av({...bot,color:'#d9a520'})}${esc(bot.name)} <small>Gelb</small></span></div>
+ const isH=p=>p===1||!!bot.human,nm=p=>p===1?me.name:bot.name;
+ root.innerHTML=`<div class="center"><div class="status" id="vs"><i></i><span></span></div><div class="players"><span class="pl" id="vp1">${av({...me,color:'#b8352b'})}${esc(me.name)} <small>Rot</small></span><span class="pl" id="vp2">${av({...bot,color:'#d9a520'})}${esc(bot.name)} <small>Gelb</small></span></div>
  <div class="c3d" id="v3d"></div><div class="c4" id="c4"></div></div>`;
- let v3d=null;if(webglOK()){try{v3d=C4_3D($('#v3d',root),c=>{if(!over&&!busy&&cur===1)move(c,1)});$('#c4',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);v3d=null;$('#v3d',root).remove()}}
+ let v3d=null;if(webglOK()){try{v3d=C4_3D($('#v3d',root),c=>{if(!over&&!busy&&isH(cur))move(c,cur)});$('#c4',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);v3d=null;$('#v3d',root).remove()}}
  const mo3=new MutationObserver(()=>{if(!root.isConnected){v3d&&v3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
- function render(hl){$('#c4',root).innerHTML=Array.from({length:C4W},(_,c)=>`<button class="c4col" data-c="${c}" aria-label="Spalte ${c+1}" ${over||busy||cur!==1||c4Drop(B,c)<0?'disabled':''}>${Array.from({length:C4H},(_,r)=>{const v=B[r*C4W+c];return `<span class="c4h">${v?`<i class="c4d ${v===1?'r':'y'} ${hl&&hl.includes(r*C4W+c)?'win':''} ${r*C4W+c===lastI?'new':''}" style="--r:${r}"></i>`:''}</span>`}).join('')}</button>`).join('');
-  $$('.c4col',root).forEach(b=>b.onclick=()=>move(+b.dataset.c,1));
+ function render(hl){$('#c4',root).innerHTML=Array.from({length:C4W},(_,c)=>`<button class="c4col" data-c="${c}" aria-label="Spalte ${c+1}" ${over||busy||!isH(cur)||c4Drop(B,c)<0?'disabled':''}>${Array.from({length:C4H},(_,r)=>{const v=B[r*C4W+c];return `<span class="c4h">${v?`<i class="c4d ${v===1?'r':'y'} ${hl&&hl.includes(r*C4W+c)?'win':''} ${r*C4W+c===lastI?'new':''}" style="--r:${r}"></i>`:''}</span>`}).join('')}</button>`).join('');
+  $$('.c4col',root).forEach(b=>b.onclick=()=>move(+b.dataset.c,cur));$('#vp1',root).classList.toggle('cur',cur===1);$('#vp2',root).classList.toggle('cur',cur===2);
   if(v3d)v3d.update(B,lastI,hl||null);
-  $('#vs span',root).textContent=over?'Spiel vorbei':cur===1?'Du bist am Zug!':`${bot.name} überlegt…`}
- function move(c,p){if(over||(p===1&&(busy||cur!==1)))return;const r=c4Drop(B,c);if(r<0)return;B[r*C4W+c]=p;lastI=r*C4W+c;const w=c4Win(B,p);
-  if(w){over=true;render(w);stamp('Vier in einer Reihe!');api.end(p===1,p===1?'Vier in einer Reihe – gewonnen!':`${esc(bot.name)} hat vier in einer Reihe.`);return}
+  $('#vs span',root).textContent=over?'Spiel vorbei':bot.human?`${amZug(nm(cur))} (${cur===1?'Rot':'Gelb'})`:cur===1?'Du bist am Zug!':`${bot.name} überlegt…`}
+ function move(c,p){if(over||p!==cur||(isH(p)&&busy))return;const r=c4Drop(B,c);if(r<0)return;B[r*C4W+c]=p;lastI=r*C4W+c;const w=c4Win(B,p);
+  if(w){over=true;render(w);stamp('Vier in einer Reihe!');api.end(p===1,bot.human?`${hatW(nm(p))} vier in einer Reihe.`:p===1?'Vier in einer Reihe – gewonnen!':`${esc(bot.name)} hat vier in einer Reihe.`,nm(p));return}
   if(B.every(Boolean)){over=true;render();api.end(null,'Das Brett ist voll – unentschieden.');return}
-  cur=3-p;render();if(cur===2){busy=true;setTimeout(botMove,650)}}
+  cur=3-p;render();if(!isH(cur)){busy=true;setTimeout(botMove,650)}}
  function botMove(){if(!api.alive()||over)return;const ok=[0,1,2,3,4,5,6].filter(c=>c4Drop(B,c)>=0);let pickC;
   const tryWin=p=>ok.find(c=>{const r=c4Drop(B,c);B[r*C4W+c]=p;const w=c4Win(B,p);B[r*C4W+c]=0;return w});
   if(diff==='easy'){pickC=tryWin(2)??(Math.random()<.5?tryWin(1):undefined)??pick(ok)}
@@ -3110,7 +3134,7 @@ GAMEFN.vier=(root,{diff,bots},api)=>{
 /* ===== Match Pairs ===== */
 const MP_SYM=['🎲','♟️','🃏','⚓','🚗','🍀','⭐','🌙','🎈','🍒','🐟','🌻'];
 GAMEFN.memory=(root,{diff,bots},api)=>{
- const P=[{...me,pts:0},...bots.map(b=>({...b,bot:true,pts:0}))];let cur=0,busy=false,open=[],over=false;
+ const P=[{...me,pts:0},...bots.map(b=>({...b,bot:!b.human,pts:0}))];const hot=P.some(q=>q.human);let cur=0,busy=false,open=[],over=false;
  const cards=shuffle([...MP_SYM,...MP_SYM].map((s,i)=>({s,gone:false,up:false})));const seen=new Map();
  const memChance={easy:.25,medium:.6,hard:.95}[diff];
  root.innerHTML=`<div class="center"><div class="status" id="ps"><i></i><span></span></div><div class="players" id="ppl"></div><div class="c3d" id="p3d"></div><div class="mpg" id="mpg"></div></div>`;
@@ -3120,14 +3144,14 @@ GAMEFN.memory=(root,{diff,bots},api)=>{
   $$('.mpc',root).forEach(b=>b.onclick=()=>{if(!P[cur].bot&&!busy)flip(+b.dataset.i)});
   if(p3d)p3d.update(cards);
   $('#ppl',root).innerHTML=P.map((q,j)=>`<span class="pl ${j===cur?'cur':''}">${av(q)}${esc(q.name)} <small>${q.pts} Paare</small></span>`).join('');
-  $('#ps span',root).textContent=over?'Spiel vorbei':P[cur].bot?`${P[cur].name} ist am Zug…`:'Decke zwei Karten auf!'}
+  $('#ps span',root).textContent=over?'Spiel vorbei':P[cur].bot?`${P[cur].name} ist am Zug…`:hot?`${P[cur].name}: decke zwei Karten auf!`:'Decke zwei Karten auf!'}
  function remember(i){if(Math.random()<memChance)seen.set(i,cards[i].s)}
  async function flip(i){const c=cards[i];if(c.gone||c.up||open.length>=2)return;c.up=true;open.push(i);remember(i);render();
   if(open.length<2)return;busy=true;const [a,b]=open;await sleep(900);if(!api.alive())return;
   if(cards[a].s===cards[b].s){cards[a].gone=cards[b].gone=true;seen.delete(a);seen.delete(b);P[cur].pts++;if(!P[cur].bot)stamp('Paar!');else say(P[cur],'good',.25)}
   else{cards[a].up=cards[b].up=false;cur=(cur+1)%P.length}
   open=[];busy=false;render();
-  if(cards.every(c=>c.gone)){over=true;const best=Math.max(...P.map(q=>q.pts));render();api.end(P[0].pts===best,`Paare: ${P.map(q=>`${esc(q.name)} ${q.pts}`).join(' · ')}.`);return}
+  if(cards.every(c=>c.gone)){over=true;const best=Math.max(...P.map(q=>q.pts));const top=P.filter(q=>q.pts===best);render();api.end(top.length>1&&hot?null:P[0].pts===best,`Paare: ${P.map(q=>`${esc(q.name)} ${q.pts}`).join(' · ')}.`,top.length===1?top[0].name:null);return}
   if(P[cur].bot)botTurn()}
  async function botTurn(){await sleep(700);if(!api.alive()||over)return;
   const known=[...seen.entries()].filter(([i])=>!cards[i].gone);const pair=known.find(([i,s])=>known.some(([j,t])=>j!==i&&t===s));
@@ -3146,19 +3170,20 @@ function tttMinimax(B,p,me){const w=tttWin(B);if(w)return B[w[0]]===me?10:-10;if
  for(let i=0;i<9;i++){if(B[i])continue;B[i]=p;const v=tttMinimax(B,p===1?2:1,me);B[i]=0;best=p===me?Math.max(best,v):Math.min(best,v)}return best}
 GAMEFN.ttt=(root,{diff,bots},api)=>{
  const bot=bots[0];const B=Array(9).fill(0);let cur=1,over=false,busy=false,lastI=-1;
+ const isH=p=>p===1||!!bot.human,nm=p=>p===1?me.name:bot.name; // 2 Spieler abwechselnd: beide Seiten menschlich
  root.innerHTML=`<div class="center"><div class="status" id="ts"><i></i><span></span></div><div class="players"><span class="pl cur" id="tp1">${av({...me,color:'#b8352b'})}${esc(me.name)} <small>X</small></span><span class="pl" id="tp2">${av({...bot,color:'#2d5f9e'})}${esc(bot.name)} <small>O</small></span></div>
   <div class="c3d" id="t3d"></div><div class="ttt" id="ttt"></div></div>`;
- let t3d=null;if(webglOK()){try{t3d=TTT3D($('#t3d',root),i=>play(i,1));$('#ttt',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);t3d=null;$('#t3d',root).remove()}}
+ let t3d=null;if(webglOK()){try{t3d=TTT3D($('#t3d',root),i=>play(i,cur));$('#ttt',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);t3d=null;$('#t3d',root).remove()}}
  const mo3=new MutationObserver(()=>{if(!root.isConnected){t3d&&t3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
- function render(win){$('#ttt',root).innerHTML=B.map((v,i)=>`<button class="tc ${win&&win.includes(i)?'win':''}" data-i="${i}" ${v||over||cur!==1?'disabled':''}>${v===1?'✕':v===2?'◯':''}</button>`).join('');
-  $$('.tc',root).forEach(b=>b.onclick=()=>play(+b.dataset.i,1));
+ function render(win){$('#ttt',root).innerHTML=B.map((v,i)=>`<button class="tc ${win&&win.includes(i)?'win':''}" data-i="${i}" ${v||over||!isH(cur)?'disabled':''}>${v===1?'✕':v===2?'◯':''}</button>`).join('');
+  $$('.tc',root).forEach(b=>b.onclick=()=>play(+b.dataset.i,cur));
   $('#tp1',root).classList.toggle('cur',cur===1);$('#tp2',root).classList.toggle('cur',cur===2);
-  $('#ts span',root).textContent=over?'Spiel vorbei':cur===1?'Du bist am Zug!':`${bot.name} überlegt…`;
+  $('#ts span',root).textContent=over?'Spiel vorbei':bot.human?`${amZug(nm(cur))} (${cur===1?'X':'O'})`:cur===1?'Du bist am Zug!':`${bot.name} überlegt…`;
   if(t3d)t3d.update(B,lastI,win||null)}
- function play(i,p){if(over||B[i]||(p===1&&(busy||cur!==1)))return;B[i]=p;lastI=i;const w=tttWin(B);
-  if(w){over=true;render(w);stamp('Drei in einer Reihe!');api.end(p===1,p===1?'Drei in einer Reihe – gewonnen!':`${esc(bot.name)} hat drei in einer Reihe.`);return}
+ function play(i,p){if(over||B[i]||p!==cur||(isH(p)&&busy))return;B[i]=p;lastI=i;const w=tttWin(B);
+  if(w){over=true;render(w);stamp('Drei in einer Reihe!');api.end(p===1,bot.human?`${hatW(nm(p))} drei in einer Reihe.`:p===1?'Drei in einer Reihe – gewonnen!':`${esc(bot.name)} hat drei in einer Reihe.`,nm(p));return}
   if(B.every(Boolean)){over=true;render();api.end(null,'Unentschieden – alle Felder voll.');return}
-  cur=p===1?2:1;render();if(cur===2){busy=true;setTimeout(botMove,600)}}
+  cur=p===1?2:1;render();if(!isH(cur)){busy=true;setTimeout(botMove,600)}}
  function botMove(){if(!api.alive()||over)return;const free=B.map((v,i)=>v?-1:i).filter(i=>i>=0);let m;
   const winFor=p=>free.find(i=>{B[i]=p;const w=tttWin(B);B[i]=0;return w});
   if(diff==='easy')m=Math.random()<.4?(winFor(2)??pick(free)):pick(free);
@@ -3206,10 +3231,11 @@ function mSearch(st,pl,d,a,b){if(mLost(st,pl))return -10000-d;if(mLost(st,3-pl))
  const ms=mMoves(st,pl);ms.sort((x,y)=>(y.r>=0)-(x.r>=0));let best=-1e9;for(const m of ms){const v=-mSearch(mApply(st,m,pl),3-pl,d-1,-b,-a);if(v>best)best=v;if(v>a)a=v;if(a>=b)break}return best}
 GAMEFN.muehle=(root,{diff,bots},api)=>{
  const bot=bots[0];let st={B:Array(24).fill(0),hand:{1:9,2:9}},cur=1,sel=-1,removing=false,pendMove=null,over=false,moves=0;
+ const hot=!!bot.human,isH=p=>p===1||hot,nm=p=>p===1?me.name:bot.name; // 2 Spieler: auch Schwarz ist menschlich
  root.innerHTML=`<div class="ch-wrap"><div><div class="c3d" id="m3d"></div><div class="mboard" id="mb2d"><svg viewBox="-0.6 -0.6 7.2 7.2" id="msv"></svg></div></div><aside class="panel side"><div class="status" id="mst"><i></i><span></span></div><div class="players" style="flex-direction:column" id="mpl"></div><div class="log" id="mlog"></div></aside></div>`;
  function log(t){const d=document.createElement('div');d.textContent=t;$('#mlog',root).prepend(d)}
  function render(hl){const sv=$('#msv',root);let h='<g fill="none" stroke="#3b2414" stroke-width=".07"><rect x="0" y="0" width="6" height="6"/><rect x="1" y="1" width="4" height="4"/><rect x="2" y="2" width="2" height="2"/><path d="M3 0v2M3 4v2M0 3h2M4 3h2"/></g>';
-  const can=new Set();if(!over&&cur===1){if(removing)mRemovable(pendMove.B,2).forEach(i=>can.add(i));else if(st.hand[1]>0)st.B.forEach((v,i)=>!v&&can.add(i));else if(sel>=0)mMoves(st,1).filter(m=>m.f===sel).forEach(m=>can.add(m.t));else mMoves(st,1).forEach(m=>can.add(m.f))}
+  const can=new Set();if(!over&&isH(cur)){const c=cur;if(removing)mRemovable(pendMove.B,3-c).forEach(i=>can.add(i));else if(st.hand[c]>0)st.B.forEach((v,i)=>!v&&can.add(i));else if(sel>=0)mMoves(st,c).filter(m=>m.f===sel).forEach(m=>can.add(m.t));else mMoves(st,c).forEach(m=>can.add(m.f))}
   const B=removing?pendMove.B:st.B;
   MXY.forEach(([x,y],i)=>{const v=B[i];h+=`<circle cx="${x}" cy="${y}" r=".16" fill="#3b2414"/>`;
    if(v)h+=`<circle cx="${x+.05}" cy="${y+.09}" r=".37" fill="rgba(0,0,0,.45)"/><circle class="stone" cx="${x}" cy="${y}" r=".36" fill="${v===1?'url(#sw)':'url(#sb)'}" stroke="${i===sel?'#3f8a52':hl&&hl.includes(i)?'#d9b46a':'rgba(0,0,0,.4)'}" stroke-width="${i===sel||(hl&&hl.includes(i))?.1:.03}"/>`;
@@ -3220,20 +3246,21 @@ GAMEFN.muehle=(root,{diff,bots},api)=>{
   if(m3d)m3d.update(B,sel,[...can],removing,hl||null);
   const info=p=>`${p===1?esc(me.name):esc(bot.name)} <small>${st.B.filter(v=>v===p).length} auf dem Brett · ${st.hand[p]} in der Hand</small>`;
   $('#mpl',root).innerHTML=`<span class="pl ${cur===1?'cur':''}">${av(me)}${info(1)}</span><span class="pl ${cur===2?'cur':''}">${av(bot)}${info(2)}</span>`;
-  $('#mst span',root).textContent=over?'Spiel vorbei':cur===2?`${bot.name} ist am Zug…`:removing?'Mühle! Nimm einen Stein':st.hand[1]>0?'Setze einen Stein':st.B.filter(v=>v===1).length===3?'Springen erlaubt!':'Ziehe einen Stein'}
+  const who=hot?`${nm(cur)} (${cur===1?'Weiß':'Schwarz'}): `:'';
+  $('#mst span',root).textContent=over?'Spiel vorbei':!isH(cur)?`${bot.name} ist am Zug…`:who+(removing?'Mühle! Nimm einen Stein':st.hand[cur]>0?'Setze einen Stein':st.B.filter(v=>v===cur).length===3?'Springen erlaubt!':'Ziehe einen Stein')}
  function finish(m,pl){const formed=m.r>=0;st=mApply(st,m,pl);moves++;
-  if(formed){stamp('Mühle!');if(pl===2)say(bot,'mill',.6);else say(bot,'millMine',.5)}
+  if(formed){if(!isH(pl))stamp('Mühle!');if(pl===2)say(bot,'mill',.6);else say(bot,'millMine',.5)}
   log(`${pl===1?me.name:bot.name}: ${m.f>=0?'zieht':'setzt'}${formed?' – Mühle!':''}`);
   render(formed?MILLS.find(x=>x.includes(m.t)&&x.every(y=>st.B[y]===pl)):null);
-  const opp=3-pl;if(mLost(st,opp)){over=true;render();api.end(pl===1,pl===1?`${esc(bot.name)} kann nicht mehr – du gewinnst!`:'Du hast zu wenige Steine oder keinen Zug mehr.');return}
+  const opp=3-pl;if(mLost(st,opp)){over=true;render();api.end(pl===1,hot?`${hatW(nm(opp))} zu wenige Steine oder keinen Zug mehr.`:pl===1?`${esc(bot.name)} kann nicht mehr – du gewinnst!`:'Du hast zu wenige Steine oder keinen Zug mehr.',nm(pl));return}
   if(moves>=200){over=true;api.end(null,'Nach 200 Zügen: Remis.');return}
-  cur=opp;render();if(cur===2)setTimeout(botMove,700)}
- function click(i){if(over||cur!==1)return;
-  if(removing){if(mRemovable(pendMove.B,2).includes(i)){removing=false;const m={...pendMove.m,r:i};pendMove=null;finish(m,1)}return}
-  if(st.hand[1]>0){if(st.B[i])return;tryMove({f:-1,t:i});return}
-  if(st.B[i]===1){sel=sel===i?-1:i;render();return}
-  if(sel>=0&&mMoves(st,1).some(m=>m.f===sel&&m.t===i)){const f=sel;sel=-1;tryMove({f,t:i})}}
- function tryMove(m){const B=st.B.slice();if(m.f>=0)B[m.f]=0;B[m.t]=1;if(inMill(B,m.t)){removing=true;pendMove={m,B};render(MILLS.find(x=>x.includes(m.t)&&x.every(y=>B[y]===1)));stamp('Mühle!')}else finish({...m,r:-1},1)}
+  cur=opp;render();if(!isH(cur))setTimeout(botMove,700)}
+ function click(i){if(over||!isH(cur))return;const c=cur;
+  if(removing){if(mRemovable(pendMove.B,3-c).includes(i)){removing=false;const m={...pendMove.m,r:i};pendMove=null;finish(m,c)}return}
+  if(st.hand[c]>0){if(st.B[i])return;tryMove({f:-1,t:i});return}
+  if(st.B[i]===c){sel=sel===i?-1:i;render();return}
+  if(sel>=0&&mMoves(st,c).some(m=>m.f===sel&&m.t===i)){const f=sel;sel=-1;tryMove({f,t:i})}}
+ function tryMove(m){const c=cur,B=st.B.slice();if(m.f>=0)B[m.f]=0;B[m.t]=c;if(inMill(B,m.t)){removing=true;pendMove={m,B};render(MILLS.find(x=>x.includes(m.t)&&x.every(y=>B[y]===c)));stamp('Mühle!')}else finish({...m,r:-1},c)}
  function botMove(){if(!api.alive()||over)return;const ms=mMoves(st,2);let m;
   if(diff==='easy'){m=Math.random()<.5&&ms.some(x=>x.r>=0)?pick(ms.filter(x=>x.r>=0)):pick(ms)}
   else{const d=diff==='medium'?2:(st.hand[2]>0?4:5);let bs=-1e9;for(const x of shuffle(ms)){const v=-mSearch(mApply(st,x,2),1,d-1,-1e9,1e9);if(v>bs){bs=v;m=x}}}

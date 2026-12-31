@@ -6,19 +6,20 @@ function tttMinimax(B,p,me){const w=tttWin(B);if(w)return B[w[0]]===me?10:-10;if
  for(let i=0;i<9;i++){if(B[i])continue;B[i]=p;const v=tttMinimax(B,p===1?2:1,me);B[i]=0;best=p===me?Math.max(best,v):Math.min(best,v)}return best}
 GAMEFN.ttt=(root,{diff,bots},api)=>{
  const bot=bots[0];const B=Array(9).fill(0);let cur=1,over=false,busy=false,lastI=-1;
+ const isH=p=>p===1||!!bot.human,nm=p=>p===1?me.name:bot.name; // 2 Spieler abwechselnd: beide Seiten menschlich
  root.innerHTML=`<div class="center"><div class="status" id="ts"><i></i><span></span></div><div class="players"><span class="pl cur" id="tp1">${av({...me,color:'#b8352b'})}${esc(me.name)} <small>X</small></span><span class="pl" id="tp2">${av({...bot,color:'#2d5f9e'})}${esc(bot.name)} <small>O</small></span></div>
   <div class="c3d" id="t3d"></div><div class="ttt" id="ttt"></div></div>`;
- let t3d=null;if(webglOK()){try{t3d=TTT3D($('#t3d',root),i=>play(i,1));$('#ttt',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);t3d=null;$('#t3d',root).remove()}}
+ let t3d=null;if(webglOK()){try{t3d=TTT3D($('#t3d',root),i=>play(i,cur));$('#ttt',root).classList.add('hidden')}catch(e){console.warn('3D aus',e);t3d=null;$('#t3d',root).remove()}}
  const mo3=new MutationObserver(()=>{if(!root.isConnected){t3d&&t3d.destroy();mo3.disconnect()}});mo3.observe(document.body,{childList:true});
- function render(win){$('#ttt',root).innerHTML=B.map((v,i)=>`<button class="tc ${win&&win.includes(i)?'win':''}" data-i="${i}" ${v||over||cur!==1?'disabled':''}>${v===1?'✕':v===2?'◯':''}</button>`).join('');
-  $$('.tc',root).forEach(b=>b.onclick=()=>play(+b.dataset.i,1));
+ function render(win){$('#ttt',root).innerHTML=B.map((v,i)=>`<button class="tc ${win&&win.includes(i)?'win':''}" data-i="${i}" ${v||over||!isH(cur)?'disabled':''}>${v===1?'✕':v===2?'◯':''}</button>`).join('');
+  $$('.tc',root).forEach(b=>b.onclick=()=>play(+b.dataset.i,cur));
   $('#tp1',root).classList.toggle('cur',cur===1);$('#tp2',root).classList.toggle('cur',cur===2);
-  $('#ts span',root).textContent=over?'Spiel vorbei':cur===1?'Du bist am Zug!':`${bot.name} überlegt…`;
+  $('#ts span',root).textContent=over?'Spiel vorbei':bot.human?`${amZug(nm(cur))} (${cur===1?'X':'O'})`:cur===1?'Du bist am Zug!':`${bot.name} überlegt…`;
   if(t3d)t3d.update(B,lastI,win||null)}
- function play(i,p){if(over||B[i]||(p===1&&(busy||cur!==1)))return;B[i]=p;lastI=i;const w=tttWin(B);
-  if(w){over=true;render(w);stamp('Drei in einer Reihe!');api.end(p===1,p===1?'Drei in einer Reihe – gewonnen!':`${esc(bot.name)} hat drei in einer Reihe.`);return}
+ function play(i,p){if(over||B[i]||p!==cur||(isH(p)&&busy))return;B[i]=p;lastI=i;const w=tttWin(B);
+  if(w){over=true;render(w);stamp('Drei in einer Reihe!');api.end(p===1,bot.human?`${hatW(nm(p))} drei in einer Reihe.`:p===1?'Drei in einer Reihe – gewonnen!':`${esc(bot.name)} hat drei in einer Reihe.`,nm(p));return}
   if(B.every(Boolean)){over=true;render();api.end(null,'Unentschieden – alle Felder voll.');return}
-  cur=p===1?2:1;render();if(cur===2){busy=true;setTimeout(botMove,600)}}
+  cur=p===1?2:1;render();if(!isH(cur)){busy=true;setTimeout(botMove,600)}}
  function botMove(){if(!api.alive()||over)return;const free=B.map((v,i)=>v?-1:i).filter(i=>i>=0);let m;
   const winFor=p=>free.find(i=>{B[i]=p;const w=tttWin(B);B[i]=0;return w});
   if(diff==='easy')m=Math.random()<.4?(winFor(2)??pick(free)):pick(free);

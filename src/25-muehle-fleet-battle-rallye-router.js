@@ -20,10 +20,11 @@ function mSearch(st,pl,d,a,b){if(mLost(st,pl))return -10000-d;if(mLost(st,3-pl))
  const ms=mMoves(st,pl);ms.sort((x,y)=>(y.r>=0)-(x.r>=0));let best=-1e9;for(const m of ms){const v=-mSearch(mApply(st,m,pl),3-pl,d-1,-b,-a);if(v>best)best=v;if(v>a)a=v;if(a>=b)break}return best}
 GAMEFN.muehle=(root,{diff,bots},api)=>{
  const bot=bots[0];let st={B:Array(24).fill(0),hand:{1:9,2:9}},cur=1,sel=-1,removing=false,pendMove=null,over=false,moves=0;
+ const hot=!!bot.human,isH=p=>p===1||hot,nm=p=>p===1?me.name:bot.name; // 2 Spieler: auch Schwarz ist menschlich
  root.innerHTML=`<div class="ch-wrap"><div><div class="c3d" id="m3d"></div><div class="mboard" id="mb2d"><svg viewBox="-0.6 -0.6 7.2 7.2" id="msv"></svg></div></div><aside class="panel side"><div class="status" id="mst"><i></i><span></span></div><div class="players" style="flex-direction:column" id="mpl"></div><div class="log" id="mlog"></div></aside></div>`;
  function log(t){const d=document.createElement('div');d.textContent=t;$('#mlog',root).prepend(d)}
  function render(hl){const sv=$('#msv',root);let h='<g fill="none" stroke="#3b2414" stroke-width=".07"><rect x="0" y="0" width="6" height="6"/><rect x="1" y="1" width="4" height="4"/><rect x="2" y="2" width="2" height="2"/><path d="M3 0v2M3 4v2M0 3h2M4 3h2"/></g>';
-  const can=new Set();if(!over&&cur===1){if(removing)mRemovable(pendMove.B,2).forEach(i=>can.add(i));else if(st.hand[1]>0)st.B.forEach((v,i)=>!v&&can.add(i));else if(sel>=0)mMoves(st,1).filter(m=>m.f===sel).forEach(m=>can.add(m.t));else mMoves(st,1).forEach(m=>can.add(m.f))}
+  const can=new Set();if(!over&&isH(cur)){const c=cur;if(removing)mRemovable(pendMove.B,3-c).forEach(i=>can.add(i));else if(st.hand[c]>0)st.B.forEach((v,i)=>!v&&can.add(i));else if(sel>=0)mMoves(st,c).filter(m=>m.f===sel).forEach(m=>can.add(m.t));else mMoves(st,c).forEach(m=>can.add(m.f))}
   const B=removing?pendMove.B:st.B;
   MXY.forEach(([x,y],i)=>{const v=B[i];h+=`<circle cx="${x}" cy="${y}" r=".16" fill="#3b2414"/>`;
    if(v)h+=`<circle cx="${x+.05}" cy="${y+.09}" r=".37" fill="rgba(0,0,0,.45)"/><circle class="stone" cx="${x}" cy="${y}" r=".36" fill="${v===1?'url(#sw)':'url(#sb)'}" stroke="${i===sel?'#3f8a52':hl&&hl.includes(i)?'#d9b46a':'rgba(0,0,0,.4)'}" stroke-width="${i===sel||(hl&&hl.includes(i))?.1:.03}"/>`;
@@ -34,20 +35,21 @@ GAMEFN.muehle=(root,{diff,bots},api)=>{
   if(m3d)m3d.update(B,sel,[...can],removing,hl||null);
   const info=p=>`${p===1?esc(me.name):esc(bot.name)} <small>${st.B.filter(v=>v===p).length} auf dem Brett · ${st.hand[p]} in der Hand</small>`;
   $('#mpl',root).innerHTML=`<span class="pl ${cur===1?'cur':''}">${av(me)}${info(1)}</span><span class="pl ${cur===2?'cur':''}">${av(bot)}${info(2)}</span>`;
-  $('#mst span',root).textContent=over?'Spiel vorbei':cur===2?`${bot.name} ist am Zug…`:removing?'Mühle! Nimm einen Stein':st.hand[1]>0?'Setze einen Stein':st.B.filter(v=>v===1).length===3?'Springen erlaubt!':'Ziehe einen Stein'}
+  const who=hot?`${nm(cur)} (${cur===1?'Weiß':'Schwarz'}): `:'';
+  $('#mst span',root).textContent=over?'Spiel vorbei':!isH(cur)?`${bot.name} ist am Zug…`:who+(removing?'Mühle! Nimm einen Stein':st.hand[cur]>0?'Setze einen Stein':st.B.filter(v=>v===cur).length===3?'Springen erlaubt!':'Ziehe einen Stein')}
  function finish(m,pl){const formed=m.r>=0;st=mApply(st,m,pl);moves++;
-  if(formed){stamp('Mühle!');if(pl===2)say(bot,'mill',.6);else say(bot,'millMine',.5)}
+  if(formed){if(!isH(pl))stamp('Mühle!');if(pl===2)say(bot,'mill',.6);else say(bot,'millMine',.5)}
   log(`${pl===1?me.name:bot.name}: ${m.f>=0?'zieht':'setzt'}${formed?' – Mühle!':''}`);
   render(formed?MILLS.find(x=>x.includes(m.t)&&x.every(y=>st.B[y]===pl)):null);
-  const opp=3-pl;if(mLost(st,opp)){over=true;render();api.end(pl===1,pl===1?`${esc(bot.name)} kann nicht mehr – du gewinnst!`:'Du hast zu wenige Steine oder keinen Zug mehr.');return}
+  const opp=3-pl;if(mLost(st,opp)){over=true;render();api.end(pl===1,hot?`${hatW(nm(opp))} zu wenige Steine oder keinen Zug mehr.`:pl===1?`${esc(bot.name)} kann nicht mehr – du gewinnst!`:'Du hast zu wenige Steine oder keinen Zug mehr.',nm(pl));return}
   if(moves>=200){over=true;api.end(null,'Nach 200 Zügen: Remis.');return}
-  cur=opp;render();if(cur===2)setTimeout(botMove,700)}
- function click(i){if(over||cur!==1)return;
-  if(removing){if(mRemovable(pendMove.B,2).includes(i)){removing=false;const m={...pendMove.m,r:i};pendMove=null;finish(m,1)}return}
-  if(st.hand[1]>0){if(st.B[i])return;tryMove({f:-1,t:i});return}
-  if(st.B[i]===1){sel=sel===i?-1:i;render();return}
-  if(sel>=0&&mMoves(st,1).some(m=>m.f===sel&&m.t===i)){const f=sel;sel=-1;tryMove({f,t:i})}}
- function tryMove(m){const B=st.B.slice();if(m.f>=0)B[m.f]=0;B[m.t]=1;if(inMill(B,m.t)){removing=true;pendMove={m,B};render(MILLS.find(x=>x.includes(m.t)&&x.every(y=>B[y]===1)));stamp('Mühle!')}else finish({...m,r:-1},1)}
+  cur=opp;render();if(!isH(cur))setTimeout(botMove,700)}
+ function click(i){if(over||!isH(cur))return;const c=cur;
+  if(removing){if(mRemovable(pendMove.B,3-c).includes(i)){removing=false;const m={...pendMove.m,r:i};pendMove=null;finish(m,c)}return}
+  if(st.hand[c]>0){if(st.B[i])return;tryMove({f:-1,t:i});return}
+  if(st.B[i]===c){sel=sel===i?-1:i;render();return}
+  if(sel>=0&&mMoves(st,c).some(m=>m.f===sel&&m.t===i)){const f=sel;sel=-1;tryMove({f,t:i})}}
+ function tryMove(m){const c=cur,B=st.B.slice();if(m.f>=0)B[m.f]=0;B[m.t]=c;if(inMill(B,m.t)){removing=true;pendMove={m,B};render(MILLS.find(x=>x.includes(m.t)&&x.every(y=>B[y]===c)));stamp('Mühle!')}else finish({...m,r:-1},c)}
  function botMove(){if(!api.alive()||over)return;const ms=mMoves(st,2);let m;
   if(diff==='easy'){m=Math.random()<.5&&ms.some(x=>x.r>=0)?pick(ms.filter(x=>x.r>=0)):pick(ms)}
   else{const d=diff==='medium'?2:(st.hand[2]>0?4:5);let bs=-1e9;for(const x of shuffle(ms)){const v=-mSearch(mApply(st,x,2),1,d-1,-1e9,1e9);if(v>bs){bs=v;m=x}}}
