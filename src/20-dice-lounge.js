@@ -30,7 +30,7 @@ const PROPS={
  dice2:`<svg viewBox="0 0 64 46"><g fill="#fffdf6" stroke="#2b2b4a" stroke-width="2"><rect x="4" y="12" width="26" height="26" rx="6" transform="rotate(-12 17 25)"/><rect x="32" y="6" width="26" height="26" rx="6" transform="rotate(10 45 19)"/></g><g fill="#2b2b4a"><circle cx="12" cy="20" r="2.2"/><circle cx="18" cy="26" r="2.2"/><circle cx="23" cy="31" r="2.2"/><circle cx="40" cy="13" r="2.2"/><circle cx="50" cy="15" r="2.2"/><circle cx="38" cy="23" r="2.2"/><circle cx="48" cy="25" r="2.2"/></g></svg>`};
 
 GAMEFN.wuerfel=(root,{diff,bots},api)=>{
- const P=[{...me,sc:{}},...bots.map(b=>({...b,bot:true,sc:{}}))];
+ const P=[{...me,sc:{}},...bots.map(b=>({...b,bot:!b.human,sc:{}}))];const hot=P.some(q=>q.human);
  let cur=0,round=1,rolls=0,busy=false;
  const D=Array.from({length:5},()=>({v:0,held:false,x:50,y:50,yaw:0,ox:0,oy:0}));
  const HX=10,HY=i=>20+i*15.5,CUP=[86,6];
@@ -81,7 +81,7 @@ GAMEFN.wuerfel=(root,{diff,bots},api)=>{
   <tr class="sum"><td>Zwischensumme</td>${P.map(q=>`<td>${wpUpper(q.sc)}</td>`).join('')}</tr><tr class="sum"><td>Bonus (ab 63)</td>${P.map(q=>`<td>${wpUpper(q.sc)>=63?35:'–'}</td>`).join('')}</tr>
   ${CATS.slice(6).map(([k,n])=>row(k,n)).join('')}<tr class="sum"><td>Gesamtsumme</td>${P.map(q=>`<td>${wpTotal(q.sc)}</td>`).join('')}</tr>`;
   $$('td.opt',root).forEach(td=>{const tr=td.parentElement;tr.classList.add('pick');tr.onclick=()=>choose(td.dataset.k)})} // ganze Zeile antippbar (Handy)
- function draw(){const p=P[cur];$('#ws span',root).textContent=p.bot?`${p.name} ist am Zug…`:'Du bist am Zug!';$('#rnd',root).textContent=`${Math.min(round,13)} / 13`;
+ function draw(){const p=P[cur];$('#ws span',root).textContent=p.bot?`${p.name} ist am Zug…`:hot?`${amZug(p.name)}!`:'Du bist am Zug!';$('#rnd',root).textContent=`${Math.min(round,13)} / 13`;
   $('#wpl',root).innerHTML=P.map((q,j)=>`<span class="pl ${j===cur?'cur':''}">${av(q)}${esc(q.name)} <small>${wpTotal(q.sc)}</small></span>`).join('');
   const rb=$('#roll',root);rb.disabled=p.bot||busy||rolls>=3;rb.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="#fff"/><circle cx="12" cy="12" r="1.6" fill="#fff"/><circle cx="16" cy="16" r="1.6" fill="#fff"/></svg>${busy&&!p.bot?'Würfelt …':'Würfeln'} <small>${rolls} / 3 Würfe</small>`;
   $('#rel',root).disabled=p.bot||busy||!D.some(d=>d.held);
@@ -90,10 +90,10 @@ GAMEFN.wuerfel=(root,{diff,bots},api)=>{
   drawPV();drawSheet()}
  async function choose(k){const p=P[cur];const s=wpScore(k,D.map(d=>d.v));p.sc[k]=s;
   if(k==='five'&&s)stamp('Fünf Gleiche!');else if(s>=30&&!p.bot)stamp(s+' Punkte!');
-  if(!p.bot&&s>=30)say(pick(bots),'good',.6);
+  if(!p.bot&&s>=30&&bots.some(b=>!b.human))say(pick(bots.filter(b=>!b.human)),'good',.6);
   draw();await sleep(p.bot?1000:350);if(!api.alive())return;next()}
  function next(){resetTurn();cur=(cur+1)%P.length;if(cur===0)round++;
-  if(round>13){const t=P.map(q=>wpTotal(q.sc)),best=Math.max(...t);draw();const w=P[t.indexOf(best)];api.end(t[0]===best,`Endstand: ${P.map((q,j)=>`${esc(q.name)} ${t[j]}`).join(' · ')}. ${t[0]===best?'Du hast die meisten Punkte!':esc(w.name)+' gewinnt.'}`);return}
+  if(round>13){const t=P.map(q=>wpTotal(q.sc)),best=Math.max(...t);draw();const w=P[t.indexOf(best)];const tie=t.filter(x=>x===best).length>1;api.end(hot&&tie?null:t[0]===best,`Endstand: ${P.map((q,j)=>`${esc(q.name)} ${t[j]}`).join(' · ')}. ${hot?(tie?'Gleichstand an der Spitze.':gewinntW(w.name)+'.'):t[0]===best?'Du hast die meisten Punkte!':esc(w.name)+' gewinnt.'}`,tie?null:w.name);return}
   draw();if(P[cur].bot)botTurn()}
  function keepMask(d,left,sc){const open=CATS.map(c=>c[0]).filter(k=>sc[k]==null);const cnt=[0,0,0,0,0,0,0];d.forEach(v=>cnt[v]++);
   const heur=()=>{if(open.includes('large')&&wpScore('large',d))return 31;if(open.includes('full')&&wpScore('full',d)&&!(cnt.includes(5)&&open.includes('five')))return 31;

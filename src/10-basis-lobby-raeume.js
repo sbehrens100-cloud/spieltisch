@@ -54,7 +54,7 @@ const LINES={
  good:['Nicht schlecht!','Starker Wurf!','Wow.'],mau:['Mau!'],maumau:['Clash! 🎉 Alle weg!']};
 function addMsg(p,text,sys){const m=document.createElement('div');if(sys){m.className='msg sys';m.textContent=text}else{m.className='msg'+(p===me?' me':'');m.innerHTML=`${av(p)}<div class="b"><b>${esc(p.name)}</b>${esc(text)}</div>`}
  $('#msgs').append(m);$('#msgs').scrollTop=1e6;if(!chat.open&&!sys){chat.unread++;$('#chatBadge').textContent=chat.unread;$('#chatBadge').classList.remove('hidden')}}
-function say(p,kind,prob=1){if(!p||p===me||Math.random()>prob)return;setTimeout(()=>addMsg(p,pick(LINES[kind])),300+rnd(700))}
+function say(p,kind,prob=1){if(!p||p===me||p.human||Math.random()>prob)return;setTimeout(()=>addMsg(p,pick(LINES[kind])),300+rnd(700))}
 function setChatPlayers(ps){chat.players=ps;renderVoice();renderCams()}
 $('#chatFab').onclick=()=>{chat.open=!chat.open;$('#chat').classList.toggle('hidden',!chat.open);if(chat.open){chat.unread=0;$('#chatBadge').classList.add('hidden');$('#chatIn').focus()}};
 $('#chatClose').onclick=()=>$('#chatFab').click();
@@ -134,13 +134,31 @@ function lobby(scrollRooms){
 }
 
 /* ===== Setup (Bot-Stärke) ===== */
+// Spiele, die man am selben Gerät abwechselnd zu zweit (oder mehr) spielen kann – ohne verdeckte Karten/Schiffe
+const HOTSEAT=new Set(['wuerfel','ludo','schach','muehle','vier','memory','ttt']);
+const hatW=n=>n==='Du'?'Du hast':esc(n)+' hat',gewinntW=n=>n==='Du'?'Du gewinnst':esc(n)+' gewinnt';
+const amZug=n=>n==='Du'?'Du bist am Zug':`${n} ist am Zug`;
+const HOT_COLORS=['#2d5f9e','#3f8a52','#c8961c'];
 function setup(id,preset){const g=GAMES.find(x=>x.id===id);let diff=store.get('diff','medium'),n=g.fixed?g.fixed-1:Math.min(3,store.get('bots_'+id,g.id==='wuerfel'?1:2));
- modal(`<h2>${g.name}</h2><p>${g.d}</p><label>Bot-Stärke</label><div class="seg" id="sd">${Object.entries(DIFF).map(([k,v])=>`<button data-v="${k}" class="${k===diff?'on':''}">${v}</button>`).join('')}</div>
- ${g.fixed?'':`<label>Anzahl Bots</label><div class="seg" id="sn">${[1,2,3].map(k=>`<button data-v="${k}" class="${k===n?'on':''}">${k}</button>`).join('')}</div>`}
+ const hotOK=HOTSEAT.has(id);let h=hotOK?Math.min(g.max,store.get('humans_'+id,1)):1;const names=store.get('hotnames',['Spieler 2','Spieler 3','Spieler 4']);
+ const botOpts=()=>g.fixed?[]:Array.from({length:g.max-h+1},(_,k)=>k).filter(k=>h+k>=2&&k<=3);
+ modal(`<h2>${g.name}</h2><p>${g.d}</p>
+ ${hotOK?`<label>Spieler an diesem Gerät</label><div class="seg" id="sh">${Array.from({length:g.max},(_,k)=>k+1).map(k=>`<button data-v="${k}" class="${k===h?'on':''}">${k===1?'1 (gegen Bots)':k+' abwechselnd'}</button>`).join('')}</div>
+  <div id="snames"></div>`:''}
+ <div id="sbots"></div>
  <div class="row"><button class="btn paper" id="sc">Zurück</button><button class="btn" id="sg">Spiel starten</button></div>`,b=>{
-  $$('#sd button',b).forEach(x=>x.onclick=()=>{diff=x.dataset.v;$$('#sd button',b).forEach(y=>y.classList.toggle('on',y===x))});
-  $$('#sn button',b).forEach(x=>x.onclick=()=>{n=+x.dataset.v;$$('#sn button',b).forEach(y=>y.classList.toggle('on',y===x))});
-  $('#sc',b).onclick=closeModal;$('#sg',b).onclick=()=>{store.set('diff',diff);store.set('bots_'+id,n);closeModal();startGame(id,diff,BOTS.slice(0,n).map(x=>({...x})))}})}
+  function drawOpts(){const nm=$('#snames',b);if(nm)nm.innerHTML=h>1?`<label>Namen</label><div class="hotnames">${Array.from({length:h-1},(_,k)=>`<input data-k="${k}" maxlength="16" value="${esc(names[k]||'Spieler '+(k+2))}" aria-label="Name Spieler ${k+2}">`).join('')}</div><p class="note" style="margin:4px 0 0">Ihr spielt abwechselnd auf diesem Gerät – das Spiel zeigt an, wer dran ist.</p>`:'';
+   $$('.hotnames input',b).forEach(x=>x.oninput=()=>{names[+x.dataset.k]=x.value});
+   const bo=botOpts();if(!g.fixed&&!bo.includes(n))n=bo.includes(1)?1:bo[0];const needBots=g.fixed?g.fixed-h>0:bo.some(k=>k>0);
+   $('#sbots',b).innerHTML=needBots?`<label>Bot-Stärke</label><div class="seg" id="sd">${Object.entries(DIFF).map(([k,v])=>`<button data-v="${k}" class="${k===diff?'on':''}">${v}</button>`).join('')}</div>
+    ${g.fixed?'':`<label>Anzahl Bots</label><div class="seg" id="sn">${bo.map(k=>`<button data-v="${k}" class="${k===n?'on':''}">${k}</button>`).join('')}</div>`}`:'';
+   $$('#sd button',b).forEach(x=>x.onclick=()=>{diff=x.dataset.v;$$('#sd button',b).forEach(y=>y.classList.toggle('on',y===x))});
+   $$('#sn button',b).forEach(x=>x.onclick=()=>{n=+x.dataset.v;$$('#sn button',b).forEach(y=>y.classList.toggle('on',y===x))})}
+  $$('#sh button',b).forEach(x=>x.onclick=()=>{h=+x.dataset.v;if(!g.fixed)n=h>1?0:Math.max(1,n);$$('#sh button',b).forEach(y=>y.classList.toggle('on',y===x));drawOpts()});drawOpts();
+  $('#sc',b).onclick=closeModal;$('#sg',b).onclick=()=>{store.set('diff',diff);store.set('bots_'+id,n);if(hotOK)store.set('humans_'+id,h);
+   const humans=Array.from({length:h-1},(_,k)=>({name:(names[k]||'').trim()||'Spieler '+(k+2),color:HOT_COLORS[k],human:true}));if(h>1)store.set('hotnames',names.map(x=>(x||'').trim()).slice(0,3));
+   const nb=g.fixed?g.fixed-h:n;const bots=BOTS.filter(x=>!humans.some(u=>u.name===x.name)).slice(0,nb).map(x=>({...x}));
+   closeModal();startGame(id,diff,[...humans,...bots])}})}
 
 /* ===== Räume (Vorschau) ===== */
 function createRoom(){let game='ludo',vis='public';
@@ -174,14 +192,17 @@ function waitRoom(r,host){gameToken++;clearScenes();const g=GAMES.find(x=>x.id==
 const GAMEFN={};
 function startGame(id,diff,bots,roomName){gameToken++;clearScenes();const tok=gameToken;
  const g=GAMES.find(x=>x.id===id);
- app.innerHTML=`<div class="wrap"><div class="gbar"><button class="btn ghost sm" id="back">← Lobby</button><h2>${g.name}</h2><span class="tag">Bots: ${DIFF[diff]}</span>${roomName?`<span class="tag">${esc(roomName)}</span>`:''}<button class="btn ghost sm" id="rules">Regeln</button><button class="btn ghost sm" id="again">Neu starten</button></div><div id="game"></div></div>`;
+ app.innerHTML=`<div class="wrap"><div class="gbar"><button class="btn ghost sm" id="back">← Lobby</button><h2>${g.name}</h2>${bots.some(b=>b.human)?`<span class="tag">${bots.filter(b=>b.human).length+1} Spieler abwechselnd</span>`:''}${bots.some(b=>!b.human)?`<span class="tag">Bots: ${DIFF[diff]}</span>`:''}${roomName?`<span class="tag">${esc(roomName)}</span>`:''}<button class="btn ghost sm" id="rules">Regeln</button><button class="btn ghost sm" id="again">Neu starten</button></div><div id="game"></div></div>`;
  $('#back').onclick=()=>{location.hash='lobby';lobby()};
  $('#again').onclick=()=>startGame(id,diff,bots,roomName);
  $('#rules').onclick=()=>modal(`<h2>Regeln: ${g.name}</h2>${RULES[id]}<div class="row"><button class="btn" id="rk">Verstanden</button></div>`,b=>$('#rk',b).onclick=closeModal);
- setChatPlayers(bots);addMsg(null,`Neues Spiel: ${g.name} gegen ${bots.map(b=>b.name).join(', ')}.`,1);say(pick(bots),'greet',.8);scrollTo(0,0);
- const api={alive:()=>tok===gameToken,
-  end:(won,text)=>{if(tok!==gameToken)return;setTimeout(()=>{if(tok!==gameToken)return;bots.forEach(b=>Math.random()<.6&&say(b,won?'lose':'win'));
-   modal(`<h2>${won?'Gewonnen!':won===null?'Unentschieden':'Verloren'}</h2><p>${text}</p><div class="row"><button class="btn ghost" style="color:var(--ink)" id="ev">Brett ansehen</button><button class="btn paper" id="el">Zur Lobby</button><button class="btn" id="ea">Nochmal</button></div>`,b=>{$('#ev',b).onclick=closeModal;$('#el',b).onclick=()=>{closeModal();location.hash='lobby';lobby()};$('#ea',b).onclick=()=>{closeModal();startGame(id,diff,bots,roomName)}});if(won)stamp('Gewonnen!')},700)}};
+ setChatPlayers(bots);addMsg(null,`Neues Spiel: ${g.name} – ${[me,...bots].map(b=>b.name).join(', ')}.`,1);say(pick(bots),'greet',.8);scrollTo(0,0);
+ // hot: mehrere Menschen am Gerät. winner: Name des Siegers (Titel „Name gewinnt!“ statt Gewonnen/Verloren)
+ const hot=bots.some(b=>b.human);
+ const api={alive:()=>tok===gameToken,hot,
+  end:(won,text,winner)=>{if(tok!==gameToken)return;setTimeout(()=>{if(tok!==gameToken)return;bots.forEach(b=>Math.random()<.6&&say(b,won?'lose':'win'));
+   const title=won===null?'Unentschieden':hot&&winner?(winner==='Du'?'Du gewinnst!':`${esc(winner)} gewinnt!`):won?'Gewonnen!':'Verloren';if(hot&&winner&&!won)stamp(winner+' gewinnt!');
+   modal(`<h2>${title}</h2><p>${text}</p><div class="row"><button class="btn ghost" style="color:var(--ink)" id="ev">Brett ansehen</button><button class="btn paper" id="el">Zur Lobby</button><button class="btn" id="ea">Nochmal</button></div>`,b=>{$('#ev',b).onclick=closeModal;$('#el',b).onclick=()=>{closeModal();location.hash='lobby';lobby()};$('#ea',b).onclick=()=>{closeModal();startGame(id,diff,bots,roomName)}});if(won)stamp('Gewonnen!')},700)}};
  GAMEFN[id]($('#game'),{diff,bots},api);
 }
 const RULES={

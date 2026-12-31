@@ -5,7 +5,7 @@ const LGOAL=[[[1,5],[2,5],[3,5],[4,5]],[[5,1],[5,2],[5,3],[5,4]],[[9,5],[8,5],[7
 const LHOME=[[[0,0],[1,0],[0,1],[1,1]],[[9,0],[10,0],[9,1],[10,1]],[[9,9],[10,9],[9,10],[10,10]],[[0,9],[1,9],[0,10],[1,10]]];
 const LCOL=['#b8352b','#2d5f9e','#3f8a52','#d9a520'];
 GAMEFN.ludo=(root,{diff,bots},api)=>{
- const P=[{...me},...bots.map(b=>({...b,bot:true}))].slice(0,4).map((p,i)=>({...p,color:LCOL[i],pcs:[-1,-1,-1,-1]}));
+ const P=[{...me},...bots.map(b=>({...b,bot:!b.human}))].slice(0,4).map((p,i)=>({...p,color:LCOL[i],pcs:[-1,-1,-1,-1]}));
  setChatPlayers(P.slice(1));
  let cur=0,die=0,tries=0,phase='roll',busy=false;
  const pct=([x,y])=>[4+(x+.5)/11*92,4+(y+.5)/11*92];
@@ -30,7 +30,7 @@ GAMEFN.ludo=(root,{diff,bots},api)=>{
   const sk=p.pcs.indexOf(0);if(sk>=0&&p.pcs.some(r=>r<0)){const s=mv.filter(m=>m.k===sk);if(s.length)return s}
   return mv}
  function victimAt(pi,rel){if(rel>=40)return null;const a=absSq(pi,rel);for(let q=0;q<P.length;q++){if(q===pi)continue;const k=P[q].pcs.findIndex(r=>r>=0&&r<40&&absSq(q,r)===a);if(k>=0)return [q,k]}return null}
- function draw(){const p=P[cur];$('#ls span',root).textContent=p.bot?`${p.name} ist am Zug…`:phase==='roll'?'Du bist am Zug!':'Wähle eine Figur';
+ function draw(){const p=P[cur],hot=P.some(q=>q.human);$('#ls span',root).textContent=p.bot?`${p.name} ist am Zug…`:hot?(phase==='roll'?`${amZug(p.name)} – würfeln!`:`${p.name}: wähle eine Figur`):phase==='roll'?'Du bist am Zug!':'Wähle eine Figur';
   $('#lpl',root).innerHTML=P.map((q,j)=>`<span class="pl ${j===cur?'cur':''}">${av(q)}${esc(q.name)} <small>${q.pcs.filter(r=>r>=40).length}/4 im Ziel</small></span>`).join('');
   const rb=$('#lroll',root);rb.disabled=p.bot||phase!=='roll'||busy;rb.textContent=tries>0&&!p.bot?`Würfeln (Versuch ${tries+1}/3)`:'Würfeln';
   $('#ldie',root).classList.toggle('can',!p.bot&&phase==='roll'&&!busy)}
@@ -50,7 +50,7 @@ GAMEFN.ludo=(root,{diff,bots},api)=>{
   const v=victimAt(cur,p.pcs[m.k]);
   if(v){const [q,k]=v;await fxKick(p.color,P[q].color);if(!api.alive())return;P[q].pcs[k]=-1;posAll();log(`${p.name} wirft ${P[q].name} raus!`);
    if(P[q].bot)say(P[q],'kicked',.85);if(p.bot)say(p,'kicks',.6)}
-  if(p.pcs.every(r=>r>=40)){draw();api.end(cur===0,cur===0?'Alle vier Figuren im Ziel – stark!':`${esc(p.name)} hat zuerst alle Figuren im Ziel.`);return}
+  if(p.pcs.every(r=>r>=40)){draw();api.end(cur===0,cur===0&&!P.some(q=>q.human)?'Alle vier Figuren im Ziel – stark!':`${hatW(p.name)} zuerst alle Figuren im Ziel.`,p.name);return}
   endTurn(die===6)}
  async function endTurn(again){tries=0;phase='roll';if(!again)cur=(cur+1)%P.length;else log(`${P[cur].name} darf nochmal`);await sleep(250);turn()}
  function threat(pi,rel){if(rel>=40)return 0;const a=absSq(pi,rel);let t=0;for(let q=0;q<P.length;q++){if(q===pi)continue;P[q].pcs.forEach(r=>{if(r>=0&&r<40){const d=(a-absSq(q,r)+40)%40;if(d>=1&&d<=6)t++}});if(a===q*10&&P[q].pcs.some(r=>r<0))t+=1.5}return t}
